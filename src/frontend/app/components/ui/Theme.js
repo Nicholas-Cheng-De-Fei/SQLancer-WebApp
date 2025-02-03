@@ -20,8 +20,8 @@ const theme = extendTheme({
                     "900": "#e65100"
                 },
                 "common": {
-                    "black": "#111",
-                    "white": "#EEE"
+                    "black": "#3A3B3C",
+                    "white": "#EEEEEE"
                 }
             },
         },
@@ -40,15 +40,23 @@ const theme = extendTheme({
                     "900": "#78350f"
                 },
                 "common": {
-                    "black": "#111",
-                    "white": "#EEE"
+                    "black": "#3A3B3C",
+                    "white": "#EEEEEE"
                 }
             }
         },
     },
     fontFamily: {
+        body: "Inter, sans-serif",
+        display: "Inter, sans-serif",
         monospace: "Roboto Mono, monospace"
     },
+    typography: {
+        bigHeading: {
+            fontSize: "3.5em",
+            fontWeight: "bold"
+        }
+    }
 })
 
 export default theme;

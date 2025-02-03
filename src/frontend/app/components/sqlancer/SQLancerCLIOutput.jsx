@@ -1,40 +1,44 @@
 'use client'
 import * as React from 'react';
-import {Sheet, Typography} from '@mui/joy';
+import {Box, Typography} from '@mui/joy';
 
-const SQLancerCLIOutput = () => {
-
-    const [data, setData] = React.useState('');
+const SQLancerCLIOutput = ({output}) => {
 
     return (
-        <Typography
+        <Box
             variant={"soft"}
             color={"neutral"}
             sx= {{
                 borderRadius: "20px",
+                backgroundColor: "neutral.softBg",
                 width: "500px",
                 height: "300px",
-                fontFamily: "monospace",
                 padding: "10px",
                 paddingLeft: "20px",
-                paddingRight: "20px"
+                paddingRight: "20px",
+                overflow: "scroll"
             }}
         >
                 <Typography
-                    level={"body-lg"}
+                    level={"body-md"}
                     color={"success"}
                     sx = {{
                         fontFamily: "monospace"
                     }}
                 >
-                    // CLI output here: <br /> <br />
+                    // CLI output
                 </Typography>
 
-            Test
-                { data }
+                <Typography
+                    level={"body-sm"}
+                    sx = {{
+                        fontFamily: "monospace"
+                    }}
+                >
+                    { output }
+                </Typography>
 
-
-        </Typography>
+        </Box>
     )
 }
 

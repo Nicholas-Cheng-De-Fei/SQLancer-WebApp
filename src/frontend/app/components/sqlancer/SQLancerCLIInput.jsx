@@ -2,14 +2,16 @@
 import * as React from 'react';
 import {Input, Typography, Button} from '@mui/joy';
 
-const SQLancerCLIInput = () => {
+const SQLancerCLIInput = ({onSubmit}) => {
 
     const [command, setCommand] = React.useState('');
 
     const handleSubmit = (event) => {
         event.preventDefault();
         // TODO: Integrate with CLI output window
-        console.log("sqlancer " + command)
+        var output = "sqlancer " + command;
+        console.log(output);
+        onSubmit(output)
     }
 
     return (

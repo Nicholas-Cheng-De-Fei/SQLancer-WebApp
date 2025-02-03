@@ -1,6 +1,7 @@
 'use client'
 import * as React from 'react';
-import {Tabs, TabList, Tab, tabClasses, Grid, Typography} from '@mui/joy';
+import {Tabs, TabList, Tab, Grid, Typography, tabClasses} from '@mui/joy';
+import Link from 'next/link';
 import ModeSwitcher from "components/ui/ModeSwitcher";
 import SQLancerLogo from "components/ui/SQLancerLogo";
 
@@ -18,17 +19,25 @@ const MenuBar = () => {
                 <SQLancerLogo />
             </Grid>
             <Grid size={8}>
-                <Tabs
-                    variant={"plain"}
-                >
+                <Tabs aria-label="tabs" defaultValue={0} sx={{ bgcolor: 'transparent' }}>
                     <TabList
                         disableUnderline
+                        sx={{
+                            p: 0.5,
+                            gap: 0.5,
+                            borderRadius: 'xl',
+                            bgcolor: 'background.level1',
+                            [`& .${tabClasses.root}[aria-selected="true"]`]: {
+                                bgcolor: 'background.surface',
+                            },
+                        }}
                     >
                         <Tab
                             variant={"soft"}
                             disableIndicator
-                            component={"a"}
-                            href={"./dashboard"}>
+                            component={Link}
+                            href={"./dashboard"}
+                        >
                             <Typography
                                 level={"title-lg"}
                                 >
@@ -38,7 +47,7 @@ const MenuBar = () => {
                         <Tab
                             variant={"soft"}
                             disableIndicator
-                            component={"a"}
+                            component={Link}
                             href={"./log"}
                         >
                             <Typography

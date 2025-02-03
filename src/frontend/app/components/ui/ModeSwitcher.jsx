@@ -1,8 +1,8 @@
 'use client'
 
 import * as React from 'react';
-import { CssVarsProvider, useColorScheme, extendTheme } from '@mui/joy/styles';
-import {IconButton, IconButtonProps} from "@mui/joy";
+import {useColorScheme} from '@mui/joy/styles';
+import {IconButton} from "@mui/joy";
 import {DarkModeRounded, LightModeRounded} from "@mui/icons-material"
 
 const ModeSwitcher = (props) => {
