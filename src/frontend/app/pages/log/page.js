@@ -1,38 +1,11 @@
+'use client'
+
 import Link from "next/link";
-import Image from "next/image";
 
 export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
-      <nav className="flex justify-left gap-4 items-center p-4 bg-black text-white">
-        <div className="text-lg font-bold">
-          <Link href="/pages/dashboard">
-            <Image
-                src="/sqlancer_logo_logo_monocrom_neg.png"
-                alt="SQLancer logo"
-                width={60}
-                height={38}
-                className="text-white hover:scale-110"
-            />
-          </Link>
-        </div>
-        <div className="flex gap-4">
-          <Link
-            className="text-white hover:text-gray-400"
-            href="/pages/Sqlancer"
-          >
-            Sqlancer
-          </Link>
-          <Link
-            className="text-white hover:text-gray-400"
-            href="/pages/log"
-          >
-            Check logs
-          </Link>
-        </div>
-      </nav>
 
-      
       <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
         <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
           <h2 className="font-bold text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-center">
