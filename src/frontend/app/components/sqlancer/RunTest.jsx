@@ -5,6 +5,7 @@ import SQLancerCLIInput from "components/sqlancer/SQLancerCLIInput";
 import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
 import {useState} from "react";
 
+
 const RunTest = () => {
 
     const [output, setOutput] = useState("");
