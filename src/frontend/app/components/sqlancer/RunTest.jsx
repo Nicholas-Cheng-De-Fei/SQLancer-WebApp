@@ -1,9 +1,8 @@
 'use client'
-import * as React from 'react';
 import {Stack, Typography} from '@mui/joy';
 import SQLancerCLIInput from "components/sqlancer/SQLancerCLIInput";
 import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
-import {useState} from "react";
+import React, {useState} from "react";
 
 
 const RunTest = () => {
@@ -12,7 +11,9 @@ const RunTest = () => {
 
     const runJava = async () => {
         try {
-            const response = await fetch("http://localhost:5000/run-java");
+            const response = await fetch("http://localhost:5000/toggle-java", {
+                method: "POST",
+            });
 
             // Stream the response to capture real-time output
             const reader = response.body.getReader();
@@ -26,7 +27,7 @@ const RunTest = () => {
                 output += decoder.decode(value, { stream: true });
 
                 // Update state with the new data
-                setOutput((prev) => prev + "\n" + decoder.decode(value, { stream: true }));
+                setOutput((prev) => prev + decoder.decode(value, { stream: true }));
             }
         } catch (error) {
             console.error("Error fetching Java output:", error);

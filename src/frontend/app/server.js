@@ -8,43 +8,45 @@ const PORT = 5000; // Change this if needed
 
 app.use(cors()); // Enable CORS for React frontend
 
-// Define Java paths
-const javaFilePath = path.resolve(__dirname, "../../HelloWorld.java");
-const javaClassPath = path.resolve(__dirname, "../../");
+let javaProcess = null;
+let isRunning = false;
 
-app.get("/run-java", (req, res) => {
-    // Step 1: Compile the Java file
-    exec(`javac "${javaFilePath}"`, (error, stdout, stderr) => {
-        if (error) {
-            return res.json({ error: `Compilation error: ${error.message}` });
+// Define Java file paths
+const javaFilePath = path.resolve(__dirname, "../../target/sqlancer-2.0.0.jar");
+
+app.post("/toggle-java", async (req, res) => {
+    if (isRunning) {
+        console.log("Terminating Java process...");
+        if (javaProcess) {
+            javaProcess.kill("SIGKILL"); // Forcefully terminate the process
         }
-        if (stderr) {
-            console.error(`Compilation stderr: ${stderr}`);
-        }
+        javaProcess = null;
+        isRunning = false;
+        return res.json({ message: "Java process stopped." });
+    }
 
-        console.log("Compilation successful.");
+    // Start the Java process
+    console.log("Starting Java process...");
+    javaProcess = exec(`java -jar "${javaFilePath}" sqlite3`);
 
-        // Step 2: Run the Java program and stream output
-        const runProcess = exec(`java -cp "${javaClassPath}" HelloWorld`);
+    isRunning = true;
+    res.setHeader("Content-Type", "text/plain");
 
-        res.setHeader('Content-Type', 'text/plain'); // Set content type to text for streaming
+    // Stream Java output to frontend
+    javaProcess.stdout.on("data", (data) => {
+        console.log(`Java Output: ${data}`);
+        res.write(data); // Send data to frontend in real-time
+    });
 
-        // Pipe the Java process stdout to the HTTP response in real-time
-        runProcess.stdout.on("data", (data) => {
-            console.log(`Java Output: ${data}`);
-            res.write(data); // Send the output to the frontend as it's generated
-        });
+    javaProcess.stderr.on("data", (data) => {
+        console.error(`Java Error: ${data}`);
+        res.write(data);
+    });
 
-        // Capture and send Java errors
-        runProcess.stderr.on("data", (data) => {
-            console.error(`Java Error: ${data}`);
-            res.write(data); // Send error to frontend in real-time
-        });
-
-        runProcess.on("close", (code) => {
-            console.log(`Java process exited with code ${code}`);
-            res.end(); // Close the response when the process finishes
-        });
+    javaProcess.on("close", (code) => {
+        console.log(`Java process exited with code ${code}`);
+        isRunning = false;
+        res.end(); // End response when process stops
     });
 });
 

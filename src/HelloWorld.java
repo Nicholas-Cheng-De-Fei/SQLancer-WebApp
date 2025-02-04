@@ -11,10 +11,14 @@ public class HelloWorld {
         
         System.out.println("Program Started");
 
-        int result = fibonacci(10);
-
-        System.out.println(result);
-
-        System.out.println("Program Ended");
+        for (int i = 1; i < 10; i++) {
+            int result = fibonacci(i);
+            System.out.println("Fibonacci of " + i + " is " + result);
+            try {
+                Thread.sleep(3000); 
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
     }
 }
