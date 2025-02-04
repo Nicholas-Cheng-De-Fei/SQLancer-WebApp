@@ -1,7 +1,7 @@
 const express = require("express");
 const { exec } = require("child_process");
 const path = require("path");
-const cors = require("cors"); // Allow frontend to communicate with backend
+const cors = require("cors");
 
 const app = express();
 const PORT = 5000; // Change this if needed
@@ -24,21 +24,26 @@ app.get("/run-java", (req, res) => {
 
         console.log("Compilation successful.");
 
-        // Step 2: Run the Java program and capture output
+        // Step 2: Run the Java program and stream output
         const runProcess = exec(`java -cp "${javaClassPath}" HelloWorld`);
 
-        let output = "";
+        res.setHeader('Content-Type', 'text/plain'); // Set content type to text for streaming
 
+        // Pipe the Java process stdout to the HTTP response in real-time
         runProcess.stdout.on("data", (data) => {
-            output += data;
+            console.log(`Java Output: ${data}`);
+            res.write(data); // Send the output to the frontend as it's generated
         });
 
+        // Capture and send Java errors
         runProcess.stderr.on("data", (data) => {
-            output += `Error: ${data}`;
+            console.error(`Java Error: ${data}`);
+            res.write(data); // Send error to frontend in real-time
         });
 
         runProcess.on("close", (code) => {
-            res.json({ output: output.trim() });
+            console.log(`Java process exited with code ${code}`);
+            res.end(); // Close the response when the process finishes
         });
     });
 });

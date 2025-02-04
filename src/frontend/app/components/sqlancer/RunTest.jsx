@@ -13,8 +13,21 @@ const RunTest = () => {
     const runJava = async () => {
         try {
             const response = await fetch("http://localhost:5000/run-java");
-            const data = await response.json();
-            setOutput(data.output);
+
+            // Stream the response to capture real-time output
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let done = false;
+            let output = "";
+
+            while (!done) {
+                const { value, done: doneReading } = await reader.read();
+                done = doneReading;
+                output += decoder.decode(value, { stream: true });
+
+                // Update state with the new data
+                setOutput((prev) => prev + "\n" + decoder.decode(value, { stream: true }));
+            }
         } catch (error) {
             console.error("Error fetching Java output:", error);
             setOutput("Error running Java program.");
