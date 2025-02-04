@@ -10,6 +10,17 @@ const RunTest = () => {
 
     const [output, setOutput] = useState("");
 
+    const runJava = async () => {
+        try {
+            const response = await fetch("http://localhost:5000/run-java");
+            const data = await response.json();
+            setOutput(data.output);
+        } catch (error) {
+            console.error("Error fetching Java output:", error);
+            setOutput("Error running Java program.");
+        }
+    };
+
     const getOutput = (result) => {
         setOutput(result)
     }
@@ -31,7 +42,7 @@ const RunTest = () => {
             >
                 Run test now:
             </Typography>
-            <SQLancerCLIInput onSubmit={getOutput}/>
+            <SQLancerCLIInput onSubmit={runJava}/>
             <SQLancerCLIOutput output={output}/>
         </Stack>
     )
