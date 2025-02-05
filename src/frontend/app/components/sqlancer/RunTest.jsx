@@ -8,36 +8,31 @@ import React, {useState} from "react";
 const RunTest = () => {
 
     const [output, setOutput] = useState("");
+    const [input, setInput] = useState(10);
 
     const runJava = async () => {
         try {
-            const response = await fetch("http://localhost:5000/toggle-java", {
+            const response = await fetch(`http://localhost:5000/toggle-sqlancer`, {
                 method: "POST",
+                body: JSON.stringify({i : input}),
             });
-
+      
             // Stream the response to capture real-time output
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
             let done = false;
-            let output = "";
 
             while (!done) {
                 const { value, done: doneReading } = await reader.read();
                 done = doneReading;
-                output += decoder.decode(value, { stream: true });
 
-                // Update state with the new data
+                // Update state with new ouput from the process
                 setOutput((prev) => prev + decoder.decode(value, { stream: true }));
             }
         } catch (error) {
-            console.error("Error fetching Java output:", error);
-            setOutput("Error running Java program.");
+            console.error("An error has occured: ", error);
         }
     };
-
-    const getOutput = (result) => {
-        setOutput(result)
-    }
 
     return (
         <Stack
