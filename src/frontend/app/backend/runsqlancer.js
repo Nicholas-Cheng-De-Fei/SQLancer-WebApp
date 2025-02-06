@@ -1,25 +1,25 @@
 const { spawn } = require("child_process");
 const path = require("path");
 
-let javaProcess = null;
-const input = process.argv[2];
+let sqlancerProcess = null;
 
 // Define Java file paths
-const javaFilePath = path.resolve(__dirname, "HelloWorld.java");
+const sqlancerPath = path.resolve(__dirname, "target/sqlancer-2.0.0.jar");
 
-// Start the Java process
+// Start the process process
 console.log("Starting SQLancer");
-javaProcess = spawn("java", [`${javaFilePath}`, input]);
+// Using a sample input to run SQLancer for now
+sqlancerProcess = spawn("java", ["-jar", `${sqlancerPath}`, "--num-threads", "4", "sqlite3", "--oracle", "NoREC"]);
 
 // Stream Java output to frontend
-javaProcess.stdout.on("data", (data) => {
+sqlancerProcess.stdout.on("data", (data) => {
     process.stdout.write(data); // Send output back to the main APIe
 });
 
-javaProcess.stderr.on("data", (data) => {
+sqlancerProcess.stderr.on("data", (data) => {
     process.stdout.write(`Error: ${data}`);
 });
 
-javaProcess.on("close", (code) => {
-    process.stdout.write(`Process has terminated`);
+sqlancerProcess.on("close", (code) => {
+    process.stdout.write(`SQLancer has terminated`);
 });

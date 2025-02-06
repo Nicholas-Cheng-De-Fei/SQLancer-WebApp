@@ -14,13 +14,13 @@ let isRunning = false;
 
 app.post("/toggle-sqlancer", async (request, result) => {
 
+    // Terminate process if it is already running
     if (isRunning) {
         isRunning = false;
         SQLancerProcess.kill(SQLancerProcess.PID);
         return;
     } else {
-        const {input} = request.body;
-        console.log(request.body);
+        // Start the process
         SQLancerProcess = spawn("node", ["app/backend/runsqlancer.js", request.body]);
 
         isRunning = true;
@@ -32,13 +32,12 @@ app.post("/toggle-sqlancer", async (request, result) => {
 
         // Stream Java output to frontend
         SQLancerProcess.stderr.on("data", (data) => {
-            result.write(`Error: ${data}`);
-            isRunning = false;
+            consol.log(`Error: ${data}`);
         });
 
         // If the process finishes execution
         SQLancerProcess.on("exit", () => {
-            console.log("Process has terminated");
+            result.write("SQLancer has terminated");
             isRunning = false;
         });
     }

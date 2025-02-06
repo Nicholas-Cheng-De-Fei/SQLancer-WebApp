@@ -8,13 +8,11 @@ import React, {useState} from "react";
 const RunTest = () => {
 
     const [output, setOutput] = useState("");
-    const [input, setInput] = useState(10);
 
     const runJava = async () => {
         try {
             const response = await fetch(`http://localhost:5000/toggle-sqlancer`, {
                 method: "POST",
-                body: JSON.stringify({i : input}),
             });
       
             // Stream the response to capture real-time output

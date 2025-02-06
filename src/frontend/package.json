@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "server": "node app/backend/server.js",
-    "dev": "concurrently \"npm run server\" \"next dev\"",
+    "dev": "concurrently \"npm run server\" \"next dev --turbopack\"",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
