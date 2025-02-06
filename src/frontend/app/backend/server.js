@@ -37,7 +37,7 @@ app.post("/toggle-sqlancer", async (request, result) => {
 
         // If the process finishes execution
         SQLancerProcess.on("exit", () => {
-            result.write("SQLancer has terminated");
+            result.write("SQLancer has terminated\n");
             isRunning = false;
         });
     }
