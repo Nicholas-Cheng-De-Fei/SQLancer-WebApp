@@ -28,16 +28,16 @@ const SQLancerCLIOutput = ({output}) => {
                 >
                     // CLI output
                 </Typography>
-
-                <Typography
-                    level={"body-sm"}
-                    sx = {{
-                        fontFamily: "monospace"
-                    }}
-                >
-                    { output }
-                </Typography>
-
+                <pre>
+                    <Typography
+                        level={"body-sm"}
+                        sx = {{
+                            fontFamily: "monospace"
+                        }}
+                    >
+                        { output }
+                    </Typography>
+                </pre>
         </Box>
     )
 }
