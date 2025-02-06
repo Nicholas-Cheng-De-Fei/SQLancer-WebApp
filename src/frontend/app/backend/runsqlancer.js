@@ -4,7 +4,7 @@ const path = require("path");
 let sqlancerProcess = null;
 
 // Define Java file paths
-const sqlancerPath = path.resolve(__dirname, "target/sqlancer-2.0.0.jar");
+const sqlancerPath = path.resolve(__dirname, "../../../../target/sqlancer-2.0.0.jar");
 
 // Start the process process
 console.log("Starting SQLancer");
