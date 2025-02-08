@@ -14,7 +14,7 @@ const startApiUrl = "http://localhost:8080/cli/start";
 
 // Start listening to Spring API stream
 const startStreamListener = () => {
-    console.log("Connecting to Spring API Stream...");
+    // console.log("Connecting to Spring API Stream...");
 
     const eventSource = new EventSource(streamApiUrl);
 
@@ -27,9 +27,9 @@ const startStreamListener = () => {
         eventSource.close(); // Close on error
     };
 
-    eventSource.onopen = () => {
-        console.log("Connected to Spring API Stream.");
-    };
+    // eventSource.onopen = () => {
+    //     console.log("Connected to Spring API Stream.");
+    // };
 };
 
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -42,7 +42,7 @@ const startProcess = async () => {
 
         sqlancerProcess = spawn("java", ["-jar", sqlancerPath, "--num-threads", "4", "sqlite3", "--oracle", "NoREC"]);
 
-        console.log("Starting Spring API...");
+        // console.log("Starting Spring API...");
         await delay(4000);  // ⏳ Wait for 4 seconds
 
         // Start the stream

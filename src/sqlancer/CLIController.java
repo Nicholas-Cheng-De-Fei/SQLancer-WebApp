@@ -36,11 +36,9 @@ public class CLIController {
     }
 
     @GetMapping("/start")
-    public String startLogging() {
+    public void startLogging() {
 
         logOutputStream.setLoggingActive(true);
-        System.out.println("Logging started.");
-        return "Logging started.";
     }
 
 }
