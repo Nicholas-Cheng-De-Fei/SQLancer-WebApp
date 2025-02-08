@@ -43,12 +43,4 @@ public class CLIController {
         return "Logging started.";
     }
 
-    @GetMapping("/stop")
-    public String stopLogging() {
-
-        logSink.tryEmitNext("Logging stopped.");
-        logOutputStream.setLoggingActive(false);
-
-        return "Logging stopped.";
-    }
 }
