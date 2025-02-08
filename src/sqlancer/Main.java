@@ -383,8 +383,7 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-        String[] input = {"--num-threads", "4", "sqlite3", "--oracle", "NoREC"};
-        System.exit(executeMain(input));
+        System.exit(executeMain(args));
     }
 
     public static class DBMSExecutor<G extends GlobalState<O, ?, C>, O extends DBMSSpecificOptions<?>, C extends SQLancerDBConnection> {
