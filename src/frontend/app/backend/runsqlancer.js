@@ -43,7 +43,7 @@ const startProcess = async () => {
         sqlancerProcess = spawn("java", ["-jar", sqlancerPath, "--num-threads", "4", "sqlite3", "--oracle", "NoREC"]);
 
         // console.log("Starting Spring API...");
-        await delay(4000);  // ⏳ Wait for 4 seconds
+        await delay(4000);  // wait for 4 seconds
 
         // Start the stream
         await axios.get(startApiUrl);
