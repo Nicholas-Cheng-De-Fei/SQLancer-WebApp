@@ -386,8 +386,6 @@ public final class Main {
 
     public static void main(String[] args) {
 
-        String[] input = {"--num-threads", "4", "sqlite3", "--oracle", "NoREC"};
-
         // Start the spring boot app in a new thread
         Thread springThread = new Thread(() -> {
             SpringApplication.run(SpringApp.class, args);
