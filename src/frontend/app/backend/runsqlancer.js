@@ -1,7 +1,7 @@
 const { spawn } = require("child_process");
 const path = require("path");
 const axios = require("axios");
-const EventSource = require('eventsource'); // Correct import for Node.js
+const { EventSource } = require("undici");
 
 let sqlancerProcess = null;
 
@@ -19,8 +19,10 @@ const startStreamListener = () => {
 
     const eventSource = new EventSource(streamApiUrl);
 
+    console.log("Logging started.");
+
     eventSource.onmessage = (event) => {
-        console.log("Received data from stream:", event.data);
+        console.log(event.data);
     };
 
     eventSource.onerror = (error) => {
@@ -42,19 +44,14 @@ const startProcess = async () => {
 
         sqlancerProcess = spawn("java", ["-jar", sqlancerPath, "--num-threads", "4", "sqlite3", "--oracle", "NoREC"]);
 
-        console.log("Waiting 3 seconds after starting SQLancer...");
-        await delay(3000);  // ⏳ Wait for 3 seconds
+        console.log("Staring Spring API...");
+        await delay(4000);  // ⏳ Wait for 4 seconds
 
-        // Start the WebFlux logging service
+        // Start the stream
         await axios.get(startApiUrl);
-        console.log("Logging started.");
 
         // Start streaming data
         startStreamListener();
-
-        sqlancerProcess.stdout.on("data", (data) => {
-            console.log(`SQLancer Output: ${data}`);
-        });
 
         sqlancerProcess.stderr.on("data", (data) => {
             console.error(`SQLancer Error: ${data}`);
