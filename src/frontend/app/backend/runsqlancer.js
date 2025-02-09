@@ -52,7 +52,7 @@ const startProcess = async () => {
         startStreamListener();
 
         sqlancerProcess.stderr.on("data", (data) => {
-            console.error(`SQLancer: ${data}`);
+            console.error(`${data}`);
         });
 
     } catch (error) {
