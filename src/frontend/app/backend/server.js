@@ -32,7 +32,7 @@ app.post("/toggle-sqlancer", async (request, result) => {
 
         // Stream Java output to frontend
         SQLancerProcess.stderr.on("data", (data) => {
-            consol.log(`Error: ${data}`);
+            console.log(`SQLancer: ${data}`);
         });
 
         // If the process finishes execution
