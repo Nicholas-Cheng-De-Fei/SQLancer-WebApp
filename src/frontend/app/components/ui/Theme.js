@@ -2,7 +2,7 @@
 import { extendTheme } from '@mui/joy/styles';
 
 const theme = extendTheme({
-    "colorSchemes": {
+    colorSchemes: {
         "light": {
             "palette": {
                 "neutral": {
@@ -154,10 +154,17 @@ const theme = extendTheme({
         bigHeading: {
             fontFamily: "var(--joy-fontFamily-display)",
             fontWeight: 900,
-            fontSize: "4.5em",
+            fontSize: "4.25em",
             lineHeight: "1.8"
+        },
+        smallHeading: {
+            fontFamily: "var(--joy-fontFamily-display)",
+            fontWeight: 700,
+            fontSize: "1.5em",
+            fontStyle: "italic",
+            lineHeight: "1.5"
         }
-    }
+    },
 })
 
 export default theme;

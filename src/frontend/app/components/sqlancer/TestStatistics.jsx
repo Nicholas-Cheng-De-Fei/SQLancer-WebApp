@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import React, {useEffect, useState} from "react";
 import {Card, Chip, Divider, Stack, Typography} from "@mui/joy";
 
 const TestStatistics = (log) => {
@@ -27,7 +27,6 @@ const TestStatistics = (log) => {
 
     const parseLog = (response) => {
         const regex = /\[(.*?)\] Executed (.*?) queries \((.*?) queries\/s; (.*?)\/s dbs, successful statements: (.*?)%\). Threads shut down: (.*?).[\r\n]+/;
-
         const match = response.log.match(regex);
 
         if (!match) {
@@ -63,6 +62,7 @@ const TestStatistics = (log) => {
             direction={"row"}
             alignItems={"flex-start"}
             spacing={2}
+            useFlexGap
             sx={{
                 width: "70vw",
                 flexWrap: "wrap"
@@ -96,7 +96,7 @@ const TestStatistics = (log) => {
                 variant="solid"
                 color="neutral"
             >
-                {statistics.threadsShutDown}% shut down
+                {statistics.threadsShutDown} shut down
             </Chip>
         </Stack>
     )

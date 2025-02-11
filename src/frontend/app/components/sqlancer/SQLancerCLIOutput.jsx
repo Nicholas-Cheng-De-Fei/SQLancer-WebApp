@@ -9,11 +9,12 @@ import {
     Typography
 } from '@mui/joy';
 import TerminalIcon from "@mui/icons-material/Terminal"
+import { useTheme } from '@mui/joy/styles';
 
 const SQLancerCLIOutput = ({output}) => {
-
     return (
         <AccordionGroup
+            size={"lg"}
             sx={{
                 backgroundColor: "background.surface",
                 width: "70vw",

@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react';
-import {Tabs, TabList, Tab, Grid, Typography, tabClasses, Stack} from '@mui/joy';
+import {Tabs, TabList, Tab, Typography, tabClasses, Stack, Box} from '@mui/joy';
 import Link from 'next/link';
 import ModeSwitcher from "components/ui/ModeSwitcher";
 import SQLancerLogo from "components/ui/SQLancerLogo";
@@ -9,61 +9,68 @@ import {HistoryEduRounded} from "@mui/icons-material";
 
 const MenuBar = () => {
     return (
-        <Stack
-            direction={"row"}
-            spacing={12}
-            sx = {{
+        <Box
+            sx={{
+                width: "70vw",
                 justifyContent: "center",
                 alignItems: "center",
-            }}
+                margin: '0 auto'
+        }}
         >
-            <SQLancerLogo />
-            <Stack size={8}>
-                <Tabs aria-label="tabs" defaultValue={0} sx={{ bgcolor: 'transparent' }}>
-                    <TabList
-                        disableUnderline
-                        sx={{
-                            p: 0.5,
-                            gap: 0.5,
-                            borderRadius: 'xl',
-                            bgcolor: 'background.level1',
-                            [`& .${tabClasses.root}[aria-selected="true"]`]: {
-                                bgcolor: 'background.surface',
-                            },
-                        }}
-                    >
-                        <Tab
-                            variant={"soft"}
-                            disableIndicator
-                            component={Link}
-                            href={"./dashboard"}
+            <Stack
+                direction={"row"}
+                sx={{
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                }}
+            >
+                <SQLancerLogo/>
+                <Stack size={8}>
+                    <Tabs aria-label="tabs" defaultValue={0} sx={{bgcolor: 'transparent'}}>
+                        <TabList
+                            disableUnderline
+                            sx={{
+                                p: 0.5,
+                                gap: 0.5,
+                                borderRadius: 'lg',
+                                bgcolor: 'background.level1',
+                                [`& .${tabClasses.root}[aria-selected="true"]`]: {
+                                    bgcolor: 'background.surface',
+                                },
+                            }}
                         >
-                            <TerminalIcon/>
-                            <Typography
-                                level={"title-lg"}
-                                >
-                                Run Test
-                            </Typography>
-                        </Tab>
-                        <Tab
-                            variant={"soft"}
-                            disableIndicator
-                            component={Link}
-                            href={"./log"}
-                        >
-                            <HistoryEduRounded/>
-                            <Typography
-                                level={"title-lg"}
+                            <Tab
+                                variant={"soft"}
+                                disableIndicator
+                                component={Link}
+                                href={"./dashboard"}
                             >
-                                View History
-                            </Typography>
-                        </Tab>
-                    </TabList>
-                </Tabs>
+                                <TerminalIcon/>
+                                <Typography
+                                    level={"title-lg"}
+                                >
+                                    Run Test
+                                </Typography>
+                            </Tab>
+                            <Tab
+                                variant={"soft"}
+                                disableIndicator
+                                component={Link}
+                                href={"./log"}
+                            >
+                                <HistoryEduRounded/>
+                                <Typography
+                                    level={"title-lg"}
+                                >
+                                    View History
+                                </Typography>
+                            </Tab>
+                        </TabList>
+                    </Tabs>
+                </Stack>
+                <ModeSwitcher/>
             </Stack>
-            <ModeSwitcher/>
-        </Stack>
-
+        </Box>
     )
 }
 
