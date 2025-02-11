@@ -1,20 +1,22 @@
 'use client'
-import {Stack, Typography} from '@mui/joy';
+import { Stack, Typography } from '@mui/joy';
 import SQLancerCLIInput from "components/sqlancer/SQLancerCLIInput";
 import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
-import React, {useState} from "react";
+import React, { useState } from "react";
 
 
 const RunTest = () => {
-
     const [output, setOutput] = useState("");
-
-    const runJava = async () => {
+    const runJava = async (args) => {
         try {
             const response = await fetch(`http://localhost:5000/toggle-sqlancer`, {
                 method: "POST",
+                headers: {
+                    'Content-Type': 'text/plain'
+                },
+                body: args
             });
-      
+
             // Stream the response to capture real-time output
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
@@ -49,8 +51,8 @@ const RunTest = () => {
             >
                 Run test now:
             </Typography>
-            <SQLancerCLIInput onSubmit={runJava}/>
-            <SQLancerCLIOutput output={output}/>
+            <SQLancerCLIInput onSubmit={runJava} />
+            <SQLancerCLIOutput output={output} />
         </Stack>
     )
 }
