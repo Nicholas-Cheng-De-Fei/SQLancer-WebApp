@@ -6,16 +6,19 @@ import React, {useState} from "react";
 import TestStatistics from "components/sqlancer/TestStatistics";
 
 const RunTest = () => {
-
     const [output, setOutput] = useState("");
     const [latestOutput, setLatestOutput] = useState("");
 
-    const runJava = async () => {
+    const runJava = async (args) => {
         try {
             const response = await fetch(`http://localhost:5002/toggle-sqlancer`, {
                 method: "POST",
+                headers: {
+                    'Content-Type': 'text/plain'
+                },
+                body: args
             });
-      
+
             // Stream the response to capture real-time output
             const reader = response.body.getReader();
             const decoder = new TextDecoder();

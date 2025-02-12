@@ -3,7 +3,7 @@ import * as React from 'react';
 import {Input, Typography, Button} from '@mui/joy';
 import {CloseRounded, PlayArrowRounded} from "@mui/icons-material";
 
-const SQLancerCLIInput = ({onSubmit}) => {
+const SQLancerCLIInput = ({ onSubmit }) => {
 
     const [command, setCommand] = React.useState('');
     const [isRunning, setIsRunning] = React.useState(false);
@@ -48,7 +48,7 @@ const SQLancerCLIInput = ({onSubmit}) => {
                 variant={"plain"}
                 size={"lg"}
                 value={command}
-                onChange={ (event) => setCommand(event.target.value)}
+                onChange={(event) => setCommand(event.target.value)}
                 startDecorator={
                     <Typography
                         level={"title-lg"}
