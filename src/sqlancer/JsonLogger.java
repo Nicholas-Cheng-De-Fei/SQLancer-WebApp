@@ -29,14 +29,22 @@ public class JsonLogger {
      * This class is used to store the summary log of the bugs that were found during testing.
      * Solution below inspired by https://stackoverflow.com/questions/19272830
      */
-    @JsonPropertyOrder({"bug_count", "bugs"})
+    @JsonPropertyOrder({"query_count", "bug_count", "throughput", "bugs"})
     private static final class SummaryLog {
 
-        @JsonProperty
+        @JsonProperty("bugs")
         private final ArrayList<BugInfo> bugs;
+
+        @JsonProperty("query_count")
+        private long queryCount;
+
+        @JsonProperty("throughput")
+        private double throughput;
 
         public SummaryLog() {
             this.bugs = new ArrayList<>();
+            this.queryCount = 0;
+            this.throughput = 0.0;
         }
 
         /**
@@ -53,6 +61,19 @@ public class JsonLogger {
         @JsonProperty("bug_count")
         public int getBugCount() {
             return bugs.size();
+        }
+
+        /**
+         * This method is used to add the number of queries that were executed during testing.
+         *
+         * @param queryCount The number of queries that were executed during testing.
+         */
+        public void addQueryCount(long queryCount) {
+            this.queryCount += queryCount;
+        }
+
+        public void setThroughput(double throughput) {
+            this.throughput = throughput;
         }
     }
 
@@ -119,12 +140,51 @@ public class JsonLogger {
         BugInfo bug = new BugInfo(dbms, state, text);
         summaryLog.addBug(bug);
 
-        File jsonFile = getJsonFile(dbms);
+        storeJsonFile();
+    }
+
+    /**
+     * This method is used to log the number of queries that were executed during testing.
+     *
+     * @param queryCount The number of queries that were executed during testing.
+     */
+    public void logNumberOfQueries(long queryCount) {
+        summaryLog.addQueryCount(queryCount);
+        storeJsonFile();
+    }
+
+    /**
+     * This method is used to log the throughput of the queries that were executed during testing.
+     *
+     * @param throughput The throughput of the queries that were executed during testing.
+     */
+    public void logThroughput(double throughput) {
+        summaryLog.setThroughput(throughput);
+        storeJsonFile();
+    }
+
+    /**
+     *  This method is used to log into the JSON file the number of queries that were executed during testing.
+     */
+    private void storeJsonFile() {
+        assert JSON_FILE != null;
         try {
-            JSON_MAPPER.writeValue(jsonFile, summaryLog);
+            JSON_MAPPER.writeValue(JSON_FILE, summaryLog);
         } catch (IOException e) {
             throw new AssertionError(e);
         }
+    }
+
+    /**
+     * This method is used to get the JSON file that is used to log the data.
+     *
+     * @param dbms The name of the DBMS that was tested.
+     * @return The JSON file that is used to log the data.
+     */
+    public void setJsonFile(String dbms) {
+        File directory = new File(DIRECTORY, dbms);
+        createDirectory(directory);
+        JSON_FILE = new File(directory, LocalDateTime.now().format(DIRECTORY_FORMATTER) + JSON_EXTENSION);
     }
 
     /**
@@ -142,21 +202,5 @@ public class JsonLogger {
         } catch (IOException e) {
             throw new AssertionError(e);
         }
-    }
-
-    /**
-     * This method is used to get the JSON file that is used to log the data.
-     *
-     * @param dbms The name of the DBMS that was tested.
-     * @return The JSON file that is used to log the data.
-     */
-    private File getJsonFile(String dbms) {
-        if (JSON_FILE == null) {
-            File directory = new File(DIRECTORY, dbms);
-            createDirectory(directory);
-            JSON_FILE = new File(directory, LocalDateTime.now().format(DIRECTORY_FORMATTER) + JSON_EXTENSION);
-        }
-
-        return JSON_FILE;
     }
 }

@@ -621,6 +621,9 @@ public final class Main {
 
         ExecutorService execService = Executors.newFixedThreadPool(options.getNumberConcurrentThreads());
         DBMSExecutorFactory<?, ?, ?> executorFactory = nameToProvider.get(jc.getParsedCommand());
+        // Setting Json File for logging
+        JsonLogger jsonLogger = JsonLogger.getInstance();
+        jsonLogger.setJsonFile(executorFactory.getProvider().getDBMSName());
 
         if (options.performConnectionTest()) {
             try {
@@ -801,6 +804,10 @@ public final class Main {
                 timeMillis = System.currentTimeMillis();
                 lastNrQueries = currentNrQueries;
                 lastNrDbs = currentNrDbs;
+
+                JsonLogger jsonLogger = JsonLogger.getInstance();
+                jsonLogger.logNumberOfQueries(currentNrQueries);
+                jsonLogger.logThroughput(throughput);
             }
         }, 5, 5, TimeUnit.SECONDS);
     }
