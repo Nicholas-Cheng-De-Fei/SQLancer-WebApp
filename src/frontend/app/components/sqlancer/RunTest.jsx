@@ -11,7 +11,7 @@ const RunTest = () => {
 
     const runJava = async () => {
         try {
-            const response = await fetch(`http://localhost:5029/toggle-sqlancer`, {
+            const response = await fetch(`http://localhost:5002/toggle-sqlancer`, {
                 method: "POST",
             });
       

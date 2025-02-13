@@ -59,7 +59,7 @@ export default function HistoryTable({rows}) {
                             >
                                 <Link
                                     href={{
-                                        pathname: "/pages/ErrorDisplay", query: {filePath: row.filePath}
+                                        pathname: "/pages/ViewReport", query: {filePath: row.filePath}
                                     }}
                                 >
                                     View Bug Report

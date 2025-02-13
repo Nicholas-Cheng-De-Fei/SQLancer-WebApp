@@ -48,7 +48,7 @@ const MenuBar = () => {
                             variant={"soft"}
                             disableIndicator
                             component={Link}
-                            href={"./log"}
+                            href={"./ViewHistory"}
                         >
                             <Typography
                                 level={"title-lg"}
