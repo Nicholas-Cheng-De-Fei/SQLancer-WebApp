@@ -1,44 +1,65 @@
 'use client'
 import * as React from 'react';
-import {Box, Typography} from '@mui/joy';
+import {
+    Accordion,
+    AccordionDetails,
+    AccordionGroup,
+    AccordionSummary,
+    Box,
+    Typography
+} from '@mui/joy';
+import TerminalIcon from "@mui/icons-material/Terminal"
+import { useTheme } from '@mui/joy/styles';
 
 const SQLancerCLIOutput = ({output}) => {
-
     return (
-        <Box
-            variant={"soft"}
-            color={"neutral"}
-            sx= {{
-                borderRadius: "20px",
-                backgroundColor: "neutral.softBg",
-                width: "500px",
-                height: "300px",
-                padding: "10px",
-                paddingLeft: "20px",
-                paddingRight: "20px",
-                overflow: "scroll"
+        <AccordionGroup
+            size={"lg"}
+            sx={{
+                backgroundColor: "background.surface",
+                width: "70vw",
+                borderRadius: 'lg',
+                overflow: "scroll",
             }}
         >
-                <Typography
-                    level={"body-md"}
-                    color={"success"}
-                    sx = {{
-                        fontFamily: "monospace"
-                    }}
+            <Accordion
+                transition="0.2s"
+                size={"md"}
+                sx={{
+                    overflow: "scroll",
+                }}
+            >
+                <AccordionSummary
                 >
-                    // CLI output
-                </Typography>
-                <pre>
-                    <Typography
-                        level={"body-sm"}
-                        sx = {{
-                            fontFamily: "monospace"
+                    <TerminalIcon/> View CLI Output
+
+                </AccordionSummary>
+                <AccordionDetails>
+                    <Box
+                        color={"neutral"}
+                        sx={{
+                            height: "300px",
+                            marginLeft: "20px",
+                            marginRight: "20px",
+                            overflow: "scroll"
                         }}
                     >
-                        { output }
-                    </Typography>
-                </pre>
-        </Box>
+                        <pre>
+                <Typography
+                    level={"body-sm"}
+                    sx={{
+                        fontFamily: "code",
+                        width: "90%"
+                    }}
+                >
+                {output}
+            </Typography>
+            </pre>
+
+                    </Box>
+                </AccordionDetails>
+            </Accordion>
+        </AccordionGroup>
     )
 }
 
