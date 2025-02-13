@@ -24,9 +24,9 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.JCommander.Builder;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import sqlancer.citus.CitusProvider;
 import sqlancer.clickhouse.ClickHouseProvider;
 import sqlancer.cnosdb.CnosDBProvider;
@@ -352,7 +352,9 @@ public final class Main {
             FileWriter logFileWriter2 = getLogFileWriter();
 
             // Create a bug info object from the exception and the state
+            JsonLogger jsonLogger = JsonLogger.getInstance();
             BugInfo bugInfo = new BugInfo(databaseProvider.getDBMSName(), state, stackTrace.getLogString());
+            jsonLogger.logBug(databaseProvider.getDBMSName(), state, stackTrace.getLogString());
             ObjectMapper jsonMapper = getJsonMapper();
 
             try {
