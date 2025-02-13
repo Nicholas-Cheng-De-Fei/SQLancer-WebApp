@@ -58,9 +58,6 @@ const MenuBar = () => {
                             component={Link}
                             href={"./ViewHistory"}
                         >
-                            <Typography
-                                level={"title-lg"}
-                            >
                                 <HistoryEduRounded/>
                                 <Typography
                                     level={"title-lg"}
