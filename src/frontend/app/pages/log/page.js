@@ -1,67 +1,55 @@
 'use client'
 
-import Link from "next/link";
+import {React, useState } from "react";
+import Table from '@mui/joy/Table';
+import Typography from '@mui/joy/Typography';
+import Sheet from '@mui/joy/Sheet';
+import HistoryTable from "@/app/components/history/HistoryTable";
+
+
+
+function createData( id, dbms, datetime, bugCount, filePath) {
+  return { id, dbms, datetime, bugCount, filePath };
+}
+
+const rows = [
+  createData('1', "postgres", "2025-01-02", 2, "/data/logFiles/postgres/database.json"),
+  createData('2', "duckdb", "2025-01-02", 1, "/data/logFiles/duckdb/database.json")
+];
+
+function sum(column) {
+  return rows.reduce((acc, row) => acc + row[column], 0);
+}
+
 
 export default function Home() {
+  const fromDate = "2025-01-02";
+  const toDate = "2025-01-04";
+  const bugCount = 5; 
+  
+
   return (
-    <div className="min-h-screen flex flex-col">
-
-      <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-        <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-          <h2 className="font-bold text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-center">
-            Logs page
-          </h2>
+    <div>
+      <Sheet sx={{variant:"plain", backgroundColor:"transparent"}}>
+        <Table
+          aria-label="Timestamp"
+          borderAxis="none"
+          size="lg"
+          sx={{display:"flex", justifyContent:"end",  backgroundColor:"transparent"}}
           
-
-          <div className="flex gap-4 items-center flex-col sm:flex-row">
-            <Link
-              className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-3 hover:bg-[#383838] dark:hover:bg-[#ccc] text-base sm:text-lg h-12 sm:h-14 px-6 sm:px-8"
-              href="/pages/dashboard"
-            >
-              Back
-            </Link>
-            <Link
-              className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-3 hover:bg-[#383838] dark:hover:bg-[#ccc] text-base sm:text-lg h-12 sm:h-14 px-6 sm:px-8"
-              href="/pages/Sqlancer"
-            >
-              Sqlancer
-            </Link>
-            
-          </div>
-          <div className="table w-full mt-5 border">
-          <div className="table-header-group ...">
-              <div className="table-row font-bold">
-                  <div className="table-cell text-left ">Name</div>
-                  <div className="table-cell text-left ...">Coverage</div>
-                  <div className="table-cell text-left ...">Count</div>
-                  <div className="table-cell text-left ">Fixed</div>
-                  <div className="table-cell text-left ...">Bisect</div>
-                  <div className="table-cell text-left ...">Last</div>
-              </div>
-          </div>
-          <div className="table-row-group border">
-              <div className="table-row border">
-                  <div className="table-cell ...">bug1</div>
-                  <div className="table-cell ...">100%</div>
-                  <div className="table-cell ...">1</div>
-                  <div className="table-cell ...">True</div>
-                  <div className="table-cell ...">100%</div>
-                  <div className="table-cell ...">1</div>
-              </div>
-              <div className="table-row border">
-                  <div className="table-cell ...">bug2</div>
-                  <div className="table-cell ...">100%</div>
-                  <div className="table-cell ...">1</div>
-                  <div className="table-cell ...">False</div>
-                  <div className="table-cell ...">100%</div>
-                  <div className="table-cell ...">1</div>
-              </div>
-              </div>
-          </div>
-        </main>
-        
-      </div>
-    </div>
+        >
+          <thead >
+            <tr>
+              <th style={{ backgroundColor: 'transparent' }}>From: </th>
+              <th style={{ backgroundColor: 'transparent' }}>{fromDate}</th>
+              <th style={{ backgroundColor: 'transparent' }}>To: </th>
+              <th style={{ backgroundColor: 'transparent' }}>{toDate}</th>
+            </tr>
+          </thead>
+        </Table>
+      </Sheet>
       
+      <HistoryTable rows={rows}></HistoryTable>
+    </div>
   );
 }
