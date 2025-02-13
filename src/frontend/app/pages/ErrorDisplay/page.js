@@ -1,8 +1,9 @@
 'use client'
 
-import React, { useState, useEffect } from "react";
+import React, {useState, useEffect} from "react";
 import BugReport from "@/app/components/history/BugReport";
-import { useSearchParams } from "next/navigation";
+import {useSearchParams} from "next/navigation";
+import {Box, Typography} from "@mui/joy";
 
 
 export default function Home(filePaths) {
@@ -11,13 +12,12 @@ export default function Home(filePaths) {
     const filePath = searchParams.get("filePath");
 
     const [rows, setRows] = useState([]);
-    
-    const filenames = ["/data/logFiles/postgres/database3.json", "/data/logFiles/postgres/database9.json"]
+
+    //const filenames = ["/data/logFiles/postgres/database3.json", "/data/logFiles/postgres/database9.json"]
 
     const fetchJsonFiles = async () => {
         const jsonPromises = filenames.map((file) =>
             fetch(file).then((res) => res.json())
-    
         );
         const jsonFiles = await Promise.all(jsonPromises);
         setRows(jsonFiles);
@@ -51,9 +51,17 @@ export default function Home(filePaths) {
     }
 
     return (
-        <div>
-        {filePath} //for testing purposes, remove after done
-        <BugReport rows={rows}></BugReport>
-        </div>
+        <Box
+            sx={{
+                backgroundColor: "transparent",
+                padding: "10vw"
+            }}
+        >
+            {filePath} //for testing purposes, remove after done
+            <Typography level="h4" sx={{mb: 2}}>
+                Errors from {filePath.split("/")[3].toUpperCase()}
+            </Typography>
+            <BugReport rows={rows}></BugReport>
+        </Box>
     );
 }

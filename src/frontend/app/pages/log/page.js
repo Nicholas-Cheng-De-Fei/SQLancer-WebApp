@@ -1,55 +1,89 @@
 'use client'
 
-import {React, useState } from "react";
-import Table from '@mui/joy/Table';
+import {React} from "react";
 import Typography from '@mui/joy/Typography';
-import Sheet from '@mui/joy/Sheet';
 import HistoryTable from "@/app/components/history/HistoryTable";
+import {Box, Stack} from "@mui/joy";
 
 
-
-function createData( id, dbms, datetime, bugCount, filePath) {
-  return { id, dbms, datetime, bugCount, filePath };
+function createData(dbms, datetime, bugCount, filePath) {
+    return {dbms, datetime, bugCount, filePath};
 }
 
 const rows = [
-  createData('1', "postgres", "2025-01-02", 2, "/data/logFiles/postgres/database.json"),
-  createData('2', "duckdb", "2025-01-02", 1, "/data/logFiles/duckdb/database.json")
+    createData("postgres", "2025-01-02", 2, "/data/logFiles/postgres/database.json"),
+    createData("duckdb", "2025-01-02", 1, "/data/logFiles/duckdb/database.json"),
+    createData("DB_With_Invalid_Path", "2025-01-02", 1, "/data/logFiles/errordb/database.json")
 ];
 
 function sum(column) {
-  return rows.reduce((acc, row) => acc + row[column], 0);
+    return rows.reduce((acc, row) => acc + row[column], 0);
 }
 
 
 export default function Home() {
-  const fromDate = "2025-01-02";
-  const toDate = "2025-01-04";
-  const bugCount = 5; 
-  
+    const fromDate = "2025-01-02";
+    const toDate = "2025-01-04";
+    const bugCount = 5;
 
-  return (
-    <div>
-      <Sheet sx={{variant:"plain", backgroundColor:"transparent"}}>
-        <Table
-          aria-label="Timestamp"
-          borderAxis="none"
-          size="lg"
-          sx={{display:"flex", justifyContent:"end",  backgroundColor:"transparent"}}
-          
+
+    return (
+        <Box
+            sx={{
+                backgroundColor: "transparent",
+                padding: "10vw"
+            }}
         >
-          <thead >
-            <tr>
-              <th style={{ backgroundColor: 'transparent' }}>From: </th>
-              <th style={{ backgroundColor: 'transparent' }}>{fromDate}</th>
-              <th style={{ backgroundColor: 'transparent' }}>To: </th>
-              <th style={{ backgroundColor: 'transparent' }}>{toDate}</th>
-            </tr>
-          </thead>
-        </Table>
-      </Sheet>
-      
-      <HistoryTable rows={rows}></HistoryTable>
-    </div>
-  );
+            <Stack
+                direction={"row"}
+                spacing={3}
+                sx={{
+                    justifyContent: "flex-end",
+                    paddingBottom: "1vh"
+                }}
+            >
+                <Stack
+                    direction={"row"}
+                    spacing={1}
+                    sx={{
+                        justifyContent: "flex-start",
+                        alignItems: "center",
+                    }}
+                >
+                    <Typography
+                        level={"title-lg"}
+                    >
+                        From:
+                    </Typography>
+                    <Typography
+                        level={"body-lg"}
+                    >
+                        {fromDate}
+                    </Typography>
+                </Stack>
+
+                <Stack
+                    direction={"row"}
+                    spacing={1}
+                    sx={{
+                        justifyContent: "flex-start",
+                        alignItems: "center",
+                    }}
+                >
+                    <Typography
+                        level={"title-lg"}
+                    >
+                        To:
+                    </Typography>
+                    <Typography
+                        level={"body-lg"}
+                    >
+                        {toDate}
+                    </Typography>
+                </Stack>
+            </Stack>
+
+            <HistoryTable rows={rows}></HistoryTable>
+        </Box>
+    );
 }
