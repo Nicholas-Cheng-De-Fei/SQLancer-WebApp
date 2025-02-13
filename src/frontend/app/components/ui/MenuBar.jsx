@@ -15,7 +15,7 @@ const MenuBar = () => {
                 justifyContent: "center",
                 alignItems: "center",
                 margin: '0 auto'
-        }}
+            }}
         >
             <Stack
                 direction={"row"}
@@ -49,15 +49,15 @@ const MenuBar = () => {
                                 <Typography
                                     level={"title-lg"}
                                 >
-                                Run Tests
-                            </Typography>
-                        </Tab>
-                        <Tab
-                            variant={"soft"}
-                            disableIndicator
-                            component={Link}
-                            href={"./ViewHistory"}
-                        >
+                                    Run Tests
+                                </Typography>
+                            </Tab>
+                            <Tab
+                                variant={"soft"}
+                                disableIndicator
+                                component={Link}
+                                href={"./ViewHistory"}
+                            >
                                 <HistoryEduRounded/>
                                 <Typography
                                     level={"title-lg"}
