@@ -49,7 +49,7 @@ const MenuBar = () => {
                                 <Typography
                                     level={"title-lg"}
                                 >
-                                    Run Tests
+                                    Run Test
                                 </Typography>
                             </Tab>
                             <Tab
