@@ -4,7 +4,7 @@ const path = require("path");
 const cors = require("cors");
 
 const app = express();
-const PORT = 5029; // Port for Express server, can change if needed
+const PORT = 5002; // Port for Express server, can change if needed
 
 app.use(cors()); // Enable CORS to allow backend to communicate with frontend
 app.use(express.json()); // Enable JSON parsing
