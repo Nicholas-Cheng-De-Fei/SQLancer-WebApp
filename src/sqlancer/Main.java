@@ -24,8 +24,6 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.JCommander.Builder;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import sqlancer.citus.CitusProvider;
 import sqlancer.clickhouse.ClickHouseProvider;
@@ -76,12 +74,10 @@ public final class Main {
     public static final class StateLogger {
 
         private final File loggerFile;
-        private final File jsonFile;
         private File curFile;
         private File queryPlanFile;
         private File reduceFile;
         private FileWriter logFileWriter;
-        private ObjectMapper jsonMapper;
         public FileWriter currentFileWriter;
         private FileWriter queryPlanFileWriter;
         private FileWriter reduceFileWriter;
@@ -112,39 +108,6 @@ public final class Main {
             }
         }
 
-        /**
-         * This class is used to store information about a bug that was found during testing.
-         */
-        private static final class BugInfo {
-            @JsonProperty
-            private String dbms;
-            @JsonProperty
-            private String version;
-            @JsonProperty
-            private String title;
-            @JsonProperty
-            private String dateTime;
-            @JsonProperty
-            private int severity;
-            @JsonProperty
-            private String text;
-            @JsonProperty
-            private String[] sqlStatements;
-
-            private static final DateTimeFormatter BUG_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-
-
-            public BugInfo(String dbms, StateToReproduce state, String text) {
-                this.dbms = dbms;
-                this.version = state.getDatabaseVersion();
-                this.title = state.getException();
-                this.dateTime = LocalDateTime.now().format(BUG_FORMATTER);
-                this.severity = 0;
-                this.text = text;
-                this.sqlStatements = state.getStatements().stream().map(Query::getQueryString).toArray(String[]::new);
-            }
-        }
-
         public StateLogger(String databaseName, DatabaseProvider<?, ?, ?> provider, MainOptions options) {
             File databaseDir = new File(LOG_DIRECTORY, provider.getDBMSName());
             File dir = new File(databaseDir, START_TIME.format(FORMATTER));
@@ -153,7 +116,6 @@ public final class Main {
             }
             ensureExistsAndIsEmpty(dir, provider);
             loggerFile = new File(dir, databaseName + ".log");
-            jsonFile = new File(dir, databaseName + ".json");
             logEachSelect = options.logEachSelect();
             if (logEachSelect) {
                 curFile = new File(dir, databaseName + "-cur.log");
@@ -206,14 +168,6 @@ public final class Main {
                 }
             }
             return logFileWriter;
-        }
-
-        private ObjectMapper getJsonMapper() {
-            if (jsonMapper == null) {
-                jsonMapper = new ObjectMapper();
-            }
-
-            return jsonMapper;
         }
 
         public FileWriter getCurrentFileWriter() {
@@ -353,14 +307,11 @@ public final class Main {
 
             // Create a bug info object from the exception and the state
             JsonLogger jsonLogger = JsonLogger.getInstance();
-            BugInfo bugInfo = new BugInfo(databaseProvider.getDBMSName(), state, stackTrace.getLogString());
             jsonLogger.logBug(databaseProvider.getDBMSName(), state, stackTrace.getLogString());
-            ObjectMapper jsonMapper = getJsonMapper();
 
             try {
                 logFileWriter2.write(stackTrace.getLogString());
                 printState(logFileWriter2, state);
-                jsonMapper.writeValue(jsonFile, bugInfo);
             } catch (IOException e) {
                 throw new AssertionError(e);
             } finally {
