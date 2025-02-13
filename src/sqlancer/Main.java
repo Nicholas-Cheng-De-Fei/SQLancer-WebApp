@@ -22,6 +22,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
+import org.springframework.boot.SpringApplication;
+
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.JCommander.Builder;
 
@@ -393,6 +395,20 @@ public final class Main {
     }
 
     public static void main(String[] args) {
+
+        // Start the spring boot app in a new thread
+        Thread springThread = new Thread(() -> {
+            SpringApplication.run(SpringApp.class, args);
+        });
+        springThread.start();
+
+        // Give time for Spring Boot app to init before JVM starts SQLancer
+        try {
+            Thread.sleep(5000); // Wait for 5 seconds
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
         System.exit(executeMain(args));
     }
 

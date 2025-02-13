@@ -17,7 +17,7 @@ const ModeSwitcher = (props) => {
         return (
             <IconButton
                 size="sm"
-                variant="outlined"
+                variant="solid"
                 color="neutral"
                 {...other}
                 sx={sx}
@@ -30,7 +30,7 @@ const ModeSwitcher = (props) => {
         <IconButton
             id="toggle-mode"
             size="sm"
-            variant="outlined"
+            variant="soft"
             color="neutral"
             {...props}
             onClick={(event) => {
