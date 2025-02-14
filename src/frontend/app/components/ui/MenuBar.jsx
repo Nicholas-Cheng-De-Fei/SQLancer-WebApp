@@ -15,7 +15,7 @@ const MenuBar = () => {
                 justifyContent: "center",
                 alignItems: "center",
                 margin: '0 auto'
-        }}
+            }}
         >
             <Stack
                 direction={"row"}
@@ -56,7 +56,7 @@ const MenuBar = () => {
                                 variant={"soft"}
                                 disableIndicator
                                 component={Link}
-                                href={"./log"}
+                                href={"./ViewHistory"}
                             >
                                 <HistoryEduRounded/>
                                 <Typography
