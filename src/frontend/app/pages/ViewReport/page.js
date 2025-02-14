@@ -57,7 +57,6 @@ export default function Home(filePaths) {
                 padding: "10vw"
             }}
         >
-            {filePath} //for testing purposes, remove after done
             <Typography level="h4" sx={{mb: 2}}>
                 Errors from {filePath.split("/")[3].toUpperCase()}
             </Typography>
