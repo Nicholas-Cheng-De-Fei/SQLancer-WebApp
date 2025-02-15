@@ -62,7 +62,7 @@ const startProcess = async () => {
     }
 };
 
-// Waits for Spring APIs to start and checks every 0.5s
+// Waits for Spring APIs to start by checking every 0.5s
 const waitForApi = async (startApiUrl, timeout = 10000, interval = 500) => {
 
     const startTime = Date.now();
