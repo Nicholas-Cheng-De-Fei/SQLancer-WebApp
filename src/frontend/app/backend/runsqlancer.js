@@ -32,6 +32,13 @@ const startStreamListener = () => {
     // };
 };
 
+const stopStreamListener = () => {
+    if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+    }
+};
+
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Start SQLancer and Spring API stream
@@ -90,3 +97,7 @@ const params = process.argv[2]; // first 2 is path then val is by char
 
 // Run SQLancer and start stream
 startProcess();
+
+module.exports = {
+    stopStreamListener
+};

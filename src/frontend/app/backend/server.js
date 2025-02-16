@@ -2,6 +2,7 @@ const express = require("express");
 const { spawn } = require("child_process");
 const path = require("path");
 const cors = require("cors");
+//const { stopStreamListener } = require("./runsqlancer");
 
 const app = express();
 const PORT = 5002; // Port for Express server, can change if needed
@@ -18,6 +19,7 @@ app.post("/toggle-sqlancer", async (request, result) => {
   if (isRunning) {
     isRunning = false;
     SQLancerProcess.kill(SQLancerProcess.PID);
+    //stopStreamListener(); - NIC I WANT TO ADD THE LINE HERE OR SMTH
     return;
   } else {
     // Start the process
