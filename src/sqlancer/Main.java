@@ -7,6 +7,8 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -51,6 +53,8 @@ import sqlancer.yugabyte.ysql.YSQLProvider;
 
 public final class Main {
 
+    public static final LocalDateTime START_TIME = LocalDateTime.now(); // Time when the program was started
+    public static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss");
     public static final File LOG_DIRECTORY = new File("logs");
     public static volatile AtomicLong nrQueries = new AtomicLong();
     public static volatile AtomicLong nrDatabases = new AtomicLong();
@@ -107,7 +111,8 @@ public final class Main {
         }
 
         public StateLogger(String databaseName, DatabaseProvider<?, ?, ?> provider, MainOptions options) {
-            File dir = new File(LOG_DIRECTORY, provider.getDBMSName());
+            File databaseDir = new File(LOG_DIRECTORY, provider.getDBMSName());
+            File dir = new File(databaseDir, START_TIME.format(FORMATTER));
             if (dir.exists() && !dir.isDirectory()) {
                 throw new AssertionError(dir);
             }
@@ -301,6 +306,11 @@ public final class Main {
         public void logException(Throwable reduce, StateToReproduce state) {
             Loggable stackTrace = getStackTrace(reduce);
             FileWriter logFileWriter2 = getLogFileWriter();
+
+            // Create a bug info object from the exception and the state
+            JsonLogger jsonLogger = JsonLogger.getInstance();
+            jsonLogger.logBug(databaseProvider.getDBMSName(), state, stackTrace.getLogString());
+
             try {
                 logFileWriter2.write(stackTrace.getLogString());
                 printState(logFileWriter2, state);
@@ -627,6 +637,9 @@ public final class Main {
 
         ExecutorService execService = Executors.newFixedThreadPool(options.getNumberConcurrentThreads());
         DBMSExecutorFactory<?, ?, ?> executorFactory = nameToProvider.get(jc.getParsedCommand());
+        // Setting Json File for logging
+        JsonLogger jsonLogger = JsonLogger.getInstance();
+        jsonLogger.setJsonFile(executorFactory.getProvider().getDBMSName());
 
         if (options.performConnectionTest()) {
             try {
@@ -807,6 +820,10 @@ public final class Main {
                 timeMillis = System.currentTimeMillis();
                 lastNrQueries = currentNrQueries;
                 lastNrDbs = currentNrDbs;
+
+                JsonLogger jsonLogger = JsonLogger.getInstance();
+                jsonLogger.logNumberOfQueries(currentNrQueries);
+                jsonLogger.logThroughput(throughput);
             }
         }, 5, 5, TimeUnit.SECONDS);
     }

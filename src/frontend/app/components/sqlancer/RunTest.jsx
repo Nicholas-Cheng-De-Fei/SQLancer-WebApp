@@ -1,20 +1,24 @@
 'use client'
-import {Stack, Typography} from '@mui/joy';
+import {Box, Stack, Typography} from '@mui/joy';
 import SQLancerCLIInput from "components/sqlancer/SQLancerCLIInput";
 import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
 import React, {useState} from "react";
-
+import TestStatistics from "components/sqlancer/TestStatistics";
 
 const RunTest = () => {
-
     const [output, setOutput] = useState("");
+    const [latestOutput, setLatestOutput] = useState("");
 
-    const runJava = async () => {
+    const runJava = async (args) => {
         try {
-            const response = await fetch(`http://localhost:5000/toggle-sqlancer`, {
+            const response = await fetch(`http://localhost:5002/toggle-sqlancer`, {
                 method: "POST",
+                headers: {
+                    'Content-Type': 'text/plain'
+                },
+                body: args
             });
-      
+
             // Stream the response to capture real-time output
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
@@ -25,7 +29,13 @@ const RunTest = () => {
                 done = doneReading;
 
                 // Update state with new ouput from the process
-                setOutput((prev) => prev + decoder.decode(value, { stream: true }));
+                // setOutput((prev) => prev + decoder.decode(value, { stream: true }));
+
+                setOutput((prev) => {
+                    const latestAddition = decoder.decode(value, { stream: true });
+                    setLatestOutput(latestAddition); // Store only the latest addition
+                    return prev + latestAddition;  // Append to full output
+                });
             }
         } catch (error) {
             console.error("An error has occured: ", error);
@@ -38,18 +48,26 @@ const RunTest = () => {
             spacing={3}
             sx={{
                 justifyContent: "center",
-                alignItems: "center"
+                alignItems: "center",
             }}
         >
-            <Typography
-                level={"bigHeading"}
+            <Box
                 sx={{
-                    fontFamily: "display"
+                    width: "70vw"
                 }}
             >
-                Run test now:
-            </Typography>
+                <Typography
+                    level={"bigHeading"}
+                    sx={{
+                        selfAlign: "flexStart"
+                    }}
+                >
+                    Run test now
+                </Typography>
+            </Box>
+
             <SQLancerCLIInput onSubmit={runJava}/>
+            <TestStatistics log={latestOutput}/>
             <SQLancerCLIOutput output={output}/>
         </Stack>
     )

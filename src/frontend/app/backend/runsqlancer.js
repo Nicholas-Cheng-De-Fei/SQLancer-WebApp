@@ -40,14 +40,16 @@ const startProcess = async () => {
 
         console.log("Starting SQLancer...");
 
-        sqlancerProcess = spawn("java", ["-jar", sqlancerPath, "--num-threads", "4", "sqlite3", "--oracle", "NoREC"]);
+        const args = ["-jar", sqlancerPath].concat(params.split(" "));
 
+        sqlancerProcess = spawn("java", args);
         // console.log("Starting Spring API...");
-        await delay(5000);  // wait for 5 seconds
+        await waitForApi(startApiUrl);
 
         // Start the stream
-        await axios.get(startApiUrl);
+        //await axios.get(startApiUrl);
 
+        //console.log("Spring API started. Starting stream listener...");
         // Start streaming data
         startStreamListener();
 
@@ -59,6 +61,32 @@ const startProcess = async () => {
         console.error("Error starting process:", error);
     }
 };
+
+// Waits for Spring APIs to start by checking every 0.5s
+const waitForApi = async (startApiUrl, timeout = 10000, interval = 500) => {
+
+    const startTime = Date.now();
+
+    // if 10s is exceeded, timeout
+    while (Date.now() - startTime < timeout) {
+        try {
+            // attempt to start the API
+            await axios.get(startApiUrl);
+            //console.log(`Spring API is ready at ${startApiUrl}`);
+            return true;
+        } catch (error) {
+            // API is not ready, wait and try again
+            await delay(interval);
+        }
+    }
+
+    // if 10s is exceeded
+    throw new Error(`Timeout: Spring API not ready after ${timeout / 1000}s`);
+};
+
+// Get parameters from command line arguments
+const params = process.argv[2]; // first 2 is path then val is by char
+// console.log(params);
 
 // Run SQLancer and start stream
 startProcess();
