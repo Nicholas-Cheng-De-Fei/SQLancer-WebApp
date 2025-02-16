@@ -1,10 +1,28 @@
 const express = require("express");
 const { spawn } = require("child_process");
-const path = require("path");
 const cors = require("cors");
+const { detect } = require('detect-port');
 
 const app = express();
-const PORT = 5002; // Port for Express server, can change if needed
+let port = 3000; // Set a default PORT
+
+detect(port, "http://localhost:")
+  .then(availablePort => {
+    if (port == availablePort) {
+      console.log(`port: ${port} was not occupied`);
+    } else {
+      console.log(`port: ${port} was occupied, try port: ${availablePort}`);
+      port = availablePort;
+    }
+    app.listen(port, () => {
+      console.log(`API running on http://localhost:${port}`);
+    });
+  })
+  .catch(err => {
+    console.log(err);
+  })
+
+console.log(port)
 
 app.use(cors()); // Enable CORS to allow backend to communicate with frontend
 app.use(express.json()); // Enable JSON parsing
@@ -44,6 +62,6 @@ app.post("/toggle-sqlancer", async (request, result) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`API running on http://localhost:${PORT}`);
+app.get("/api/get-port", (req, res) => { // Send the port number to the frontend
+  res.json({ avaiilablePort: port });
 });
