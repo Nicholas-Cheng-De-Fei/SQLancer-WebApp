@@ -41,11 +41,11 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const startProcess = async (params) => {
   try {
     console.log("Starting SQLancer...");
-
+    console.log("Args used: ", params);
     const args = ["-jar", sqlancerPath].concat(params.split(" "));
   
     sqlancerProcess = spawn("java", args);
-    // console.log("Starting Spring API...");
+
     await delay(5000); // wait for 5 seconds
 
     // Start the stream
