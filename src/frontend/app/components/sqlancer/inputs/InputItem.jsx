@@ -1,3 +1,4 @@
+import React from 'react';
 import {Chip, FormControl, FormLabel, Input, Tooltip} from "@mui/joy";
 
 const InputItem = ({type, option, message, defaultValue, changeOptions}) => {

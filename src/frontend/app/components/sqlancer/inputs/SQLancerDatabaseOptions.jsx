@@ -9,7 +9,6 @@ const SQLancerDatabaseOptions = ({dbms, changeOptions}) => {
 
     const dbmsOptions = Object.entries(options[dbms].options);
 
-
     return (
         <Accordion
             size={"lg"}

@@ -3,13 +3,12 @@
 import {Select, Option, Stack, Input, Chip} from "@mui/joy";
 import options from "data/options/dbmsOptions.json"
 import {useEffect, useState} from "react";
-import InputItem from "components/sqlancer/inputs/InputItem";
 
 const SQLancerDatabaseInput = ({setDbmsInMain, changeOptions}) => {
     const dbmsList = Object.keys(options)
     const [dbms, setDbms] = useState(dbmsList[0])
     const [dbmsOptions, setDbmsOptions] = useState(
-        {port: -1, host: "localhost"}
+        {port: options[dbms].default_port, host: options[dbms].default_host}
     )
 
     useEffect(() => {

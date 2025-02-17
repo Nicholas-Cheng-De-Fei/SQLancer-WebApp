@@ -2,7 +2,6 @@ import {Card, CardOverflow, Chip, Stack, Typography, Textarea} from "@mui/joy";
 import DatasetIcon from '@mui/icons-material/Dataset';
 
 const RenderOptions = ({entry}) => {
-    console.log(entry)
     return (
         <Stack direction="row"
                spacing={0.5}
