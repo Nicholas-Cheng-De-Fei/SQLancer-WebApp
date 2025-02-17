@@ -14,22 +14,22 @@ const startApiUrl = "http://localhost:8080/cli/start";
 
 // Start listening to Spring API stream
 const startStreamListener = () => {
-  // console.log("Connecting to Spring API Stream...");
+    // console.log("Connecting to Spring API Stream...");
 
-  const eventSource = new EventSource(streamApiUrl);
+    const eventSource = new EventSource(streamApiUrl);
 
-  eventSource.onmessage = (event) => {
-    console.log(event.data);
-  };
+    eventSource.onmessage = (event) => {
+        console.log(event.data);
+    };
 
-  eventSource.onerror = (error) => {
-    console.error("Stream connection error:", error);
-    eventSource.close(); // Close on error
-  };
+    eventSource.onerror = (error) => {
+        console.error("Stream connection error:", error);
+        eventSource.close(); // Close on error
+    };
 
-  // eventSource.onopen = () => {
-  //     console.log("Connected to Spring API Stream.");
-  // };
+    // eventSource.onopen = () => {
+    //     console.log("Connected to Spring API Stream.");
+    // };
 };
 
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -62,23 +62,23 @@ const startProcess = async () => {
 // Waits for Spring APIs to start by checking every 0.5s
 const waitForApi = async (startApiUrl, timeout = 10000, interval = 500) => {
 
-  const startTime = Date.now();
+    const startTime = Date.now();
 
-  // if 10s is exceeded, timeout
-  while (Date.now() - startTime < timeout) {
-    try {
-      // attempt to start the API
-      await axios.get(startApiUrl);
-      //console.log(`Spring API is ready at ${startApiUrl}`);
-      return true;
-    } catch (error) {
-      // API is not ready, wait and try again
-      await delay(interval);
+    // if 10s is exceeded, timeout
+    while (Date.now() - startTime < timeout) {
+        try {
+            // attempt to start the API
+            await axios.get(startApiUrl);
+            //console.log(`Spring API is ready at ${startApiUrl}`);
+            return true;
+        } catch (error) {
+            // API is not ready, wait and try again
+            await delay(interval);
+        }
     }
-  }
 
-  // if 10s is exceeded
-  throw new Error(`Timeout: Spring API not ready after ${timeout / 1000}s`);
+    // if 10s is exceeded
+    throw new Error(`Timeout: Spring API not ready after ${timeout / 1000}s`);
 };
 
 // Get parameters from command line arguments
