@@ -63,13 +63,9 @@ public class JsonLogger {
             return bugs.size();
         }
 
-        /**
-         * This method is used to add the number of queries that were executed during testing.
-         *
-         * @param queryCount The number of queries that were executed during testing.
-         */
-        public void addQueryCount(long queryCount) {
-            this.queryCount += queryCount;
+        public void setQueryCount(long queryCount) {
+            System.out.println(queryCount);
+            this.queryCount = queryCount;
         }
 
         public void setThroughput(double throughput) {
@@ -149,7 +145,7 @@ public class JsonLogger {
      * @param queryCount The number of queries that were executed during testing.
      */
     public void logNumberOfQueries(long queryCount) {
-        summaryLog.addQueryCount(queryCount);
+        summaryLog.setQueryCount(queryCount);
         storeJsonFile();
     }
 
