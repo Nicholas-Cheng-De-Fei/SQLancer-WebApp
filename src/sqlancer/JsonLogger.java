@@ -22,7 +22,7 @@ public class JsonLogger {
     private static SummaryLog summaryLog;
     private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
     private static final String JSON_EXTENSION = ".json";
-    private static final File DIRECTORY = new File("jsons");
+    private static final File DIRECTORY = new File("public", "data");
     private static final DateTimeFormatter DIRECTORY_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss");
 
     /**

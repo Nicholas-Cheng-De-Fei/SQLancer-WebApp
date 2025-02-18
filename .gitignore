@@ -17,3 +17,4 @@ database*.properties
 database*.script
 databases/
 jsons
+src/frontend/public/data/
