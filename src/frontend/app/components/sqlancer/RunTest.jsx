@@ -8,24 +8,10 @@ import TestStatistics from "components/sqlancer/TestStatistics";
 const RunTest = () => {
     const [output, setOutput] = useState("");
     const [latestOutput, setLatestOutput] = useState("");
-    const [port, setPort] = useState(null); // Store the port number server.js is using
-
-    useEffect(() => {
-        const fetchPort = async () => {
-          const response = await fetch('/api/get-port');
-          console.log(response)
-          const data = await response.json();
-          setPort(data.avaiilablePort);
-        };
-    
-        fetchPort();
-    }, []);
-
-    console.log("Port: ", port);
 
     const runJava = async (args) => {
         try {
-            const response = await fetch(`http://localhost:${port}/toggle-sqlancer`, {
+            const response = await fetch(`http://localhost:5000/toggle-sqlancer`, {
                 method: "POST",
                 headers: {
                     'Content-Type': 'text/plain'

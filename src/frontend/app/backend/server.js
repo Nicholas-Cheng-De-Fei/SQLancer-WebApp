@@ -4,7 +4,7 @@ const cors = require("cors");
 const { detect } = require('detect-port');
 
 const app = express();
-let port = 3000; // Set a default PORT
+let port = 500;
 
 detect(port, "http://localhost:")
   .then(availablePort => {
@@ -21,8 +21,6 @@ detect(port, "http://localhost:")
   .catch(err => {
     console.log(err);
   })
-
-console.log(port)
 
 app.use(cors()); // Enable CORS to allow backend to communicate with frontend
 app.use(express.json()); // Enable JSON parsing
@@ -60,8 +58,4 @@ app.post("/toggle-sqlancer", async (request, result) => {
       isRunning = false;
     });
   }
-});
-
-app.get("/api/get-port", (req, res) => { // Send the port number to the frontend
-  res.json({ avaiilablePort: port });
 });
