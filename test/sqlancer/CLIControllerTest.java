@@ -39,7 +39,7 @@ class CLIControllerTest {
     }
 
     @Test
-    void testStartLogging() {
+    void testStartLogging() throws IOException {
 
         // Start logging
         cliController.startLogging();
@@ -48,11 +48,17 @@ class CLIControllerTest {
         Sinks.Many<String> testSink = Sinks.many().multicast().onBackpressureBuffer();
         LogOutputStream testStream = new LogOutputStream(testSink, false);
 
-        // Set logging to be true
-        testStream.setLoggingActive(true);
+        try {
+            // Set logging to be true
+            testStream.setLoggingActive(true);
 
-        // Assert logging is true
-        assertTrue(testStream.isLoggingActive());
+            // Assert logging is true
+            assertTrue(testStream.isLoggingActive());
+        } finally {
+
+            // Ensure the stream is closed to prevent resource leaks
+            testStream.close();
+        }
     }
 
     @Test
@@ -62,18 +68,26 @@ class CLIControllerTest {
         Sinks.Many<String> testSink = Sinks.many().multicast().onBackpressureBuffer();
         LogOutputStream testStream = new LogOutputStream(testSink, true);
 
-        // Write to testStream a test message
-        testStream.write("Test message".getBytes(), 0, "Test message".length());
-        testStream.write('\n');
+        try {
+            // Write to testStream a test message
+            testStream.write("Test message".getBytes(), 0, "Test message".length());
+            testStream.write('\n');
 
-        // Convert into Reactive Stream
-        Flux<String> logStreamTest = testSink.asFlux();
+            // Convert into Reactive Stream
+            Flux<String> logStreamTest = testSink.asFlux();
 
-        // Gets first emitted message from Reactive Stream
-        String receivedLog = logStreamTest.blockFirst();
+            // Gets first emitted message from Reactive Stream
+            String receivedLog = logStreamTest.blockFirst();
 
-        // Assert message is as expected
-        assertEquals("Test message", receivedLog);
+            // Assert message is as expected
+            assertEquals("Test message", receivedLog);
+
+        } finally {
+
+            // Ensure the stream is closed to prevent memory leaks
+            testStream.close();
+        }
+
     }
 
 }
