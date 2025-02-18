@@ -823,7 +823,7 @@ public final class Main {
 
                 JsonLogger jsonLogger = JsonLogger.getInstance();
                 jsonLogger.logNumberOfQueries(currentNrQueries);
-                jsonLogger.logThroughput(throughput);
+                jsonLogger.logThroughput(dateFormat.format(date), throughput);
             }
         }, 5, 5, TimeUnit.SECONDS);
     }

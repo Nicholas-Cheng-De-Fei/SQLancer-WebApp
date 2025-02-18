@@ -32,19 +32,19 @@ public class JsonLogger {
     @JsonPropertyOrder({"query_count", "bug_count", "throughput", "bugs"})
     private static final class SummaryLog {
 
-        @JsonProperty("bugs")
-        private final ArrayList<BugInfo> bugs;
-
         @JsonProperty("query_count")
         private long queryCount;
 
+        @JsonProperty("bugs")
+        private final ArrayList<BugInfo> bugs;
+
         @JsonProperty("throughput")
-        private double throughput;
+        private ArrayList<Throughput> throughput;
 
         public SummaryLog() {
-            this.bugs = new ArrayList<>();
             this.queryCount = 0;
-            this.throughput = 0.0;
+            this.bugs = new ArrayList<>();
+            this.throughput = new ArrayList<>();
         }
 
         /**
@@ -68,33 +68,52 @@ public class JsonLogger {
             this.queryCount = queryCount;
         }
 
-        public void setThroughput(double throughput) {
-            this.throughput = throughput;
+        public void addThroughput(String dateTime, double throughput) {
+            this.throughput.add(new Throughput(dateTime, throughput));
+        }
+    }
+
+    /**
+     * This class is used to store information about the throughput of the queries that were executed during testing.
+     */
+    @JsonPropertyOrder({"date_time", "value"})
+    private static final class Throughput {
+
+        @JsonProperty("date_time")
+        private final String dateTime;
+
+        @JsonProperty("value")
+        private final double value;
+
+        public Throughput(String dateTime, double value) {
+            this.dateTime = dateTime;
+            this.value = value;
         }
     }
 
     /**
      * This class is used to store information about a bug that was found during testing.
      */
+    @JsonPropertyOrder({"dbms", "version", "database", "severity", "title", "date_time", "text", "sql_statements"})
     private static final class BugInfo {
-        @JsonProperty
+        @JsonProperty("dbms")
         private String dbms;
-        @JsonProperty
+        @JsonProperty("version")
         private String version;
-        @JsonProperty
+        @JsonProperty("database")
         private String database;
-        @JsonProperty
+        @JsonProperty("title")
         private String title;
-        @JsonProperty
+        @JsonProperty("date_time")
         private String dateTime;
-        @JsonProperty
+        @JsonProperty("severity")
         private int severity;
-        @JsonProperty
+        @JsonProperty("text")
         private String text;
-        @JsonProperty
+        @JsonProperty("sql_statements")
         private String[] sqlStatements;
 
-        private static final DateTimeFormatter BUG_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+        private static final DateTimeFormatter BUG_FORMATTER = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
 
 
         public BugInfo(String dbms, StateToReproduce state, String text) {
@@ -154,8 +173,8 @@ public class JsonLogger {
      *
      * @param throughput The throughput of the queries that were executed during testing.
      */
-    public void logThroughput(double throughput) {
-        summaryLog.setThroughput(throughput);
+    public void logThroughput(String dateTime, double throughput) {
+        summaryLog.addThroughput(dateTime, throughput);
         storeJsonFile();
     }
 
