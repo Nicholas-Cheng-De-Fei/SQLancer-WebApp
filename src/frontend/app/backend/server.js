@@ -59,6 +59,32 @@ app.get("/stop-SQLancer", async (request, result) => {
   result.send("SQLancer has been terminated!");
 });
 
+app.get("/stream-output", async (request, result) => {
+  result.writeHead(200, {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache",
+    "Connection": "keep-alive",
+  });
+
+  const sendData = () => {
+    const data = { message: "Hello, world!" };
+    console.log("Sending SSE:", data);
+    result.write(`data: ${JSON.stringify(data)}\n\n`); // SSE format
+  };
+  
+  const interval = setInterval(sendData, 1000); // Send every second
+
+  // Close connection properly when client disconnects
+  request.on("close", () => {
+      clearInterval(interval);
+      result.end();
+      console.log("SSE connection closed");
+  });
+
+  // Send first message immediately
+  sendData();
+});
+
 app.listen(PORT, () => {
   console.log(`API running on http://localhost:${PORT}`);
 });

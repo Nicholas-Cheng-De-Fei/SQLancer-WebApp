@@ -2,7 +2,7 @@
 import {Box, Stack, Typography} from '@mui/joy';
 import SQLancerCLIInput from "components/sqlancer/SQLancerCLIInput";
 import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
-import React, {useState} from "react";
+import {useState, useEffect} from "react";
 import TestStatistics from "components/sqlancer/TestStatistics";
 
 const RunTest = () => {
@@ -43,6 +43,24 @@ const RunTest = () => {
     //     }
     // };
 
+    useEffect(() => {
+        if (isRunning) {
+            const eventSource = new EventSource("http://localhost:5002/stream-output");
+            
+            eventSource.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                setOutput(data.message);
+            };
+
+            eventSource.onerror = (error) => {
+                console.error("Stream connection error:", error);
+                eventSource.close(); // Close on error
+            };
+
+            return () => eventSource.close();
+        }
+    }, [isRunning]);
+
     const toggleSQLancer = async (args) => {
         let response;
         if (!isRunning) { // Ensure that we do not run another instance of SQLancer if it is already running
@@ -60,7 +78,7 @@ const RunTest = () => {
         }
         setIsRunning(!isRunning);
         setOutput(response.text());
-    };   
+    };
 
     return (
         <Stack
