@@ -1,5 +1,5 @@
 const express = require("express");
-const { spawn } = require("child_process");
+const { exec, spawn } = require("child_process");
 const cors = require("cors");
 
 const app = express();
@@ -11,52 +11,24 @@ app.use(express.text()); // Add text body parser middleware
 
 let SQLancerProcess = null;
 
-// app.post("/toggle-sqlancer", async (request, result) => {
-//   // Terminate process if it is already running
-//   if (isRunning) {
-//     isRunning = false;
-//     SQLancerProcess.kill(SQLancerProcess.PID);
-//     return;
-//   } else {
-//     // Start the process
-//     const args = request.body || "--help"; // Default to help if empty
-//     SQLancerProcess = spawn("node", ["app/backend/runsqlancer.js", args]);
-
-//     isRunning = true;
-
-//     // Stream Java output to frontend
-//     SQLancerProcess.stdout.on("data", (data) => {
-//       result.write(data); // Send data to frontend in real-time
-//     });
-
-//     // Stream Java output to frontend
-//     SQLancerProcess.stderr.on("data", (data) => {
-//       console.log(`SQLancer: ${data}`);
-//     });
-
-//     // If the process finishes execution
-//     SQLancerProcess.on("exit", () => {
-//       result.write("SQLancer has terminated\n");
-//       isRunning = false;
-//     });
-//   }
-// });
-
 app.post("/start-SQLancer", async (request, result) => {
   // Ensure that SQLancer is not already running
   if (!SQLancerProcess) {
     const args = request.body || "--help"; // Default to help if empty
     SQLancerProcess = spawn("node", ["app/backend/runsqlancer.js", args]);
   }
-  result.send("Starting SQLancer...");
+  result.write("Starting SQLancer...")
+  result.end();
 });
 
 app.get("/stop-SQLancer", async (request, result) => {
   // Ensure that SQLancer is already running
   if (SQLancerProcess) {
-    SQLancerProcess.kill(SQLancerProcess.PID, "SIGINT");
+    SQLancerProcess.kill(SQLancerProcess.PID);
+    SQLancerProcess = null;
+    result.write("SQLancer has been terminated!");
+    result.end();
   }
-  result.send("SQLancer has been terminated!");
 });
 
 app.get("/stream-output", async (request, result) => {
@@ -66,23 +38,17 @@ app.get("/stream-output", async (request, result) => {
     "Connection": "keep-alive",
   });
 
-  const sendData = () => {
-    const data = { message: "Hello, world!" };
-    console.log("Sending SSE:", data);
-    result.write(`data: ${JSON.stringify(data)}\n\n`); // SSE format
-  };
-  
-  const interval = setInterval(sendData, 1000); // Send every second
+  // Listen for stdout data from SQLancerProcess and send it to the frontend
+  SQLancerProcess.stdout.on("data", (data) => {
+    const message = {message: data.toString().trim()}; // Convert Buffer to string
+    result.write(`data: ${JSON.stringify(message)}\n\n`)}
+  );
 
   // Close connection properly when client disconnects
   request.on("close", () => {
-      clearInterval(interval);
       result.end();
       console.log("SSE connection closed");
   });
-
-  // Send first message immediately
-  sendData();
 });
 
 app.listen(PORT, () => {

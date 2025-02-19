@@ -49,7 +49,7 @@ const RunTest = () => {
             
             eventSource.onmessage = (event) => {
                 const data = JSON.parse(event.data);
-                setOutput(data.message);
+                setOutput(prev => prev + "\n" + data.message);
             };
 
             eventSource.onerror = (error) => {
@@ -67,17 +67,22 @@ const RunTest = () => {
             response = await fetch(`http://localhost:5002/start-SQLancer`,
                 {
                     method: "POST",
+                    headers: {
+                    'Content-Type': 'text/plain'
+                    },
+                    body: args
                 }
             );
+            setOutput(prev => prev + "\n" + "Starting SQLancer...");
         } else {
             response = await fetch(`http://localhost:5002/stop-SQLancer`,
                 {
                     method: "GET",
                 }
             );
+            setOutput(prev => prev + "\n" + "Terminating SQLancer");
         }
         setIsRunning(!isRunning);
-        setOutput(response.text());
     };
 
     return (
