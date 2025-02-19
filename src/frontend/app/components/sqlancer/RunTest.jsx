@@ -8,39 +8,59 @@ import TestStatistics from "components/sqlancer/TestStatistics";
 const RunTest = () => {
     const [output, setOutput] = useState("");
     const [latestOutput, setLatestOutput] = useState("");
+    const [isRunning, setIsRunning] = useState(false);
 
-    const runJava = async (args) => {
-        try {
-            const response = await fetch(`http://localhost:5002/toggle-sqlancer`, {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'text/plain'
-                },
-                body: args
-            });
+    // const runJava = async (args) => {
+    //     try {
+    //         const response = await fetch(`http://localhost:5002/toggle-sqlancer`, {
+    //             method: "POST",
+    //             headers: {
+    //                 'Content-Type': 'text/plain'
+    //             },
+    //             body: args
+    //         });
 
-            // Stream the response to capture real-time output
-            const reader = response.body.getReader();
-            const decoder = new TextDecoder();
-            let done = false;
+    //         // Stream the response to capture real-time output
+    //         const reader = response.body.getReader();
+    //         const decoder = new TextDecoder();
+    //         let done = false;
 
-            while (!done) {
-                const { value, done: doneReading } = await reader.read();
-                done = doneReading;
+    //         while (!done) {
+    //             const { value, done: doneReading } = await reader.read();
+    //             done = doneReading;
 
-                // Update state with new ouput from the process
-                // setOutput((prev) => prev + decoder.decode(value, { stream: true }));
+    //             // Update state with new ouput from the process
+    //             // setOutput((prev) => prev + decoder.decode(value, { stream: true }));
 
-                setOutput((prev) => {
-                    const latestAddition = decoder.decode(value, { stream: true });
-                    setLatestOutput(latestAddition); // Store only the latest addition
-                    return prev + latestAddition;  // Append to full output
-                });
-            }
-        } catch (error) {
-            console.error("An error has occured: ", error);
+    //             setOutput((prev) => {
+    //                 const latestAddition = decoder.decode(value, { stream: true });
+    //                 setLatestOutput(latestAddition); // Store only the latest addition
+    //                 return prev + latestAddition;  // Append to full output
+    //             });
+    //         }
+    //     } catch (error) {
+    //         console.error("An error has occured: ", error);
+    //     }
+    // };
+
+    const toggleSQLancer = async (args) => {
+        let response;
+        if (!isRunning) { // Ensure that we do not run another instance of SQLancer if it is already running
+            response = await fetch(`http://localhost:5002/start-SQLancer`,
+                {
+                    method: "POST",
+                }
+            );
+        } else {
+            response = await fetch(`http://localhost:5002/stop-SQLancer`,
+                {
+                    method: "GET",
+                }
+            );
         }
-    };
+        setIsRunning(!isRunning);
+        setOutput(response.text());
+    };   
 
     return (
         <Stack
@@ -66,7 +86,7 @@ const RunTest = () => {
                 </Typography>
             </Box>
 
-            <SQLancerCLIInput onSubmit={runJava}/>
+            <SQLancerCLIInput onSubmit={toggleSQLancer}/>
             <TestStatistics log={latestOutput}/>
             <SQLancerCLIOutput output={output}/>
         </Stack>

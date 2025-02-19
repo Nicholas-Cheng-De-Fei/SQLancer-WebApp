@@ -38,8 +38,6 @@ const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const startProcess = async () => {
     try {
 
-        console.log("Starting SQLancer...");
-
         const args = ["-jar", sqlancerPath].concat(params.split(" "));
 
         sqlancerProcess = spawn("java", args);
