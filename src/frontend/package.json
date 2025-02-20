@@ -21,6 +21,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "axios": "^1.7.9",
     "chart.js": "^4.4.7",
+    "chartjs-plugin-zoom": "^2.2.0",
     "child_process": "^1.0.2",
     "concurrently": "^9.1.2",
     "cors": "^2.8.5",

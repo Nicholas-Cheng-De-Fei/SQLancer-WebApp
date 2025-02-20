@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -12,9 +12,11 @@ import {
     Legend
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
-import { Select, Option, Box, Stack } from '@mui/joy';
+import zoomPlugin from 'chartjs-plugin-zoom';
+import { Select, Option, Box, Stack, Button, Typography } from '@mui/joy';
 
 ChartJS.register(
+    zoomPlugin,
     CategoryScale,
     LinearScale,
     PointElement,
@@ -48,6 +50,8 @@ function Graph({ data }) {
     const [selectedMetric, setSelectedMetric] = useState('totalThroughput');
     const [parsedEntriesArray, setParsedEntriesArray] = useState([]);
     const [selectedTimeScale, setSelectedTimeScale] = useState('seconds'); // Default time scale
+    const chartRef = useRef(null); // Create a reference for the chart instance
+
 
     useEffect(() => {
         if (data) {
@@ -92,7 +96,7 @@ function Graph({ data }) {
             if (entry && entry.date instanceof Date && !isNaN(entry.date)) {
                 const formatFunction = TIME_SCALES[selectedTimeScale]?.format; // Safely access format function
                 if (formatFunction) {
-                    return formatFunction(entry.date); // Use selected time scale format 
+                    return formatFunction(entry.date); // Use selected time scale format
                 } else {
                     console.error(`Format function for time scale "${selectedTimeScale}" is undefined.`);
                     return `Time Point ${index + 1}`; // Fallback label if format function is missing
@@ -108,6 +112,12 @@ function Graph({ data }) {
         }]
     };
 
+
+    const handleResetZoom = () => {
+        if (chartRef && chartRef.current) {
+            chartRef.current.resetZoom();
+        }
+    };
 
     const options = {
         responsive: true,
@@ -144,32 +154,70 @@ function Graph({ data }) {
                 radius: 5, // Hide points on the line (or adjust radius)
                 hitRadius: 10, // Adjust point hit radius for tooltip interaction
             }
+        },
+        transitions: {
+            zoom: {
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutCubic'
+                }
+            }
+        },
+        plugins: {
+            zoom: {
+                pan: { enabled: true },
+                drag: { enabled: true, threshold: 0 },
+                zoom: {
+                    wheel: {
+                        enabled: true
+                    },
+                    pinch: {
+                        enabled: true
+                    },
+                    mode: 'xy',
+                },
+                limits: { // Zoom limits configuration
+                    x: { min: 'original', max: 'original', minRange: 1 },   // Limit x axis zoom to original bounds
+                    y: { min: 0, max: 'original' }      // Limit y axis zoom from 0 to original bounds
+                }
+            }
         }
     };
 
     return (
-        <Stack spacing={1} direction={"row"} alignItems="center">
-            <Select
-                value={selectedMetric}
-                onChange={(_, newValue) => setSelectedMetric(newValue)}
-                sx={{ width: "11vw", marginRight: 2 }}
-            >
-                {Object.entries(METRICS).map(([key, { label }]) => (
-                    <Option key={key} value={key}>{label}</Option>
-                ))}
-            </Select>
+        <Stack spacing={2} direction={"row"} alignItems="center">
+            <Stack spacing={1} direction={"column"} alignItems="center">
+                <Typography level={"title-lg"}>
+                    Values (Y-axis):
+                </Typography>
+                <Select
+                    value={selectedMetric}
+                    onChange={(_, newValue) => setSelectedMetric(newValue)}
+                    sx={{ width: "12vw", marginRight: 2 }}
+                >
+                    {Object.entries(METRICS).map(([key, { label }]) => (
+                        <Option key={key} value={key}>{label}</Option>
+                    ))}
+                </Select>
+
+                <Typography level={"title-lg"}>
+                    Time (X-axis):
+                </Typography>
+                <Select
+                    value={selectedTimeScale}
+                    onChange={(_, newValue) => setSelectedTimeScale(newValue)}
+                    sx={{ width: "12vw", marginRight: 2 }}
+                >
+                    {Object.entries(TIME_SCALES).map(([key, { label }]) => (
+                        <Option key={key} value={key}>{label}</Option>
+                    ))}
+                </Select>
+                <Button onClick={handleResetZoom}>Reset Zoom</Button> {/* Reset Zoom button */}
+            </Stack>
             <Box sx={{ width: "70vw", height: "50vh" }}>
-                <Line options={options} data={chartData} />
+                <Line options={options} data={chartData} ref={chartRef} /> {/* Attach ref to Line component */}
             </Box>
-            <Select
-                value={selectedTimeScale}
-                onChange={(_, newValue) => setSelectedTimeScale(newValue)}
-                sx={{ width: "11vw" }}
-            >
-                {Object.entries(TIME_SCALES).map(([key, { label }]) => (
-                    <Option key={key} value={key}>{label}</Option>
-                ))}
-            </Select>
+
         </Stack>
     );
 }
