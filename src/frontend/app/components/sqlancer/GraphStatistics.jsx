@@ -46,7 +46,7 @@ const TIME_SCALES = {
 };
 
 
-function Graph({ data }) {
+function GraphStatistics({ data }) {
     const [selectedMetric, setSelectedMetric] = useState('totalThroughput');
     const [parsedEntriesArray, setParsedEntriesArray] = useState([]);
     const [selectedTimeScale, setSelectedTimeScale] = useState('seconds'); // Default time scale
@@ -222,4 +222,4 @@ function Graph({ data }) {
     );
 }
 
-export default Graph;
+export default GraphStatistics;

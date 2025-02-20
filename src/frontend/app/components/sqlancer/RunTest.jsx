@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import TestStatistics from "components/sqlancer/TestStatistics";
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
 import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
-import Graph from "@/app/components/sqlancer/GraphStatistics";
+import GraphStatistics from "@/app/components/sqlancer/GraphStatistics";
 
 const RunTest = () => {
     const [output, setOutput] = useState("");
@@ -100,9 +100,6 @@ const RunTest = () => {
                 alignItems: "center",
             }}
         >
-            <Box sx={{ width: "70vw" }}>
-                <Graph data={latestOutput} />
-            </Box>
             <Box
                 sx={{
                     width: "70vw"
@@ -127,6 +124,9 @@ const RunTest = () => {
             <Divider />
             {/*<SQLancerCLIInput onSubmit={runJava}/>*/}
             <TestStatistics log={latestOutput} />
+            <Box sx={{ width: "70vw" }}>
+                <GraphStatistics data={latestOutput} />
+            </Box>
             <SQLancerCLIOutput output={output} />
         </Stack>
     )
