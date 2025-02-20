@@ -49,6 +49,8 @@ const RunTest = () => {
             
             eventSource.onmessage = (event) => {
                 const data = JSON.parse(event.data);
+                setLatestOutput(data.message); // Store only the latest addition
+                console.log(data.message);
                 setOutput(prev => prev + "\n" + data.message);
             };
 
