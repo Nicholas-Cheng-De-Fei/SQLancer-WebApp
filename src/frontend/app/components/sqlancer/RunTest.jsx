@@ -1,10 +1,10 @@
 'use client'
 import { Box, Divider, Stack, Typography } from '@mui/joy';
 import React, { useEffect, useState } from "react";
-import TestStatistics from "components/sqlancer/TestStatistics";
+import TestStatistics from "@/app/components/sqlancer/outputs/TestStatistics";
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
-import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
-import GraphStatistics from "@/app/components/sqlancer/GraphStatistics";
+import SQLancerCLIOutput from "@/app/components/sqlancer/outputs/SQLancerCLIOutput";
+import GraphStatistics from "@/app/components/sqlancer/outputs/GraphStatistics";
 
 const RunTest = () => {
     const [output, setOutput] = useState("");
