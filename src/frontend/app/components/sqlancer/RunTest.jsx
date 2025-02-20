@@ -124,9 +124,7 @@ const RunTest = () => {
             <Divider />
             {/*<SQLancerCLIInput onSubmit={runJava}/>*/}
             <TestStatistics log={latestOutput} />
-            <Box sx={{ width: "70vw" }}>
-                <GraphStatistics data={latestOutput} />
-            </Box>
+          
             <SQLancerCLIOutput output={output} />
         </Stack>
     )

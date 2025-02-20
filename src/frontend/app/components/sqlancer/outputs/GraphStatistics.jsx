@@ -54,11 +54,17 @@ function GraphStatistics({ data }) {
 
 
     useEffect(() => {
-        if (data) {
+        console.log(data);
+        if (data['date'] != "-") {
             // TODO: Setting of past entries in one array
-            const newEntry = parseLogEntry(data);
+            const newEntry = data;
             if (newEntry) {
                 setParsedEntriesArray(prevEntries => {
+                    const isDuplicate = prevEntries.some(entry => entry.date?.getTime() === newEntry.date?.getTime()); // Check for duplicate dates
+                    if (isDuplicate) {
+                        console.log("Duplicate entry detected, not adding to chart.");
+                        return prevEntries; // Return existing entries without adding duplicate
+                    }
                     const updatedEntries = [...prevEntries, newEntry];
                     return updatedEntries.filter(entry => entry !== null);
                 });
@@ -66,51 +72,58 @@ function GraphStatistics({ data }) {
         }
     }, [data]);
 
-    const parseLogEntry = (response) => {
-        const regex = /\[(.*?)\] Executed (.*?) queries \((.*?) queries\/s; (.*?)\/s dbs, successful statements: (.*?)%\)\.(.*)Threads shut down: (.*?)\./;
-        const match = response.match(regex);
+    // const parseLogEntry = (response) => {
+    //     const regex = /\[(.*?)\] Executed (.*?) queries \((.*?) queries\/s; (.*?)\/s dbs, successful statements: (.*?)%\)\.(.*)Threads shut down: (.*?)\./;
+    //     const match = response.match(regex);
 
-        if (!match) {
-            return null;
-        }
+    //     if (!match) {
+    //         return null;
+    //     }
 
-        try {
-            return {
-                date: new Date(match[1]),
-                totalThroughput: parseInt(match[2], 10),
-                averageThroughput: parseFloat(match[3]),
-                dbs: parseFloat(match[4]),
-                successfulStatements: parseFloat(match[5]),
-                threadsShutDown: parseInt(match[7], 10)
-            };
-        } catch (error) {
-            console.error("Error parsing data:", error);
-            return null;
-        }
-    };
+    //     try {
+    //         return {
+    //             date: new Date(match[1]),
+    //             totalThroughput: parseInt(match[2], 10),
+    //             averageThroughput: parseFloat(match[3]),
+    //             dbs: parseFloat(match[4]),
+    //             successfulStatements: parseFloat(match[5]),
+    //             threadsShutDown: parseInt(match[6], 10)
+    //         };
+    //     } catch (error) {
+    //         console.error("Error parsing data:", error);
+    //         return null;
+    //     }
+    // };
 
     console.log("Parsed Entries Array:", parsedEntriesArray);
 
-    const chartData = {
-        labels: parsedEntriesArray.map((entry, index) => {
-            if (entry && entry.date instanceof Date && !isNaN(entry.date)) {
-                const formatFunction = TIME_SCALES[selectedTimeScale]?.format; // Safely access format function
-                if (formatFunction) {
-                    return formatFunction(entry.date); // Use selected time scale format
-                } else {
-                    console.error(`Format function for time scale "${selectedTimeScale}" is undefined.`);
-                    return `Time Point ${index + 1}`; // Fallback label if format function is missing
-                }
-            } else {
-                return `Time Point ${index + 1}`;
+    const chartData =
+        parsedEntriesArray.length > 0
+            ? {
+                labels: parsedEntriesArray.map((entry, index) => {
+                    if (entry && entry.date instanceof Date && !isNaN(entry.date)) {
+                        const formatFunction = TIME_SCALES[selectedTimeScale]?.format; // Safely access format function
+                        if (formatFunction) {
+                            return formatFunction(entry.date); // Use selected time scale format
+                        } else {
+                            console.error(
+                                `Format function for time scale "${selectedTimeScale}" is undefined.`,
+                            );
+                            return `Time Point ${index + 1}`; // Fallback label if format function is missing
+                        }
+                    } else {
+                        return `Time Point ${index + 1}`;
+                    }
+                }),
+                datasets: [
+                    {
+                        label: METRICS[selectedMetric].label,
+                        data: parsedEntriesArray.map((entry) => entry?.[selectedMetric] || 0),
+                        borderColor: METRICS[selectedMetric].color,
+                    },
+                ],
             }
-        }),
-        datasets: [{
-            label: METRICS[selectedMetric].label,
-            data: parsedEntriesArray.map(entry => entry?.[selectedMetric] || 0),
-            borderColor: METRICS[selectedMetric].color,
-        }]
-    };
+            : null;
 
 
     const handleResetZoom = () => {
@@ -185,38 +198,50 @@ function GraphStatistics({ data }) {
     };
 
     return (
-        <Stack spacing={2} direction={"row"} alignItems="center">
-            <Stack spacing={1} direction={"column"} alignItems="center">
-                <Typography level={"title-lg"}>
-                    Values (Y-axis):
+        <Stack>
+            {chartData === null ? (
+                // Can add a message here?
+                <Typography level={"title-lg"} > 
+                  
                 </Typography>
-                <Select
-                    value={selectedMetric}
-                    onChange={(_, newValue) => setSelectedMetric(newValue)}
-                    sx={{ width: "12vw", marginRight: 2 }}
-                >
-                    {Object.entries(METRICS).map(([key, { label }]) => (
-                        <Option key={key} value={key}>{label}</Option>
-                    ))}
-                </Select>
+            ) :
+                (
+                    <Stack spacing={2} direction={"row"} alignItems="center">
+                        <Stack spacing={1} direction={"column"} alignItems="center">
+                            <Typography level={"title-lg"}>
+                                Values (Y-axis):
+                            </Typography>
+                            <Select
+                                value={selectedMetric}
+                                onChange={(_, newValue) => setSelectedMetric(newValue)}
+                                sx={{ width: "12vw", marginRight: 2 }}
+                            >
+                                {Object.entries(METRICS).map(([key, { label }]) => (
+                                    <Option key={key} value={key}>{label}</Option>
+                                ))}
+                            </Select>
 
-                <Typography level={"title-lg"}>
-                    Time (X-axis):
-                </Typography>
-                <Select
-                    value={selectedTimeScale}
-                    onChange={(_, newValue) => setSelectedTimeScale(newValue)}
-                    sx={{ width: "12vw", marginRight: 2 }}
-                >
-                    {Object.entries(TIME_SCALES).map(([key, { label }]) => (
-                        <Option key={key} value={key}>{label}</Option>
-                    ))}
-                </Select>
-                <Button onClick={handleResetZoom}>Reset Zoom</Button> {/* Reset Zoom button */}
-            </Stack>
-            <Box sx={{ width: "70vw", height: "50vh" }}>
-                <Line options={options} data={chartData} ref={chartRef} /> {/* Attach ref to Line component */}
-            </Box>
+                            <Typography level={"title-lg"}>
+                                Time (X-axis):
+                            </Typography>
+                            <Select
+                                value={selectedTimeScale}
+                                onChange={(_, newValue) => setSelectedTimeScale(newValue)}
+                                sx={{ width: "12vw", marginRight: 2 }}
+                            >
+                                {Object.entries(TIME_SCALES).map(([key, { label }]) => (
+                                    <Option key={key} value={key}>{label}</Option>
+                                ))}
+                            </Select>
+                            <Button onClick={handleResetZoom}>Reset Zoom</Button> {/* Reset Zoom button */}
+                        </Stack>
+                        <Box sx={{ width: "70vw", height: "50vh" }}>
+                            <Line options={options} data={chartData} ref={chartRef} />
+                            {/* Attach ref to Line component */}
+                        </Box>
+                    </Stack>
+                )}
+
 
         </Stack>
     );
