@@ -8,8 +8,8 @@ import TestStatistics from "components/sqlancer/TestStatistics";
 const RunTest = () => {
     const [output, setOutput] = useState("");
     const [latestOutput, setLatestOutput] = useState("");
-
     const runJava = async (args) => {
+        
         try {
             const response = await fetch(`http://localhost:5000/toggle-sqlancer`, {
                 method: "POST",

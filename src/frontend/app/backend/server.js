@@ -2,10 +2,12 @@ const express = require("express");
 const { spawn } = require("child_process");
 const cors = require("cors");
 const { detect } = require('detect-port');
+require('dotenv').config();
 
 const app = express();
-let port = 500;
+let port = process.env.REACT_APP_BACKEND_API_PORT;
 
+// Dynamically set the port
 detect(port, "http://localhost:")
   .then(availablePort => {
     if (port == availablePort) {
@@ -13,6 +15,7 @@ detect(port, "http://localhost:")
     } else {
       console.log(`port: ${port} was occupied, try port: ${availablePort}`);
       port = availablePort;
+      process.env.REACT_APP_BACKEND_API_PORT = port;
     }
     app.listen(port, () => {
       console.log(`API running on http://localhost:${port}`);
