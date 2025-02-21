@@ -19,18 +19,18 @@ public class JsonLogger {
 
     private static JsonLogger instance = null;
     private static File jsonFile;
-    private static SummaryLog summaryLog;
+    private static Record record;
     private static ObjectMapper jsonMapper;
     private static final String JSON_EXTENSION = ".json";
     private static final File DIRECTORY = new File("public", "data");
     private static final DateTimeFormatter DIRECTORY_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss");
 
     /**
-     * This class is used to store the summary log of the bugs that were found during testing.
+     * This class is used to store the statistics, and bug information about the queries.
      * Solution below inspired by https://stackoverflow.com/questions/19272830
      */
     @JsonPropertyOrder({"query_count", "bug_count", "throughput", "bugs"})
-    private static final class SummaryLog {
+    private static final class Record {
 
         @JsonProperty("query_count")
         private long queryCount;
@@ -41,7 +41,7 @@ public class JsonLogger {
         @JsonProperty("throughput")
         private ArrayList<Throughput> throughput;
 
-        public SummaryLog() {
+        public Record() {
             this.queryCount = 0;
             this.bugs = new ArrayList<>();
             this.throughput = new ArrayList<>();
@@ -136,7 +136,7 @@ public class JsonLogger {
         createDirectory(DIRECTORY);
         jsonFile = new File(DIRECTORY, LocalDateTime.now().format(DIRECTORY_FORMATTER) + JSON_EXTENSION);
         jsonMapper = new ObjectMapper();
-        summaryLog = new SummaryLog();
+        record = new Record();
     }
 
     public static JsonLogger getInstance() {
@@ -156,7 +156,7 @@ public class JsonLogger {
      */
     public void logBug(String dbms, StateToReproduce state, String text) {
         BugInfo bug = new BugInfo(dbms, state, text);
-        summaryLog.addBug(bug);
+        record.addBug(bug);
 
         storeJsonFile();
     }
@@ -167,7 +167,7 @@ public class JsonLogger {
      * @param queryCount The number of queries that were executed during testing.
      */
     public void logNumberOfQueries(long queryCount) {
-        summaryLog.setQueryCount(queryCount);
+        record.setQueryCount(queryCount);
         storeJsonFile();
     }
 
@@ -177,7 +177,7 @@ public class JsonLogger {
      * @param throughput The throughput of the queries that were executed during testing.
      */
     public void logThroughput(String dateTime, double throughput) {
-        summaryLog.addThroughput(dateTime, throughput);
+        record.addThroughput(dateTime, throughput);
         storeJsonFile();
     }
 
@@ -187,7 +187,7 @@ public class JsonLogger {
     private void storeJsonFile() {
         assert jsonFile != null;
         try {
-            jsonMapper.writeValue(jsonFile, summaryLog);
+            jsonMapper.writeValue(jsonFile, record);
         } catch (IOException e) {
             throw new AssertionError(e);
         }
