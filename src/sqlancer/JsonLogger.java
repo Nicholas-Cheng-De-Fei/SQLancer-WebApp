@@ -18,9 +18,9 @@ import java.util.ArrayList;
 public class JsonLogger {
 
     private static JsonLogger instance = null;
-    private static File JSON_FILE = null;
+    private static File jsonFile;
     private static SummaryLog summaryLog;
-    private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
+    private static ObjectMapper jsonMapper;
     private static final String JSON_EXTENSION = ".json";
     private static final File DIRECTORY = new File("public", "data");
     private static final DateTimeFormatter DIRECTORY_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss");
@@ -133,6 +133,9 @@ public class JsonLogger {
     }
 
     private JsonLogger() {
+        createDirectory(DIRECTORY);
+        jsonFile = new File(DIRECTORY, LocalDateTime.now().format(DIRECTORY_FORMATTER) + JSON_EXTENSION);
+        jsonMapper = new ObjectMapper();
         summaryLog = new SummaryLog();
     }
 
@@ -182,24 +185,12 @@ public class JsonLogger {
      *  This method is used to log into the JSON file the number of queries that were executed during testing.
      */
     private void storeJsonFile() {
-        assert JSON_FILE != null;
+        assert jsonFile != null;
         try {
-            JSON_MAPPER.writeValue(JSON_FILE, summaryLog);
+            jsonMapper.writeValue(jsonFile, summaryLog);
         } catch (IOException e) {
             throw new AssertionError(e);
         }
-    }
-
-    /**
-     * This method is used to get the JSON file that is used to log the data.
-     *
-     * @param dbms The name of the DBMS that was tested.
-     * @return The JSON file that is used to log the data.
-     */
-    public void setJsonFile(String dbms) {
-        File directory = new File(DIRECTORY, dbms);
-        createDirectory(directory);
-        JSON_FILE = new File(directory, LocalDateTime.now().format(DIRECTORY_FORMATTER) + JSON_EXTENSION);
     }
 
     /**

@@ -637,9 +637,6 @@ public final class Main {
 
         ExecutorService execService = Executors.newFixedThreadPool(options.getNumberConcurrentThreads());
         DBMSExecutorFactory<?, ?, ?> executorFactory = nameToProvider.get(jc.getParsedCommand());
-        // Setting Json File for logging
-        JsonLogger jsonLogger = JsonLogger.getInstance();
-        jsonLogger.setJsonFile(executorFactory.getProvider().getDBMSName());
 
         if (options.performConnectionTest()) {
             try {
