@@ -143,6 +143,23 @@ function GraphStatistics({ data }) {
             title: {
                 display: true,
                 text: 'SQLancer Execution Metrics'
+            },
+            zoom: {
+                pan: { enabled: true },
+                drag: { enabled: true, threshold: 0 },
+                zoom: {
+                    wheel: {
+                        enabled: true
+                    },
+                    pinch: {
+                        enabled: true
+                    },
+                    mode: 'xy',
+                },
+                limits: { // Zoom limits configuration
+                    x: { min: 'original', max: 'original', minRange: 1 },   // Limit x axis zoom to original bounds
+                    y: { min: 0, max: 'original' }      // Limit y axis zoom from 0 to original bounds
+                }
             }
         },
         scales: {
@@ -159,8 +176,7 @@ function GraphStatistics({ data }) {
                     text: 'Time'
                 }
             }
-        }
-        ,
+        },
         elements: {
             line: {
                 tension: 0.5, // Adjust line curve (0 for straight lines)
@@ -180,25 +196,6 @@ function GraphStatistics({ data }) {
                 }
             }
         },
-        plugins: {
-            zoom: {
-                pan: { enabled: true },
-                drag: { enabled: true, threshold: 0 },
-                zoom: {
-                    wheel: {
-                        enabled: true
-                    },
-                    pinch: {
-                        enabled: true
-                    },
-                    mode: 'xy',
-                },
-                limits: { // Zoom limits configuration
-                    x: { min: 'original', max: 'original', minRange: 1 },   // Limit x axis zoom to original bounds
-                    y: { min: 0, max: 'original' }      // Limit y axis zoom from 0 to original bounds
-                }
-            }
-        }
     };
 
     return (
