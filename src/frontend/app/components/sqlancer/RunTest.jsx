@@ -3,8 +3,7 @@ import { Box, Divider, Stack, Typography } from '@mui/joy';
 import React, { useEffect, useState } from "react";
 import TestStatistics from "@/app/components/sqlancer/outputs/TestStatistics";
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
-import SQLancerCLIOutput from "@/app/components/sqlancer/outputs/SQLancerCLIOutput";
-import GraphStatistics from "@/app/components/sqlancer/outputs/GraphStatistics";
+import SQLancerCLIOutput from "@/app/components/sqlancer/outputs/SQLancerCLIOutput";;
 
 const RunTest = () => {
     const [output, setOutput] = useState("");
@@ -72,7 +71,6 @@ const RunTest = () => {
         }));
     };
 
-
     const calculateCommand = (commandOptions) => {
         const { dbms, globalOptions, dbmsOptions } = commandOptions;
 
@@ -124,7 +122,6 @@ const RunTest = () => {
             <Divider />
             {/*<SQLancerCLIInput onSubmit={runJava}/>*/}
             <TestStatistics log={latestOutput} />
-          
             <SQLancerCLIOutput output={output} />
         </Stack>
     )

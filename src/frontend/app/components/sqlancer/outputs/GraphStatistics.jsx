@@ -12,11 +12,9 @@ import {
     Legend
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
-import zoomPlugin from 'chartjs-plugin-zoom';
 import { Select, Option, Box, Stack, Button, Typography } from '@mui/joy';
 
 ChartJS.register(
-    zoomPlugin,
     CategoryScale,
     LinearScale,
     PointElement,
@@ -52,6 +50,12 @@ function GraphStatistics({ data }) {
     const [selectedTimeScale, setSelectedTimeScale] = useState('seconds'); // Default time scale
     const chartRef = useRef(null); // Create a reference for the chart instance
 
+    useEffect(() => {
+        // Dynamically import the plugin only in the client environment
+        import('chartjs-plugin-zoom').then((zoomPlugin) => {
+            ChartJS.register(zoomPlugin.default);
+        });
+    }, []);
 
     useEffect(() => {
         console.log(data);

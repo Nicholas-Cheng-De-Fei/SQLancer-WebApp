@@ -1,6 +1,11 @@
-import React, { useEffect, useState } from "react";
-import { Card, Chip, Divider, Stack, Typography } from "@mui/joy";
-import GraphStatistics from "@/app/components/sqlancer/outputs/GraphStatistics";
+import React, {useEffect, useState} from "react";
+import {Chip, Stack} from "@mui/joy";
+import dynamic from "next/dynamic";
+
+const GraphStatistics = dynamic(() =>
+    import("components/sqlancer/outputs/GraphStatistics"), {
+    ssr: false,
+});
 
 const TestStatistics = (log) => {
 
@@ -31,16 +36,7 @@ const TestStatistics = (log) => {
         const match = response.log.match(regex);
 
         if (!match) {
-            return {
-                date: "-",
-                totalThroughput: "-",
-                averageThroughput: "-",
-                averageThroughputColor: "neutral",
-                dbs: "-",
-                successfulStatements: "-",
-                successfulStatementsColor: "neutral",
-                threadsShutDown: "-"
-            };
+            return statistics;
         }
 
         return {
@@ -110,8 +106,8 @@ const TestStatistics = (log) => {
                     {statistics.threadsShutDown} shut down
                 </Chip>
             </Stack>
-            <Stack sx={{marginTop:"0.5vw", width: "70vw" }}>
-                <GraphStatistics data={parseLog(log, null)} />
+            <Stack sx={{marginTop: "0.5vw", width: "70vw"}}>
+                <GraphStatistics data={parseLog(log, null)}/>
             </Stack>
         </Stack>
     )

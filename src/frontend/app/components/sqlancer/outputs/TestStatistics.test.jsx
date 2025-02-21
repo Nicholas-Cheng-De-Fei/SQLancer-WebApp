@@ -35,7 +35,7 @@ describe("Log check", () => {
             expect(screen.getByText("172067 total queries")).toBeInTheDocument();
             expect(screen.getByText("34379 queries/second")).toBeInTheDocument();
             expect(screen.getByText("98% successful statements")).toBeInTheDocument();
-            expect(screen.getByText("0.80/s dbs")).toBeInTheDocument();
+            expect(screen.getByText("0.8/s dbs")).toBeInTheDocument();
             expect(screen.getByText("0 shut down")).toBeInTheDocument();
         });
     });
@@ -53,7 +53,7 @@ describe("Log check", () => {
             expect(screen.getByText("172067 total queries")).toBeInTheDocument();
             expect(screen.getByText("34379 queries/second")).toBeInTheDocument();
             expect(screen.getByText("98% successful statements")).toBeInTheDocument();
-            expect(screen.getByText("0.80/s dbs")).toBeInTheDocument();
+            expect(screen.getByText("0.8/s dbs")).toBeInTheDocument();
             expect(screen.getByText("0 shut down")).toBeInTheDocument();
         });
         it("changes statistics if next log is valid", () => {
@@ -61,18 +61,18 @@ describe("Log check", () => {
             const { rerender } = render(
                 <TestStatistics
                     log={"[2025/02/12 00:22:10] Executed 172067 queries (34379 queries/s; 0.80/s dbs, " +
-                        "successful statements: 98%). Threads shut down: 0.\n"} />
+                        "successful statements: 98%). Threads shut down: 0."} />
             );
 
             rerender(
-                <TestStatistics log={"[2025/02/12 00:22:10] Executed 280000 queries (34379 queries/s; 0.80/s dbs, " +
-                    "successful statements: 98%). Threads shut down: 0.\n"} />
+                <TestStatistics log={"[2025/02/12 00:22:15] Executed 280000 queries (34379 queries/s; 0.80/s dbs, " +
+                    "successful statements: 98%). Threads shut down: 0."} />
             )
 
             expect(screen.getByText("280000 total queries")).toBeInTheDocument();
             expect(screen.getByText("34379 queries/second")).toBeInTheDocument();
             expect(screen.getByText("98% successful statements")).toBeInTheDocument();
-            expect(screen.getByText("0.80/s dbs")).toBeInTheDocument();
+            expect(screen.getByText("0.8/s dbs")).toBeInTheDocument();
             expect(screen.getByText("0 shut down")).toBeInTheDocument();
         });
     });
