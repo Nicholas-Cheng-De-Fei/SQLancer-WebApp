@@ -23,28 +23,70 @@ public class JsonLogger {
     private static ObjectMapper jsonMapper;
     private static final String JSON_EXTENSION = ".json";
     private static final File DIRECTORY = new File("public", "data");
-    private static final DateTimeFormatter DIRECTORY_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss");
+    private static final DateTimeFormatter FILE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss");
+    private static final DateTimeFormatter VARIABLE_FORMATTER = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
+
+
+    private JsonLogger() {
+        LocalDateTime startDateTime = LocalDateTime.now();
+        createDirectory(DIRECTORY);
+        jsonFile = new File(DIRECTORY, startDateTime.format(FILE_FORMATTER) + JSON_EXTENSION);
+        jsonMapper = new ObjectMapper();
+        record = new Record(startDateTime);
+    }
+
+    public static JsonLogger getInstance() {
+        if (instance == null) {
+            instance = new JsonLogger();
+        }
+        return instance;
+    }
+
 
     /**
      * This class is used to store the statistics, and bug information about the queries.
      * Solution below inspired by https://stackoverflow.com/questions/19272830
      */
-    @JsonPropertyOrder({"query_count", "bug_count", "throughput", "bugs"})
+    @JsonPropertyOrder({"start_date_time", "total_query_count", "bug_count", "executions", "bugs"})
     private static final class Record {
 
-        @JsonProperty("query_count")
-        private long queryCount;
+        @JsonProperty("start_date_time")
+        private final String startDateTime;
+
+        @JsonProperty("total_query_count")
+        private long totalQueryCount;
+
+        @JsonProperty("executions")
+        private final ArrayList<ExecutionInfo> executions;
 
         @JsonProperty("bugs")
         private final ArrayList<BugInfo> bugs;
 
-        @JsonProperty("throughput")
-        private ArrayList<Throughput> throughput;
-
-        public Record() {
-            this.queryCount = 0;
+        public Record(LocalDateTime startDateTime) {
+            this.startDateTime = startDateTime.format(VARIABLE_FORMATTER);
+            this.totalQueryCount = 0;
             this.bugs = new ArrayList<>();
-            this.throughput = new ArrayList<>();
+            this.executions = new ArrayList<>();
+        }
+
+        @JsonProperty("bug_count")
+        public int getBugCount() {
+            return bugs.size();
+        }
+
+        public void setTotalQueryCount(long totalQueryCount) {
+            this.totalQueryCount = totalQueryCount;
+        }
+
+        /**
+         * This method is used to add the execution information of the queries that were executed during testing.
+         *
+         * @param executionDateTime The date and time when the queries were executed
+         * @param throughput        The throughput of the queries that were executed during testing.
+         * @param queryCount        The number of queries that were executed during testing.
+         */
+        public void addExecutionInfo(String executionDateTime, double throughput, long queryCount) {
+            this.executions.add(new ExecutionInfo(executionDateTime, throughput, queryCount));
         }
 
         /**
@@ -57,71 +99,71 @@ public class JsonLogger {
             assert bugs.stream().allMatch(b -> bug.getDbms().equals(b.getDbms()));
             this.bugs.add(bug);
         }
-
-        @JsonProperty("bug_count")
-        public int getBugCount() {
-            return bugs.size();
-        }
-
-        public void setQueryCount(long queryCount) {
-            System.out.println(queryCount);
-            this.queryCount = queryCount;
-        }
-
-        public void addThroughput(String dateTime, double throughput) {
-            this.throughput.add(new Throughput(dateTime, throughput));
-        }
     }
 
     /**
      * This class is used to store information about the throughput of the queries that were executed during testing.
      */
-    @JsonPropertyOrder({"date_time", "value"})
-    private static final class Throughput {
+    @JsonPropertyOrder({"execution_date_time", "throughput", "query_count"})
+    private static final class ExecutionInfo {
 
-        @JsonProperty("date_time")
-        private final String dateTime;
+        @JsonProperty("execution_date_time")
+        private final String executionDateTime;
 
-        @JsonProperty("value")
-        private final double value;
+        @JsonProperty("query_count")
+        private long queryCount;
 
-        public Throughput(String dateTime, double value) {
-            this.dateTime = dateTime;
-            this.value = value;
+        @JsonProperty("throughput")
+        private final double throughput;
+
+        public ExecutionInfo(String executionDateTime, double throughput, long queryCount) {
+            this.executionDateTime = executionDateTime;
+            this.throughput = throughput;
+            this.queryCount = queryCount;
         }
     }
 
     /**
      * This class is used to store information about a bug that was found during testing.
      */
-    @JsonPropertyOrder({"dbms", "version", "database", "severity", "title", "date_time", "text", "sql_statements"})
+    @JsonPropertyOrder({"dbms", "version", "database", "seed", "severity", "title", "detected_date_time", "text",
+            "sql_statements"})
     private static final class BugInfo {
+
         @JsonProperty("dbms")
         private String dbms;
+
         @JsonProperty("version")
         private String version;
+
         @JsonProperty("database")
         private String database;
+
+        @JsonProperty("seed")
+        private long seed;
+
         @JsonProperty("title")
         private String title;
-        @JsonProperty("date_time")
-        private String dateTime;
+
+        @JsonProperty("detected_date_time")
+        private String detectedDateTime;
+
         @JsonProperty("severity")
         private int severity;
+
         @JsonProperty("text")
         private String text;
+
         @JsonProperty("sql_statements")
         private String[] sqlStatements;
-
-        private static final DateTimeFormatter BUG_FORMATTER = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
-
 
         public BugInfo(String dbms, StateToReproduce state, String text) {
             this.dbms = dbms;
             this.version = state.getDatabaseVersion();
             this.database = state.getDatabaseName();
+            this.seed = state.getSeedValue();
             this.title = state.getException();
-            this.dateTime = LocalDateTime.now().format(BUG_FORMATTER);
+            this.detectedDateTime = LocalDateTime.now().format(VARIABLE_FORMATTER);
             this.severity = 0;
             this.text = text;
             this.sqlStatements = state.getStatements().stream().map(Query::getQueryString).toArray(String[]::new);
@@ -132,19 +174,6 @@ public class JsonLogger {
         }
     }
 
-    private JsonLogger() {
-        createDirectory(DIRECTORY);
-        jsonFile = new File(DIRECTORY, LocalDateTime.now().format(DIRECTORY_FORMATTER) + JSON_EXTENSION);
-        jsonMapper = new ObjectMapper();
-        record = new Record();
-    }
-
-    public static JsonLogger getInstance() {
-        if (instance == null) {
-            instance = new JsonLogger();
-        }
-        return instance;
-    }
 
     /**
      * This method is used to log a bug that was found during testing.
@@ -154,37 +183,38 @@ public class JsonLogger {
      * @param state The state that was used to reproduce the bug.
      * @param text  A description of the bug.
      */
-    public void logBug(String dbms, StateToReproduce state, String text) {
+    public void logBugInfo(String dbms, StateToReproduce state, String text) {
         BugInfo bug = new BugInfo(dbms, state, text);
         record.addBug(bug);
-
-        storeJsonFile();
+        logJsonFile();
     }
 
     /**
      * This method is used to log the number of queries that were executed during testing.
      *
-     * @param queryCount The number of queries that were executed during testing.
+     * @param totalQueryCount The total number of queries that were executed during testing.
      */
-    public void logNumberOfQueries(long queryCount) {
-        record.setQueryCount(queryCount);
-        storeJsonFile();
+    public void logNumberOfQueries(long totalQueryCount) {
+        record.setTotalQueryCount(totalQueryCount);
+        logJsonFile();
     }
 
     /**
-     * This method is used to log the throughput of the queries that were executed during testing.
+     * This method logs execution information of the threads.
      *
-     * @param throughput The throughput of the queries that were executed during testing.
+     * @param executionDateTime The date and time when the queries were executed
+     * @param throughput        The throughput of the queries that were executed during testing.
+     * @param queryCount        The number of queries that were executed during testing.
      */
-    public void logThroughput(String dateTime, double throughput) {
-        record.addThroughput(dateTime, throughput);
-        storeJsonFile();
+    public void logExecutionInfo(String executionDateTime, double throughput, long queryCount) {
+        record.addExecutionInfo(executionDateTime, throughput, queryCount);
+        logJsonFile();
     }
 
     /**
-     *  This method is used to log into the JSON file the number of queries that were executed during testing.
+     * This method is used to log into the JSON file the number of queries that were executed during testing.
      */
-    private void storeJsonFile() {
+    private void logJsonFile() {
         assert jsonFile != null;
         try {
             jsonMapper.writeValue(jsonFile, record);

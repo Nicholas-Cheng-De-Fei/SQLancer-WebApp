@@ -309,7 +309,7 @@ public final class Main {
 
             // Create a bug info object from the exception and the state
             JsonLogger jsonLogger = JsonLogger.getInstance();
-            jsonLogger.logBug(databaseProvider.getDBMSName(), state, stackTrace.getLogString());
+            jsonLogger.logBugInfo(databaseProvider.getDBMSName(), state, stackTrace.getLogString());
 
             try {
                 logFileWriter2.write(stackTrace.getLogString());
@@ -820,7 +820,7 @@ public final class Main {
 
                 JsonLogger jsonLogger = JsonLogger.getInstance();
                 jsonLogger.logNumberOfQueries(currentNrQueries);
-                jsonLogger.logThroughput(dateFormat.format(date), throughput);
+                jsonLogger.logExecutionInfo(dateFormat.format(date), throughput, nrCurrentQueries);
             }
         }, 5, 5, TimeUnit.SECONDS);
     }
