@@ -1,9 +1,9 @@
 'use client'
 import {Box, Divider, Stack, Typography} from '@mui/joy';
 import {useState, useEffect} from "react";
-import TestStatistics from "components/sqlancer/TestStatistics";
+import TestStatistics from "@/app/components/sqlancer/outputs/TestStatistics";
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
-import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
+import SQLancerCLIOutput from "@/app/components/sqlancer/outputs/SQLancerCLIOutput";
 
 const RunTest = () => {
     const [output, setOutput] = useState("");
@@ -88,7 +88,6 @@ const RunTest = () => {
             )
         }));
     };
-
 
     const calculateCommand = (commandOptions) => {
         const { dbms, globalOptions, dbmsOptions } = commandOptions;
