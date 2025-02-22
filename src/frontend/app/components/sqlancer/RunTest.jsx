@@ -8,52 +8,48 @@ import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
 const RunTest = () => {
     const [output, setOutput] = useState("");
     const [latestOutput, setLatestOutput] = useState("");
+    const [isRunning, setIsRunning] = useState(false);
     const [commandOptions, setCommandOptions] = useState({
         dbms: "",
         globalOptions: {},
         dbmsOptions: {}
     })
 
-    useEffect(() => {
-        fetch('/api/SQLancerRunner', {
+    const toggleSQLancer = async() => {
+        
+        let request;
+
+        // Give a request to stop SQLancer
+        if (isRunning) {
+            request = {request : false};
+        } else { // Give a request to start SQLancer
+            request = {request : true, args : (calculateCommand(commandOptions)).join(" ")};
+        }
+
+        setIsRunning(!isRunning);
+
+        const response = await fetch('/api/SQLancerRunner', {
             method: "POST",
-            body: JSON.stringify({req : "no", data : ["Hello", "World"]})
+            body: JSON.stringify(request)
         })
-            .then((res) => res.json())             // Parse the JSON first
-            .then((data) => console.log(data.message))
-            .catch((error) => console.error('Error fetching files:', error));
-    }, []);
 
-    const runJava = async() => {
-        // try {
-        //     const response = await fetch(`http://localhost:5000/toggle-sqlancer`, {
-        //         method: "POST",
-        //         headers: {
-        //             'Content-Type': 'text/plain'
-        //         },
-        //         body: (calculateCommand(commandOptions)).join(" ")
+        response.json()
+        .then((data) => setOutput(data.message));
+
+        // // Stream the response to capture real-time output
+        // const reader = response.body.getReader();
+        // const decoder = new TextDecoder();
+        // let done = false;
+
+        // while (!done) {
+        //     const { value, done: doneReading } = await reader.read();
+        //     done = doneReading;
+
+        //     setOutput((prev) => {
+        //         const latestAddition = decoder.decode(value, { stream: true });
+        //         setLatestOutput(latestAddition); // Store only the latest addition
+        //         return prev + latestAddition;  // Append to full output
         //     });
-
-        //     // Stream the response to capture real-time output
-        //     const reader = response.body.getReader();
-        //     const decoder = new TextDecoder();
-        //     let done = false;
-
-        //     while (!done) {
-        //         const { value, done: doneReading } = await reader.read();
-        //         done = doneReading;
-
-        //         // Update state with new ouput from the process
-        //         // setOutput((prev) => prev + decoder.decode(value, { stream: true }));
-
-        //         setOutput((prev) => {
-        //             const latestAddition = decoder.decode(value, { stream: true });
-        //             setLatestOutput(latestAddition); // Store only the latest addition
-        //             return prev + latestAddition;  // Append to full output
-        //         });
-        //     }
-        // } catch (error) {
-        //     console.error("An error has occured: ", error);
         // }
     };
 
@@ -127,7 +123,7 @@ const RunTest = () => {
             <SQLancerInput setDbmsInMain={setDbms}
                            changeGlobalOptions={changeGlobalOptions}
                            changeDbmsOptions={changeDbmsOptions}
-                           runJava={runJava}
+                           runJava={toggleSQLancer}
                            commandOptions={commandOptions}
             />
             <Divider/>
