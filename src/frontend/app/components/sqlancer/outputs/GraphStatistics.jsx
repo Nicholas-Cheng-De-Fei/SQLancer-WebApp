@@ -25,11 +25,11 @@ ChartJS.register(
 );
 
 const METRICS = {
-    totalThroughput: { label: 'Total Queries', color: 'rgb(75, 192, 192)' },
-    averageThroughput: { label: 'Queries per Second', color: 'rgb(255, 99, 132)' },
-    successfulStatements: { label: 'Successful Statements %', color: 'rgb(54, 162, 235)' },
+    total_query_count: { label: 'Total Query Count', color: 'rgb(75, 192, 192)' },
+    throughput: { label: 'Throughput (queries/s)', color: 'rgb(255, 99, 132)' },
+    success_percentage: { label: 'Successful Statements (%)', color: 'rgb(54, 162, 235)' },
     dbs: { label: 'Databases per Second', color: 'rgb(255, 206, 86)' },
-    threadsShutDown: { label: 'Threads Shut Down', color: 'rgb(153, 102, 255)' }
+    thread_shut_down: { label: 'Threads Shut Down', color: 'rgb(153, 102, 255)' }
 };
 
 const TIME_SCALES = {
@@ -45,7 +45,7 @@ const TIME_SCALES = {
 
 
 function GraphStatistics({ data }) {
-    const [selectedMetric, setSelectedMetric] = useState('totalThroughput');
+    const [selectedMetric, setSelectedMetric] = useState('total_query_count');
     const [parsedEntriesArray, setParsedEntriesArray] = useState([]);
     const [selectedTimeScale, setSelectedTimeScale] = useState('seconds'); // Default time scale
     const chartRef = useRef(null); // Create a reference for the chart instance
@@ -87,11 +87,11 @@ function GraphStatistics({ data }) {
     //     try {
     //         return {
     //             date: new Date(match[1]),
-    //             totalThroughput: parseInt(match[2], 10),
-    //             averageThroughput: parseFloat(match[3]),
+    //             total_query_count: parseInt(match[2], 10),
+    //             throughput: parseFloat(match[3]),
     //             dbs: parseFloat(match[4]),
-    //             successfulStatements: parseFloat(match[5]),
-    //             threadsShutDown: parseInt(match[6], 10)
+    //             success_percentage: parseFloat(match[5]),
+    //             thread_shut_down: parseInt(match[6], 10)
     //         };
     //     } catch (error) {
     //         console.error("Error parsing data:", error);
@@ -202,8 +202,8 @@ function GraphStatistics({ data }) {
         <Stack>
             {chartData === null ? (
                 // Can add a message here?
-                <Typography level={"title-lg"} > 
-                  
+                <Typography level={"title-lg"} >
+
                 </Typography>
             ) :
                 (

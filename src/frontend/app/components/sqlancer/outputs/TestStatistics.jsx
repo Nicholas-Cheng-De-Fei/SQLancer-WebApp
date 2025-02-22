@@ -1,5 +1,5 @@
-import React, {useEffect, useState} from "react";
-import {Chip, Stack} from "@mui/joy";
+import React, { useEffect, useState } from "react";
+import { Chip, Stack } from "@mui/joy";
 import dynamic from "next/dynamic";
 
 const GraphStatistics = dynamic(() =>
@@ -22,13 +22,13 @@ const TestStatistics = (log) => {
 
     const [statistics, setStatistics] = useState({
         date: "-",
-        totalThroughput: "-",
-        averageThroughput: "-",
-        averageThroughputColor: "neutral",
+        total_query_count: "-",
+        throughput: "-",
+        throughputColor: "neutral",
         dbs: "-",
-        successfulStatements: "-",
-        successfulStatementsColor: "neutral",
-        threadsShutDown: "-"
+        success_percentage: "-",
+        success_percentageColor: "neutral",
+        thread_shut_down: "-"
     })
 
     const parseLog = (response) => {
@@ -41,13 +41,13 @@ const TestStatistics = (log) => {
 
         return {
             date: new Date(match[1]),
-            totalThroughput: parseInt(match[2], 10),
-            averageThroughput: parseFloat(match[3]),
-            averageThroughputColor: getThroughputColor(parseInt(match[3], 10)),
+            total_query_count: parseInt(match[2], 10),
+            throughput: parseFloat(match[3]),
+            throughputColor: getThroughputColor(parseInt(match[3], 10)),
             dbs: parseFloat(match[4]),
-            successfulStatements: parseFloat(match[5]),
-            successfulStatementsColor: getStatementsColor(parseInt(match[5], 10)),
-            threadsShutDown: parseInt(match[6], 10)
+            success_percentage: parseFloat(match[5]),
+            success_percentageColor: getStatementsColor(parseInt(match[5], 10)),
+            thread_shut_down: parseInt(match[6], 10)
         };
     }
 
@@ -79,19 +79,19 @@ const TestStatistics = (log) => {
                     variant="solid"
                     color="neutral"
                 >
-                    {statistics.totalThroughput} total queries
+                    {statistics.total_query_count} total queries
                 </Chip>
                 <Chip
                     variant="solid"
-                    color={statistics.averageThroughputColor}
+                    color={statistics.throughputColor}
                 >
-                    {statistics.averageThroughput} queries/second
+                    {statistics.throughput} queries/second
                 </Chip>
                 <Chip
                     variant="solid"
-                    color={statistics.successfulStatementsColor}
+                    color={statistics.success_percentageColor}
                 >
-                    {statistics.successfulStatements}% successful statements
+                    {statistics.success_percentage}% successful statements
                 </Chip>
                 <Chip
                     variant="solid"
@@ -103,11 +103,11 @@ const TestStatistics = (log) => {
                     variant="solid"
                     color="neutral"
                 >
-                    {statistics.threadsShutDown} shut down
+                    {statistics.thread_shut_down} shut down
                 </Chip>
             </Stack>
-            <Stack sx={{marginTop: "0.5vw", width: "70vw"}}>
-                <GraphStatistics data={parseLog(log, null)}/>
+            <Stack sx={{ marginTop: "0.5vw", width: "70vw" }}>
+                <GraphStatistics data={parseLog(log, null)} />
             </Stack>
         </Stack>
     )
