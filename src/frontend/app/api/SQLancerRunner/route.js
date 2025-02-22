@@ -1,7 +1,7 @@
 const { spawn } = require("child_process");
 const path = require("path");
 
-const runsqlDirectory = path.resolve("app/api/SQLancerRunner", "runsqlancer.js");
+const runsqlDirectory = path.resolve(process.cwd(), "app/api/SQLancerRunner/runsqlancer.js");
 
 let SQLancerProcess = null // Store the executing SQLancer process
 
@@ -40,6 +40,6 @@ async function launchSQLancer(args) {
 
 // Function to handle the termination of SQLancer
 function terminateSQLancer() {
-    SQLancerProcess.kill(SQLancerProcess.PID, "SIGINT");
+    SQLancerProcess.kill(SQLancerProcess.pid, "SIGINT");
     SQLancerProcess = null;
 }
