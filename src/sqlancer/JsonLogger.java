@@ -47,11 +47,14 @@ public class JsonLogger {
      * This class is used to store the statistics, and bug information about the queries.
      * Solution below inspired by https://stackoverflow.com/questions/19272830
      */
-    @JsonPropertyOrder({"start_date_time", "total_query_count", "bug_count", "executions", "bugs"})
+    @JsonPropertyOrder({"start_date_time", "end_date_time", "total_query_count", "bug_count", "executions", "bugs"})
     private static final class Record {
 
         @JsonProperty("start_date_time")
         private final String startDateTime;
+
+        @JsonProperty("end_date_time")
+        private String endDateTime;
 
         @JsonProperty("total_query_count")
         private long totalQueryCount;
@@ -74,6 +77,10 @@ public class JsonLogger {
             return bugs.size();
         }
 
+        public void setEndDateTime(String endDateTime) {
+            this.endDateTime = endDateTime;
+        }
+
         public void setTotalQueryCount(long totalQueryCount) {
             this.totalQueryCount = totalQueryCount;
         }
@@ -87,6 +94,7 @@ public class JsonLogger {
          */
         public void addExecutionInfo(String executionDateTime, double throughput, long queryCount) {
             this.executions.add(new ExecutionInfo(executionDateTime, throughput, queryCount));
+            setEndDateTime(executionDateTime);
         }
 
         /**
