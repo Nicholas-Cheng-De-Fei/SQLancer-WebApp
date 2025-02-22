@@ -1,8 +1,9 @@
 'use client'
 
-import {React} from "react";
+import React, {useEffect, useState} from "react";
 import Typography from '@mui/joy/Typography';
 import HistoryTable from "@/app/components/history/HistoryTable";
+import FileForReferenceReadDB from "components/history/FileForReferenceReadDB";
 import {Box, Stack} from "@mui/joy";
 
 
@@ -10,22 +11,59 @@ function createData(dbms, datetime, bugCount, filePath) {
     return {dbms, datetime, bugCount, filePath};
 }
 
-const rows = [
-    createData("postgres", "2025-01-02", 2, "/data/logFiles/postgres/database.json"),
-    createData("duckdb", "2025-01-02", 1, "/data/logFiles/duckdb/database.json"),
-    createData("DB_With_Invalid_Path", "2025-01-02", 1, "/data/logFiles/errordb/database.json")
-];
+// will be using this for testing!
+// const rows = [
+//     createData("postgres", "2025-01-02", 2, "/data/logFiles/postgres/database.json"),
+//     createData("duckdb", "2025-01-02", 1, "/data/logFiles/duckdb/database.json"),
+//     createData("DB_With_Invalid_Path", "2025-01-02", 1, "/data/logFiles/errordb/database.json")
+// ];
 
 function sum(column) {
     return rows.reduce((acc, row) => acc + row[column], 0);
 }
 
+async function readDir(filePath) {
+    const files = await fetch(`/api/DirectoryReader?path=${filePath}`)
+        .then((res) => res.json())
+        .catch((error) => console.error('Error fetching files:', error));
+    return files;
+}
+
+async function init_rows() {
+    var out = []
+    const db_names = await readDir("public/data/logFiles");
+    for (let db_name of db_names) {
+        const filePath = "/data/logFiles/" + db_name + "/database.json";
+        try {
+            const response = await fetch(filePath);
+            if (!response.ok) {
+                throw new Error(`Failed to fetch ${filePath}`);
+            }
+            const bugInfo = await response.json();
+            out.push(createData(db_name, "2025-01-02", bugInfo.bug_count, filePath));
+        } catch (error) {
+            console.error("Error fetching files:", error);
+            out.push(createData(db_name, "2025-01-02", "N/A", filePath)); // Handle errors properly
+        }
+
+    }
+    return out;
+}
+
+
 
 export default function Home() {
     const fromDate = "2025-01-02";
     const toDate = "2025-01-04";
-    const bugCount = 5;
+    const [rows, setRows] = useState([]);
 
+    useEffect(() => {
+        async function fetchData() {
+            const data = await init_rows();
+            setRows(data);
+        }
+        fetchData();
+    }, []);
 
     return (
         <Box

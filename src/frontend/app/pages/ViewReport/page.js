@@ -23,7 +23,7 @@ export default function Home(filePaths) {
         setRows(jsonFiles);
     };
 
-    const fetchFile = async () => {
+    const fetchBugs = async () => {
         try {
             const response = await fetch(filePath);
             const json = await response.json();
@@ -36,7 +36,7 @@ export default function Home(filePaths) {
     useEffect(() => {
         async function fetchData() {
             try {
-                fetchFile();
+                fetchBugs();
             } catch (error) {
                 console.error("Error fetching data:", error);
             }

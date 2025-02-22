@@ -38,7 +38,7 @@ const RunTest = () => {
                 });
             }
         } catch (error) {
-            console.error("An error has occured: ", error);
+            console.error("An error has occurred: ", error);
         }
     };
 

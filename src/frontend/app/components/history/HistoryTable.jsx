@@ -1,6 +1,6 @@
 'use client'
-import React, {useState} from "react";
-import {Sheet, Table, Button, Box} from '@mui/joy';
+import React, {useState, useEffect} from "react";
+import {Table, Button, Box} from '@mui/joy';
 import Link from "next/link";
 
 //row is a list of {id, dbms, datetime, bugCount, filePath }
@@ -9,7 +9,6 @@ export default function HistoryTable({rows}) {
     // const filenames = ["/data/logFiles/postgres/database3.json", "/data/logFiles/postgres/database9.json"]
 
     const filePath = "/data/logFiles/postgres/database.json";
-
 
     function count(column) {
         return rows.reduce((acc, row) => row[column] == null ? acc : acc + 1, 0);
@@ -70,6 +69,7 @@ export default function HistoryTable({rows}) {
                     </tr>))}
                 </tbody>
             </Table>
+
         </Box>
     );
 }
