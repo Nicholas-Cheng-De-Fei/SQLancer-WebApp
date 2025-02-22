@@ -1,7 +1,7 @@
 const { spawn } = require("child_process");
 const path = require("path");
 
-const runsqlDirectory = path.resolve(process.cwd(), "app/api/SQLancerRunner/runsqlancer.js");
+const runsqlDirectory = path.resolve(process.cwd(), "app/backend/runsqlancer.js");
 
 let SQLancerProcess = null // Store the executing SQLancer process
 
@@ -24,22 +24,58 @@ export async function POST(req) {
     return Response.json(response);
 }
 
+// This GET will stream the output to the frontend
+export async function GET() {
+
+    // Stream listener / writter
+    const responseStream = new TransformStream();
+    const writer = responseStream.writable.getWriter();
+    const encoder = new TextEncoder();
+
+    const headers = {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache, no-transform',
+        'Connection': 'keep-alive',
+    };
+
+    // Handle outputs
+    SQLancerProcess.stdout.on("data", (data) => {
+        // Each chunk of data will be stored in a JSON format and sent to the frontend
+        const jsonData = JSON.stringify({result: data.toString().trim()});
+        const result = `data: ${jsonData}\n\n`;
+        writer.write(encoder.encode(result));
+    });
+
+    // TODO: Need to disable TomCat warnings or any warnings from spring API
+    // Handle errors
+    // SQLancerProcess.stderr.on("data", (data) => {
+    //     const jsonData = JSON.stringify({result: data.toString().trim()});
+    //     const error = `data: ${jsonData}\n\n`;
+    //     writer.write(encoder.encode(error));
+    // });
+
+    // Handle process exit
+    SQLancerProcess.on("close", (code) => {
+        writer.close();
+    });
+
+    SQLancerProcess.on("error", (error) => {
+        writer.close();
+    });
+
+    // Return response immediately, while stream continues to stay open
+    return new Response(responseStream.readable, {
+        headers
+    });
+}
+  
 // Function to launch SQLancer
 async function launchSQLancer(args) {
     SQLancerProcess = await spawn("node", [runsqlDirectory, args]);
-
-    // Listen to outputs
-    SQLancerProcess.stdout.on("data", (data) => {
-        console.log(`Output: ${data}`);
-    });
-
-    SQLancerProcess.stderr.on("data", (data) => {
-        console.error(`Error Output: ${data}`);
-    });
 }
 
 // Function to handle the termination of SQLancer
 function terminateSQLancer() {
-    SQLancerProcess.kill(SQLancerProcess.pid, "SIGINT");
+    SQLancerProcess.kill(SQLancerProcess.PID, "SIGINT");
     SQLancerProcess = null;
 }

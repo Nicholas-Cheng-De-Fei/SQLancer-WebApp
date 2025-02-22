@@ -15,6 +15,32 @@ const RunTest = () => {
         dbmsOptions: {}
     })
 
+    useEffect(() => {
+        // Only if we are running SQLancer then we will start the stream
+        if (isRunning) {
+            // Attach to the API
+            const eventSource = new EventSource("/api/SQLancerRunner");
+            
+            // For any output
+            eventSource.onmessage = (output) => {
+                const result = JSON.parse(output.data);
+                setOutput(prev => prev + "\n"  + result.result);
+                setLatestOutput(result.result);
+            };
+
+            // For any errors that occure
+            eventSource.onerror = (output) => {
+                eventSource.close(); // Close on error
+                if (output.data){
+                    const error = JSON.parse(output.data);
+                    setOutput(prev => prev + "\n"  + error.result);
+                }
+            };
+
+            return () => eventSource.close();
+        }
+    }, [isRunning]);
+    
     const toggleSQLancer = async() => {
         
         let request;
@@ -26,31 +52,17 @@ const RunTest = () => {
             request = {request : true, args : (calculateCommand(commandOptions)).join(" ")};
         }
 
-        setIsRunning(!isRunning);
-
         const response = await fetch('/api/SQLancerRunner', {
             method: "POST",
             body: JSON.stringify(request)
         })
 
+        // Update the boolean flag
+        setIsRunning(!isRunning);
+
+        // Display the output to the user
         response.json()
-        .then((data) => setOutput(data.message));
-
-        // // Stream the response to capture real-time output
-        // const reader = response.body.getReader();
-        // const decoder = new TextDecoder();
-        // let done = false;
-
-        // while (!done) {
-        //     const { value, done: doneReading } = await reader.read();
-        //     done = doneReading;
-
-        //     setOutput((prev) => {
-        //         const latestAddition = decoder.decode(value, { stream: true });
-        //         setLatestOutput(latestAddition); // Store only the latest addition
-        //         return prev + latestAddition;  // Append to full output
-        //     });
-        // }
+        .then((data) => setOutput(prev => prev + "\n" + data.message));
     };
 
     const setDbms = (dbms) => {
