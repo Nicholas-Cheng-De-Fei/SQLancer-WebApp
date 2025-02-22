@@ -1,7 +1,5 @@
 'use client'
 import {Box, Divider, Stack, Typography} from '@mui/joy';
-import SQLancerCLIInput from "components/sqlancer/SQLancerCLIInput";
-import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
 import {useState, useEffect} from "react";
 import TestStatistics from "components/sqlancer/TestStatistics";
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
@@ -16,37 +14,47 @@ const RunTest = () => {
         dbmsOptions: {}
     })
 
+    useEffect(() => {
+        fetch('/api/SQLancerRunner', {
+            method: "POST",
+            body: JSON.stringify({req : "no", data : ["Hello", "World"]})
+        })
+            .then((res) => res.json())             // Parse the JSON first
+            .then((data) => console.log(data.message))
+            .catch((error) => console.error('Error fetching files:', error));
+    }, []);
+
     const runJava = async() => {
-        try {
-            const response = await fetch(`http://localhost:5000/toggle-sqlancer`, {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'text/plain'
-                },
-                body: (calculateCommand(commandOptions)).join(" ")
-            });
+        // try {
+        //     const response = await fetch(`http://localhost:5000/toggle-sqlancer`, {
+        //         method: "POST",
+        //         headers: {
+        //             'Content-Type': 'text/plain'
+        //         },
+        //         body: (calculateCommand(commandOptions)).join(" ")
+        //     });
 
-            // Stream the response to capture real-time output
-            const reader = response.body.getReader();
-            const decoder = new TextDecoder();
-            let done = false;
+        //     // Stream the response to capture real-time output
+        //     const reader = response.body.getReader();
+        //     const decoder = new TextDecoder();
+        //     let done = false;
 
-            while (!done) {
-                const { value, done: doneReading } = await reader.read();
-                done = doneReading;
+        //     while (!done) {
+        //         const { value, done: doneReading } = await reader.read();
+        //         done = doneReading;
 
-                // Update state with new ouput from the process
-                // setOutput((prev) => prev + decoder.decode(value, { stream: true }));
+        //         // Update state with new ouput from the process
+        //         // setOutput((prev) => prev + decoder.decode(value, { stream: true }));
 
-                setOutput((prev) => {
-                    const latestAddition = decoder.decode(value, { stream: true });
-                    setLatestOutput(latestAddition); // Store only the latest addition
-                    return prev + latestAddition;  // Append to full output
-                });
-            }
-        } catch (error) {
-            console.error("An error has occured: ", error);
-        }
+        //         setOutput((prev) => {
+        //             const latestAddition = decoder.decode(value, { stream: true });
+        //             setLatestOutput(latestAddition); // Store only the latest addition
+        //             return prev + latestAddition;  // Append to full output
+        //         });
+        //     }
+        // } catch (error) {
+        //     console.error("An error has occured: ", error);
+        // }
     };
 
     const setDbms = (dbms) => {
@@ -123,7 +131,6 @@ const RunTest = () => {
                            commandOptions={commandOptions}
             />
             <Divider/>
-            {/*<SQLancerCLIInput onSubmit={runJava}/>*/}
             <TestStatistics log={latestOutput}/>
             <SQLancerCLIOutput output={output}/>
         </Stack>

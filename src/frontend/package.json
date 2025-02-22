@@ -3,8 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "server": "node app/backend/server.js",
-    "dev": "concurrently \"npm run server\" \"next dev --turbopack\"",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
