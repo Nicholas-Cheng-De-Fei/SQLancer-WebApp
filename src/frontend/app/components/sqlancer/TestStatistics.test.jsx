@@ -1,5 +1,5 @@
 import React from 'react';
-import {render, screen, waitFor} from "@testing-library/react";
+import {render, screen} from "@testing-library/react";
 import TestStatistics from "./TestStatistics";
 import {useTheme} from "@mui/joy/styles";
 import {CssVarsProvider} from "@mui/joy";

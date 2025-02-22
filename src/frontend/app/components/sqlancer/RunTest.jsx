@@ -1,22 +1,29 @@
 'use client'
-import {Box, Stack, Typography} from '@mui/joy';
+import {Box, Divider, Stack, Typography} from '@mui/joy';
 import SQLancerCLIInput from "components/sqlancer/SQLancerCLIInput";
 import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
 import {useState, useEffect} from "react";
 import TestStatistics from "components/sqlancer/TestStatistics";
+import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
+import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
 
 const RunTest = () => {
     const [output, setOutput] = useState("");
     const [latestOutput, setLatestOutput] = useState("");
-    const runJava = async (args) => {
-        
+    const [commandOptions, setCommandOptions] = useState({
+        dbms: "",
+        globalOptions: {},
+        dbmsOptions: {}
+    })
+
+    const runJava = async() => {
         try {
             const response = await fetch(`http://localhost:5000/toggle-sqlancer`, {
                 method: "POST",
                 headers: {
                     'Content-Type': 'text/plain'
                 },
-                body: args
+                body: (calculateCommand(commandOptions)).join(" ")
             });
 
             // Stream the response to capture real-time output
@@ -42,6 +49,49 @@ const RunTest = () => {
         }
     };
 
+    const setDbms = (dbms) => {
+        setCommandOptions({ dbms: dbms, globalOptions: {}, dbmsOptions: {} });
+    };
+
+    const changeGlobalOptions = (name, value) => {
+        setCommandOptions((prevOptions) => ({
+            ...prevOptions,
+            globalOptions: Object.fromEntries(
+                Object.entries({ ...prevOptions.globalOptions, [name]: value })
+                    .filter(([_, v]) => v !== "") // Remove key if value is empty
+            )
+        }));
+    };
+
+    const changeDbmsOptions = (name, value) => {
+        setCommandOptions((prevOptions) => ({
+            ...prevOptions,
+            dbmsOptions: Object.fromEntries(
+                Object.entries({ ...prevOptions.dbmsOptions, [name]: value })
+                    .filter(([_, v]) => v !== "") // Remove key if value is empty
+            )
+        }));
+    };
+
+
+    const calculateCommand = (commandOptions) => {
+        const { dbms, globalOptions, dbmsOptions } = commandOptions;
+
+        if (!dbms) {
+            return [];
+        }
+
+        const globalOptionsArray = Object.entries(globalOptions)
+            .map(([key, value]) => [`--${key}`, value])
+            .flat()
+
+        const dbmsOptionsArray = Object.entries(dbmsOptions)
+            .map(([key, value]) => [`--${key}`, value])
+            .flat()
+
+        return [...globalOptionsArray, dbms, ...dbmsOptionsArray];
+    }
+
     return (
         <Stack
             direction={"column"}
@@ -66,7 +116,14 @@ const RunTest = () => {
                 </Typography>
             </Box>
 
-            <SQLancerCLIInput onSubmit={runJava}/>
+            <SQLancerInput setDbmsInMain={setDbms}
+                           changeGlobalOptions={changeGlobalOptions}
+                           changeDbmsOptions={changeDbmsOptions}
+                           runJava={runJava}
+                           commandOptions={commandOptions}
+            />
+            <Divider/>
+            {/*<SQLancerCLIInput onSubmit={runJava}/>*/}
             <TestStatistics log={latestOutput}/>
             <SQLancerCLIOutput output={output}/>
         </Stack>

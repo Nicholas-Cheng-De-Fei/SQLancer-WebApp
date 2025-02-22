@@ -36,30 +36,27 @@ const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Start SQLancer and Spring API stream
 const startProcess = async () => {
-    try {
+  try {
+    const args = ["-jar", sqlancerPath].concat(params.split(" "));
+    console.log("Starting SQLancer, with arguments: ", params);
+    sqlancerProcess = spawn("java", args);
+    // console.log("Starting Spring API...");
+    await waitForApi(startApiUrl);
 
-        console.log("Starting SQLancer...");
+    // Start the stream
+    //await axios.get(startApiUrl);
 
-        const args = ["-jar", sqlancerPath].concat(params.split(" "));
+    //console.log("Spring API started. Starting stream listener...");
+    // Start streaming data
+    startStreamListener();
 
-        sqlancerProcess = spawn("java", args);
-        // console.log("Starting Spring API...");
-        await waitForApi(startApiUrl);
+    sqlancerProcess.stderr.on("data", (data) => {
+      console.error(`${data}`);
+    });
 
-        // Start the stream
-        //await axios.get(startApiUrl);
-
-        //console.log("Spring API started. Starting stream listener...");
-        // Start streaming data
-        startStreamListener();
-
-        sqlancerProcess.stderr.on("data", (data) => {
-            console.error(`${data}`);
-        });
-
-    } catch (error) {
-        console.error("Error starting process:", error);
-    }
+  } catch (error) {
+    console.error("Error starting process:", error);
+  }
 };
 
 // Waits for Spring APIs to start by checking every 0.5s
