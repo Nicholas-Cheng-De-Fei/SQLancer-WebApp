@@ -1,9 +1,9 @@
 'use client'
-import {Box, Divider, Stack, Typography} from '@mui/joy';
-import React, {useEffect, useState} from "react";
-import TestStatistics from "components/sqlancer/TestStatistics";
+import { Box, Divider, Stack, Typography } from '@mui/joy';
+import React, { useState } from "react";
+import TestStatistics from "@/app/components/sqlancer/outputs/TestStatistics";
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
-import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
+import SQLancerCLIOutput from "@/app/components/sqlancer/outputs/SQLancerCLIOutput";
 
 const RunTest = () => {
     const [output, setOutput] = useState("");
@@ -14,7 +14,7 @@ const RunTest = () => {
         dbmsOptions: {}
     })
 
-    const runJava = async() => {
+    const runJava = async () => {
         try {
             const response = await fetch(`http://localhost:5002/toggle-sqlancer`, {
                 method: "POST",
@@ -71,7 +71,6 @@ const RunTest = () => {
         }));
     };
 
-
     const calculateCommand = (commandOptions) => {
         const { dbms, globalOptions, dbmsOptions } = commandOptions;
 
@@ -115,15 +114,15 @@ const RunTest = () => {
             </Box>
 
             <SQLancerInput setDbmsInMain={setDbms}
-                           changeGlobalOptions={changeGlobalOptions}
-                           changeDbmsOptions={changeDbmsOptions}
-                           runJava={runJava}
-                           commandOptions={commandOptions}
+                changeGlobalOptions={changeGlobalOptions}
+                changeDbmsOptions={changeDbmsOptions}
+                runJava={runJava}
+                commandOptions={commandOptions}
             />
-            <Divider/>
+            <Divider />
             {/*<SQLancerCLIInput onSubmit={runJava}/>*/}
-            <TestStatistics log={latestOutput}/>
-            <SQLancerCLIOutput output={output}/>
+            <TestStatistics log={latestOutput} />
+            <SQLancerCLIOutput output={output} />
         </Stack>
     )
 }
