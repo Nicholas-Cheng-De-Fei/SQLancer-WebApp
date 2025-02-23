@@ -40,38 +40,43 @@ export async function POST(req) {
 // This GET will stream the output to the frontend
 export async function GET() {
 
-    // Ensure the stream is responding
-    await waitForApi(startApiUrl);
-    await startStreamListener();
+    if (SQLancerProcess) {
+        // Ensure the stream is responding
+        await waitForApi(startApiUrl);
+        await startStreamListener();
 
-    // Stream listener / writter
-    const responseStream = new TransformStream();
-    const writer = responseStream.writable.getWriter();
-    const encoder = new TextEncoder();
+        // Stream listener / writter
+        const responseStream = new TransformStream();
+        const writer = responseStream.writable.getWriter();
+        const encoder = new TextEncoder();
 
-    const headers = {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache, no-transform',
-        'Connection': 'keep-alive',
-    };
+        const headers = {
+            'Content-Type': 'text/event-stream',
+            'Cache-Control': 'no-cache, no-transform',
+            'Connection': 'keep-alive',
+        };
 
-    eventSource.onmessage = (event) => {
-        const jsonData = JSON.stringify({result: event.data});
-        const result = `data: ${jsonData}\n\n`;
-        writer.write(encoder.encode(result));
-    };
+        eventSource.onmessage = (event) => {
+            const jsonData = JSON.stringify({result: event.data});
+            const result = `data: ${jsonData}\n\n`;
+            writer.write(encoder.encode(result));
+        };
 
-    eventSource.onerror = (error) => {
-        eventSource.close(); // Close on error
-        writer.close(); // Close the writter
-        if (error) {
-            console.error("Stream connection error:", error);
-        }
-    };
+        eventSource.onerror = (error) => {
+            eventSource.close(); // Close on error
+            writer.close(); // Close the writter
+            if (error) {
+                console.error("Stream connection error:", error);
+            }
+        };
 
-    return new Response(responseStream.readable, {
-        headers
-    });
+        return new Response(responseStream.readable, {
+            headers
+        });
+    } else {
+        response = {result : "SQLancer is not running"};
+        return Response.json(response);
+    }
 }
   
 // Function to launch SQLancer
@@ -84,8 +89,11 @@ async function launchSQLancer(args) {
 
 // Function to handle the termination of SQLancer
 async function terminateSQLancer() {
-    eventSource.close();
-    SQLancerProcess.kill(SQLancerProcess.PID, "SIGINT");
+    // Ensure there is a process to kill
+    if (SQLancerProcess) {
+        eventSource.close();
+        SQLancerProcess.kill(SQLancerProcess.PID, "SIGINT");
+    }
     SQLancerProcess = null;
 }
 
@@ -101,7 +109,6 @@ async function waitForApi (startApiUrl, timeout = 10000, interval = 500) {
         try {
             // Attempt to start the API
             await axios.get(startApiUrl);
-            console.log("Processes started");
             return true;
         } catch (error) {
             // API is not ready, wait and try again
