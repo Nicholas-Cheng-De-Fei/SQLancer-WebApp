@@ -32,7 +32,7 @@ const TestStatistics = (log) => {
     })
 
     const parseLog = (response) => {
-        const regex = /\[(.*?)\] Executed (.*?) queries \((.*?) queries\/s; (.*?)\/s dbs, successful statements: (.*?)%\). Threads shut down: (.*?)\./;
+        const regex = /\[(.*?)\] Executed (.*?) queries \((.*?) queries\/s; (.*?)\/s dbs, successful statements: (.*?)%\). Threads shut down: (.?).+/;
         const match = response.log.match(regex);
 
         if (!match) {

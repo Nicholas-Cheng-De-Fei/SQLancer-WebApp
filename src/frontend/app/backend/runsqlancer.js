@@ -83,7 +83,6 @@ const waitForApi = async (startApiUrl, timeout = 10000, interval = 500) => {
 
 // Get parameters from command line arguments
 const params = process.argv[2]; // first 2 is path then val is by char
-// console.log(params);
 
 // Run SQLancer and start stream
 startProcess();

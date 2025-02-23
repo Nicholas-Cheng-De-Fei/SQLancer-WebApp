@@ -1,6 +1,6 @@
 'use client'
-import { Box, Divider, Stack, Typography } from '@mui/joy';
-import React, { useState } from "react";
+import {Box, Divider, Stack, Typography} from '@mui/joy';
+import {useState, useEffect} from "react";
 import TestStatistics from "@/app/components/sqlancer/outputs/TestStatistics";
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
 import SQLancerCLIOutput from "@/app/components/sqlancer/outputs/SQLancerCLIOutput";
@@ -8,43 +8,61 @@ import SQLancerCLIOutput from "@/app/components/sqlancer/outputs/SQLancerCLIOutp
 const RunTest = () => {
     const [output, setOutput] = useState("");
     const [latestOutput, setLatestOutput] = useState("");
+    const [isRunning, setIsRunning] = useState(false);
     const [commandOptions, setCommandOptions] = useState({
         dbms: "",
         globalOptions: {},
         dbmsOptions: {}
     })
 
-    const runJava = async () => {
-        try {
-            const response = await fetch(`http://localhost:5002/toggle-sqlancer`, {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'text/plain'
-                },
-                body: (calculateCommand(commandOptions)).join(" ")
-            });
+    useEffect(() => {
+        // Only if we are running SQLancer then we will start the stream
+        if (isRunning) {
+            // Attach to the API
+            const eventSource = new EventSource("/api/SQLancerRunner");
+            
+            // For any output
+            eventSource.onmessage = (output) => {
+                const result = JSON.parse(output.data);
+                setOutput(prev => prev + "\n"  + result.result);
+                setLatestOutput(result.result);
+            };
 
-            // Stream the response to capture real-time output
-            const reader = response.body.getReader();
-            const decoder = new TextDecoder();
-            let done = false;
+            // For any errors that occure
+            eventSource.onerror = (output) => {
+                eventSource.close(); // Close on error
+                if (output.data){
+                    const error = JSON.parse(output.data);
+                    setOutput(prev => prev + "\n"  + error.result);
+                }
+            };
 
-            while (!done) {
-                const { value, done: doneReading } = await reader.read();
-                done = doneReading;
-
-                // Update state with new ouput from the process
-                // setOutput((prev) => prev + decoder.decode(value, { stream: true }));
-
-                setOutput((prev) => {
-                    const latestAddition = decoder.decode(value, { stream: true });
-                    setLatestOutput(latestAddition); // Store only the latest addition
-                    return prev + latestAddition;  // Append to full output
-                });
-            }
-        } catch (error) {
-            console.error("An error has occured: ", error);
+            return () => eventSource.close();
         }
+    }, [isRunning]);
+    
+    const toggleSQLancer = async() => {
+        
+        let request;
+
+        // Give a request to stop SQLancer
+        if (isRunning) {
+            request = {request : false};
+        } else { // Give a request to start SQLancer
+            request = {request : true, args : (calculateCommand(commandOptions)).join(" ")};
+        }
+
+        const response = await fetch('/api/SQLancerRunner', {
+            method: "POST",
+            body: JSON.stringify(request)
+        })
+
+        // Update the boolean flag
+        setIsRunning(!isRunning);
+
+        // Display the output to the user
+        response.json()
+        .then((data) => setOutput(prev => prev + "\n" + data.message));
     };
 
     const setDbms = (dbms) => {
@@ -114,15 +132,14 @@ const RunTest = () => {
             </Box>
 
             <SQLancerInput setDbmsInMain={setDbms}
-                changeGlobalOptions={changeGlobalOptions}
-                changeDbmsOptions={changeDbmsOptions}
-                runJava={runJava}
-                commandOptions={commandOptions}
+                           changeGlobalOptions={changeGlobalOptions}
+                           changeDbmsOptions={changeDbmsOptions}
+                           runJava={toggleSQLancer}
+                           commandOptions={commandOptions}
             />
-            <Divider />
-            {/*<SQLancerCLIInput onSubmit={runJava}/>*/}
-            <TestStatistics log={latestOutput} />
-            <SQLancerCLIOutput output={output} />
+            <Divider/>
+            <TestStatistics log={latestOutput}/>
+            <SQLancerCLIOutput output={output}/>
         </Stack>
     )
 }
