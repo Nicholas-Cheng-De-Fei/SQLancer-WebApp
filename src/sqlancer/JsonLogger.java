@@ -117,8 +117,10 @@ public class JsonLogger {
          * @param throughput        The throughput of the queries that were executed during testing.
          * @param queryCount        The number of queries that were executed during testing.
          */
-        public void addExecutionInfo(String executionDateTime, double throughput, long queryCount) {
-            this.executions.add(new ExecutionInfo(executionDateTime, throughput, queryCount));
+        public void addExecutionInfo(String executionDateTime, long totalQueryCount, long queryCount, double throughput,
+                                     double dbs, long successPercentage, long threadShutDownCount) {
+            this.executions.add(new ExecutionInfo(executionDateTime, totalQueryCount, queryCount, throughput, dbs,
+                    successPercentage, threadShutDownCount));
             setEndDateTime(executionDateTime);
         }
 
@@ -137,22 +139,40 @@ public class JsonLogger {
     /**
      * This class is used to store information about the throughput of the queries that were executed during testing.
      */
-    @JsonPropertyOrder({"execution_date_time", "throughput", "query_count"})
+    @JsonPropertyOrder({"execution_date_time", "total_query_count", "query_count", "throughput", "dbs",
+            "success_percentage", "thread_shut_down_count"})
     private static final class ExecutionInfo {
 
         @JsonProperty("execution_date_time")
         private final String executionDateTime;
 
+        @JsonProperty("total_query_count")
+        private final long totalQueryCount;
+
         @JsonProperty("query_count")
-        private long queryCount;
+        private final long queryCount;
 
         @JsonProperty("throughput")
         private final double throughput;
 
-        public ExecutionInfo(String executionDateTime, double throughput, long queryCount) {
+        @JsonProperty("dbs")
+        private final double dbs;
+
+        @JsonProperty("success_percentage")
+        private final long successPercentage;
+
+        @JsonProperty("thread_shut_down_count")
+        private final long threadShutDownCount;
+
+        public ExecutionInfo(String executionDateTime, long totalQueryCount, long queryCount, double throughput,
+                             double dbs, long successPercentage, long threadShutDownCount) {
             this.executionDateTime = executionDateTime;
-            this.throughput = throughput;
+            this.totalQueryCount = totalQueryCount;
             this.queryCount = queryCount;
+            this.throughput = throughput;
+            this.dbs = dbs;
+            this.successPercentage = successPercentage;
+            this.threadShutDownCount = threadShutDownCount;
         }
     }
 
@@ -252,8 +272,10 @@ public class JsonLogger {
      * @param throughput        The throughput of the queries that were executed during testing.
      * @param queryCount        The number of queries that were executed during testing.
      */
-    public void logExecutionInfo(String executionDateTime, double throughput, long queryCount) {
-        record.addExecutionInfo(executionDateTime, throughput, queryCount);
+    public void logExecutionInfo(String executionDateTime, long totalQueryCount, long queryCount, double throughput,
+                                 double dbs, long successPercentage, long threadShutDownCount) {
+        record.addExecutionInfo(executionDateTime, totalQueryCount, queryCount, throughput, dbs,
+                successPercentage, threadShutDownCount);
         logJsonFile();
     }
 

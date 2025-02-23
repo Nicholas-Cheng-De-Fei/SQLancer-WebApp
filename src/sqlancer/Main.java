@@ -824,7 +824,8 @@ public final class Main {
 
                 JsonLogger jsonLogger = JsonLogger.getInstance();
                 jsonLogger.logNumberOfQueries(currentNrQueries);
-                jsonLogger.logExecutionInfo(dateFormat.format(date), throughput, nrCurrentQueries);
+                jsonLogger.logExecutionInfo(dateFormat.format(date), currentNrQueries, nrCurrentQueries, throughput,
+                        throughputDbs, successfulStatementsRatio, threadsShutdown.get());
             }
         }, 5, 5, TimeUnit.SECONDS);
     }
