@@ -74,7 +74,7 @@ export async function GET() {
             headers
         });
     } else {
-        response = {result : "SQLancer is not running"};
+        const response = {result : "SQLancer is not running"};
         return Response.json(response);
     }
 }
