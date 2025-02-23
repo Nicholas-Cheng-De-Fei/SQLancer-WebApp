@@ -1,9 +1,7 @@
 'use client'
-import SQLancerCLIInput from "components/sqlancer/SQLancerCLIInput";
-import SQLancerCLIOutput from "components/sqlancer/SQLancerCLIOutput";
 import {useState, useEffect} from "react";
 import {Box, Divider, Stack, Typography} from '@mui/joy';
-import TestStatistics from "components/sqlancer/TestStatistics";
+import TestStatistics from "@/app/components/sqlancer/outputs/TestStatistics";
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
 import SQLancerCLIOutput from "@/app/components/sqlancer/outputs/SQLancerCLIOutput";
 
@@ -20,6 +18,7 @@ const RunTest = () => {
     useEffect(() => {
         // Only if we are running SQLancer then we will start the stream
         if (isRunning) {
+
             // Attach to the API
             const eventSource = new EventSource("/api/SQLancerRunner");
             
@@ -134,7 +133,6 @@ const RunTest = () => {
             </Box>
 
 
-            <SQLancerCLIInput onSubmit={toggleSQLancer}/>
             <SQLancerInput setDbmsInMain={setDbms}
                            changeGlobalOptions={changeGlobalOptions}
                            changeDbmsOptions={changeDbmsOptions}
@@ -142,7 +140,6 @@ const RunTest = () => {
                            commandOptions={commandOptions}
             />
             <Divider/>
-            {/*<SQLancerCLIInput onSubmit={runJava}/>*/}
             <TestStatistics log={latestOutput}/>
             <SQLancerCLIOutput output={output}/>
         </Stack>
