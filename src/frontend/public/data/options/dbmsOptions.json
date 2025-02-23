@@ -1,0 +1,857 @@
+{
+  "citus": {
+    "description": "PostgreSQL",
+    "default_port": 5432,
+    "default_host": "localhost",
+    "options": {
+      "bulk-insert": {
+        "message": "Specifies whether INSERT statements should be issued in bulk",
+        "default": false
+      },
+      "citusoracle": {
+        "message": "Specifies which test oracle should be used for Citus extension to PostgreSQL",
+        "default": "[QUERY_PARTITIONING]"
+      },
+      "connection-url": {
+        "message": "Specifies the URL for connecting to the PostgreSQL server",
+        "default": "postgresql://localhost:5432/test"
+      },
+      "extensions": {
+        "message": "Specifies a comma-separated list of extension names to be created in each test database",
+        "default": ""
+      },
+      "oracle": {
+        "message": "Specifies which test oracle should be used for PostgreSQL",
+        "default": "[QUERY_PARTITIONING]"
+      },
+      "repartition": {
+        "message": "Specifies whether repartition joins should be allowed",
+        "default": true
+      },
+      "test-collations": {
+        "message": "Specifies whether to test different collations",
+        "default": true
+      }
+    },
+    "usage": "citus [options]"
+  },
+  "clickhouse": {
+    "description": "ClickHouse",
+    "default_port": 8123,
+    "default_host": "localhost",
+    "options": {
+      "analyzer": {
+        "message": "Enable analyzer in ClickHouse",
+        "default": true
+      },
+      "oracle": {
+        "message": "",
+        "default": "[TLPWhere]"
+      },
+      "test-joins": {
+        "message": "Allow the generation of JOIN clauses",
+        "default": true
+      }
+    },
+    "usage": "clickhouse [options]"
+  },
+  "cnosdb": {
+    "description": "CnosDB",
+    "default_port": 31001,
+    "default_host": "localhost",
+    "options": {
+      "connection-url": {
+        "message": "Specifies the URL for connecting to the CnosDB",
+        "default": "http://localhost:31001"
+      },
+      "oracle": {
+        "message": "Specifies which test oracle should be used for CnosDB",
+        "default": "[QUERY_PARTITIONING]"
+      }
+    },
+    "usage": "cnosdb [options]"
+  },
+  "cockroachdb": {
+    "description": "CockroachDB",
+    "default_port": 26257,
+    "default_host": "localhost",
+    "options": {
+      "max-num-indexes": {
+        "message": "The maximum number of indexes that can be created",
+        "default": 20
+      },
+      "max-num-tables": {
+        "message": "The maximum number of tables that can be created",
+        "default": 10
+      },
+      "oracle": {
+        "message": "Options: [NOREC, AGGREGATE, GROUP_BY, HAVING, WHERE, DISTINCT, EXTENDED_WHERE, QUERY_PARTITIONING, CERT]",
+        "default": "NOREC"
+      },
+      "test-hash-indexes": {
+        "message": "Test the USING HASH WITH BUCKET_COUNT=n_buckets option in CREATE INDEX",
+        "default": true
+      },
+      "test-temp-tables": {
+        "message": "Test TEMPORARY tables",
+        "default": false
+      }
+    },
+    "usage": "cockroachdb [options]"
+  },
+  "databend": {
+    "description": "Databend",
+    "default_port": -1,
+    "default_host": "",
+    "options": {
+      "max-num-deletes": {
+        "message": "The maximum number of DELETE statements that are issued for a database",
+        "default": 1
+      },
+      "max-num-updates": {
+        "message": "The maximum number of UPDATE statements that are issued for a database",
+        "default": 5
+      },
+      "max-num-views": {
+        "message": "The maximum number of views that can be generated for a database",
+        "default": 1
+      },
+      "oracle": {
+        "message": "",
+        "default": "[QUERY_PARTITIONING]"
+      },
+      "test-between": {
+        "message": "Allow generating the BETWEEN operator in expressions",
+        "default": true
+      },
+      "test-binary-comparisons": {
+        "message": "Allow generating binary comparison operators (e.g., >= or LIKE)",
+        "default": true
+      },
+      "test-binary-logicals": {
+        "message": "Allow generating AND and OR in expressions",
+        "default": true
+      },
+      "test-boolean-constants": {
+        "message": "Allow generating boolean constants",
+        "default": true
+      },
+      "test-case": {
+        "message": "Allow generating the CASE operator in expressions",
+        "default": true
+      },
+      "test-casts": {
+        "message": "Allow generating casts in expressions",
+        "default": true
+      },
+      "test-check": {
+        "message": "Allow generating CHECK constraints in tables",
+        "default": true
+      },
+      "test-collate": {
+        "message": "",
+        "default": true
+      },
+      "test-date-constants": {
+        "message": "Allow generating DATE constants",
+        "default": true
+      },
+      "test-default-values": {
+        "message": "Allow generating DEFAULT values in tables",
+        "default": true
+      },
+      "test-float-constants": {
+        "message": "Allow generating floating-point constants",
+        "default": true
+      },
+      "test-functions": {
+        "message": "Allow generating functions in expressions",
+        "default": true
+      },
+      "test-in": {
+        "message": "Allow generating the IN operator in expressions",
+        "default": true
+      },
+      "test-indexes": {
+        "message": "Allow explicit (i.e. CREATE INDEX) and implicit (i.e., UNIQUE and PRIMARY KEY) indexes",
+        "default": true
+      },
+      "test-int-constants": {
+        "message": "Allow generating INTEGER constants",
+        "default": true
+      },
+      "test-not-null": {
+        "message": "Allow generating NOT NULL constraints in tables",
+        "default": true
+      },
+      "test-rowid": {
+        "message": "Test tables' rowid columns",
+        "default": true
+      },
+      "test-timestamp-constants": {
+        "message": "Allow generating TIMESTAMP constants",
+        "default": true
+      },
+      "test-varchar-constants": {
+        "message": "Allow generating VARCHAR constants",
+        "default": true
+      }
+    },
+    "usage": "databend [options]"
+  },
+  "datafusion": {
+    "description": "DataFusion",
+    "default_port": -1,
+    "default_host": "",
+    "options": {
+      "debug-info": {
+        "message": "Show debug messages related to DataFusion",
+        "default": false
+      }
+    },
+    "usage": "datafusion [options]"
+  },
+  "doris": {
+    "description": "Apache Doris",
+    "default_port": 9030,
+    "default_host": "localhost",
+    "options": {
+      "max-num-deletes": {
+        "message": "The maximum number of DELETE statements that are issued for a database",
+        "default": 1
+      },
+      "max-num-indexes": {
+        "message": "The maximum number of indexes that can be created",
+        "default": 20
+      },
+      "max-num-table-alters": {
+        "message": "The maximum number of ALTER TABLE statements that are issued for a database",
+        "default": 0
+      },
+      "max-num-tables": {
+        "message": "The maximum number of tables/views that can be created",
+        "default": 10
+      },
+      "max-num-updates": {
+        "message": "The maximum number of UPDATE statements that are issued for a database",
+        "default": 0
+      },
+      "oracle": {
+        "message": "",
+        "default": "[NOREC]"
+      },
+      "test-between": {
+        "message": "Allow generating the BETWEEN operator in expressions",
+        "default": true
+      },
+      "test-binary-comparisons": {
+        "message": "Allow generating binary comparison operators (e.g., >= or LIKE)",
+        "default": true
+      },
+      "test-binary-logicals": {
+        "message": "Allow generating AND and OR in expressions",
+        "default": true
+      },
+      "test-boolean-constants": {
+        "message": "Allow generating boolean constants",
+        "default": true
+      },
+      "test-case": {
+        "message": "Allow generating the CASE operator in expressions",
+        "default": true
+      },
+      "test-casts": {
+        "message": "Allow generating casts in expressions",
+        "default": true
+      },
+      "test-column-aggr": {
+        "message": "Allow test column aggregation (sum, min, max, replace, replace_if_not_null, hll_union, bitmap_untion)",
+        "default": true
+      },
+      "test-date-constants": {
+        "message": "Allow generating DATE constants",
+        "default": true
+      },
+      "test-datemodel": {
+        "message": "Allow generating Doris’s data model in tables. (Aggregate、Uniqe、Duplicate) ",
+        "default": true
+      },
+      "test-datetime-constants": {
+        "message": "Allow generating DATETIME constants",
+        "default": true
+      },
+      "test-decimal-constants": {
+        "message": "Allow generating DECIMAL constants",
+        "default": true
+      },
+      "test-default-values": {
+        "message": "Allow generating DEFAULT values in tables",
+        "default": true
+      },
+      "test-distribution": {
+        "message": "Allow generating data distribution in tables.",
+        "default": true
+      },
+      "test-engine-type": {
+        "message": "The engine type in Doris, only consider OLAP now",
+        "default": "OLAP"
+      },
+      "test-float-constants": {
+        "message": "Allow generating floating-point constants",
+        "default": true
+      },
+      "test-functions": {
+        "message": "Allow generating functions in expressions",
+        "default": false
+      },
+      "test-in": {
+        "message": "Allow generating the IN operator in expressions",
+        "default": true
+      },
+      "test-indexes": {
+        "message": "Allow explicit indexes, Doris only supports creating indexes on single-column BITMAP",
+        "default": true
+      },
+      "test-int-constants": {
+        "message": "Allow generating INTEGER constants",
+        "default": true
+      },
+      "test-not-null": {
+        "message": "Allow generating NOT NULL constraints in tables",
+        "default": true
+      },
+      "test-rollup": {
+        "message": "Allow generating rollups in tables.",
+        "default": true
+      },
+      "test-varchar-constants": {
+        "message": "Allow generating VARCHAR constants",
+        "default": true
+      }
+    },
+    "usage": "doris [options]"
+  },
+  "duckdb": {
+    "description": "DuckDB",
+    "default_port": -1,
+    "default_host": "",
+    "options": {
+      "max-num-deletes": {
+        "message": "The maximum number of DELETE statements that are issued for a database",
+        "default": 1
+      },
+      "max-num-updates": {
+        "message": "The maximum number of UPDATE statements that are issued for a database",
+        "default": 5
+      },
+      "max-num-views": {
+        "message": "The maximum number of views that can be generated for a database",
+        "default": 1
+      },
+      "oracle": {
+        "message": "",
+        "default": "[QUERY_PARTITIONING]"
+      },
+      "test-between": {
+        "message": "Allow generating the BETWEEN operator in expressions",
+        "default": true
+      },
+      "test-binary-comparisons": {
+        "message": "Allow generating binary comparison operators (e.g., >= or LIKE)",
+        "default": true
+      },
+      "test-binary-logicals": {
+        "message": "Allow generating AND and OR in expressions",
+        "default": true
+      },
+      "test-boolean-constants": {
+        "message": "Allow generating boolean constants",
+        "default": true
+      },
+      "test-case": {
+        "message": "Allow generating the CASE operator in expressions",
+        "default": true
+      },
+      "test-casts": {
+        "message": "Allow generating casts in expressions",
+        "default": true
+      },
+      "test-check": {
+        "message": "Allow generating CHECK constraints in tables",
+        "default": true
+      },
+      "test-collate": {
+        "message": "",
+        "default": true
+      },
+      "test-date-constants": {
+        "message": "Allow generating DATE constants",
+        "default": true
+      },
+      "test-default-values": {
+        "message": "Allow generating DEFAULT values in tables",
+        "default": true
+      },
+      "test-float-constants": {
+        "message": "Allow generating floating-point constants",
+        "default": true
+      },
+      "test-functions": {
+        "message": "Allow generating functions in expressions",
+        "default": true
+      },
+      "test-in": {
+        "message": "Allow generating the IN operator in expressions",
+        "default": true
+      },
+      "test-indexes": {
+        "message": "Allow explicit (i.e. CREATE INDEX) and implicit (i.e., UNIQUE and PRIMARY KEY) indexes",
+        "default": true
+      },
+      "test-int-constants": {
+        "message": "Allow generating INTEGER constants",
+        "default": true
+      },
+      "test-not-null": {
+        "message": "Allow generating NOT NULL constraints in tables",
+        "default": true
+      },
+      "test-rowid": {
+        "message": "Test tables' rowid columns",
+        "default": true
+      },
+      "test-timestamp-constants": {
+        "message": "Allow generating TIMESTAMP constants",
+        "default": true
+      },
+      "test-varchar-constants": {
+        "message": "Allow generating VARCHAR constants",
+        "default": true
+      }
+    },
+    "usage": "duckdb [options]"
+  },
+  "h2": {
+    "description": "H2",
+    "default_port": -1,
+    "default_host": "",
+    "options": {},
+    "usage": "h2"
+  },
+  "hsqldb": {
+    "description": "hsqldb",
+    "default_port": -1,
+    "default_host": "",
+    "options": {
+      "oracle": {
+        "message": "",
+        "default": "[WHERE, NOREC]"
+      }
+    },
+    "usage": "hsqldb [options]"
+  },
+  "mariadb": {
+    "description": "MariaDB",
+    "default_port": 3306,
+    "default_host": "localhost",
+    "options": {
+      "oracle": {
+        "message": "",
+        "default": "[NOREC]"
+      }
+    },
+    "usage": "mariadb [options]"
+  },
+  "materialize": {
+    "description": "Materialize",
+    "default_port": 6875,
+    "default_host": "localhost, default user: materialize",
+    "options": {
+      "bulk-insert": {
+        "message": "Specifies whether INSERT statements should be issued in bulk",
+        "default": false
+      },
+      "connection-url": {
+        "message": "Specifies the URL for connecting to the Materialize server",
+        "default": "postgresql://materialize@localhost:6875/test"
+      },
+      "extensions": {
+        "message": "Specifies a comma-separated list of extension names to be created in each test database",
+        "default": "<empty string>"
+      },
+      "oracle": {
+        "message": "Specifies which test oracle should be used for Materialize",
+        "default": "[QUERY_PARTITIONING]"
+      },
+      "set-max-tables-mvs": {
+        "message": "Specifies whether to set the maximum number of tables and materialized views intiially",
+        "default": false
+      },
+      "test-collations": {
+        "message": "Specifies whether to test different collations",
+        "default": true
+      }
+    },
+    "usage": "materialize [options]"
+  },
+  "mysql": {
+    "description": "MySQL",
+    "default_port": 3306,
+    "default_host": "localhost",
+    "options": {
+      "oracle": {
+        "message": "",
+        "default": "[TLP_WHERE]"
+      }
+    },
+    "usage": "mysql [options]"
+  },
+  "oceanbase": {
+    "description": "OceanBase",
+    "default_port": 2881,
+    "default_host": "localhost",
+    "options": {
+      "oracle": {
+        "message": "",
+        "default": "[TLP_WHERE]"
+      },
+      "query-timeout": {
+        "message": "Query timeout",
+        "default": 1000000000
+      },
+      "transaction-timeout": {
+        "message": "Transaction timeout",
+        "default": 1000000000
+      }
+    },
+    "usage": "oceanbase [options]"
+  },
+  "postgres": {
+    "description": "PostgreSQL",
+    "default_port": 5432,
+    "default_host": "localhost",
+    "options": {
+      "bulk-insert": {
+        "message": "Specifies whether INSERT statements should be issued in bulk",
+        "default": false
+      },
+      "connection-url": {
+        "message": "Specifies the URL for connecting to the PostgreSQL server",
+        "default": "postgresql://localhost:5432/test"
+      },
+      "extensions": {
+        "message": "Specifies a comma-separated list of extension names to be created in each test database",
+        "default": "<empty string>"
+      },
+      "oracle": {
+        "message": "Specifies which test oracle should be used for PostgreSQL",
+        "default": "[QUERY_PARTITIONING]"
+      },
+      "test-collations": {
+        "message": "Specifies whether to test different collations",
+        "default": true
+      }
+    },
+    "usage": "postgres [options]"
+  },
+  "presto": {
+    "description": "Presto",
+    "default_port": -1,
+    "default_host": "",
+    "options": {
+      "catalog": {
+        "message": "",
+        "default": "memory"
+      },
+      "max-num-deletes": {
+        "message": "The maximum number of DELETE statements that are issued for a database",
+        "default": 1
+      },
+      "max-num-updates": {
+        "message": "The maximum number of UPDATE statements that are issued for a database",
+        "default": 5
+      },
+      "max-num-views": {
+        "message": "The maximum number of views that can be generated for a database",
+        "default": 1
+      },
+      "oracle": {
+        "message": "",
+        "default": "[NOREC]"
+      },
+      "schema": {
+        "message": "",
+        "default": "test"
+      },
+      "test-between": {
+        "message": "Allow generating the BETWEEN operator in expressions (FALSE by default : Presto null handling in BETWEEN operator : https://prestodb.io/docs/current/functions/comparison.html )",
+        "default": false
+      },
+      "test-binary-comparisons": {
+        "message": "Allow generating binary comparison operators (e.g., >= or LIKE)",
+        "default": true
+      },
+      "test-binary-logicals": {
+        "message": "Allow generating AND and OR in expressions",
+        "default": true
+      },
+      "test-boolean-constants": {
+        "message": "Allow generating boolean constants",
+        "default": true
+      },
+      "test-case": {
+        "message": "Allow generating the CASE operator in expressions",
+        "default": true
+      },
+      "test-casts": {
+        "message": "Allow generating casts in expressions",
+        "default": true
+      },
+      "test-check": {
+        "message": "Allow generating CHECK constraints in tables",
+        "default": true
+      },
+      "test-collate": {
+        "message": "",
+        "default": true
+      },
+      "test-date-constants": {
+        "message": "Allow generating DATE constants",
+        "default": true
+      },
+      "test-default-values": {
+        "message": "Allow generating DEFAULT values in tables",
+        "default": true
+      },
+      "test-float-constants": {
+        "message": "Allow generating floating-point constants",
+        "default": true
+      },
+      "test-functions": {
+        "message": "Allow generating functions in expressions",
+        "default": true
+      },
+      "test-in": {
+        "message": "Allow generating the IN operator in expressions",
+        "default": true
+      },
+      "test-indexes": {
+        "message": "Allow explicit (i.e. CREATE INDEX) and implicit (i.e., UNIQUE and PRIMARY KEY) indexes",
+        "default": true
+      },
+      "test-int-constants": {
+        "message": "Allow generating INTEGER constants",
+        "default": true
+      },
+      "test-not-null": {
+        "message": "Allow generating NOT NULL constraints in tables",
+        "default": true
+      },
+      "test-rowid": {
+        "message": "Test tables' rowid columns",
+        "default": true
+      },
+      "test-time-constants": {
+        "message": "Allow generating DATE constants",
+        "default": true
+      },
+      "test-timestamp-constants": {
+        "message": "Allow generating TIMESTAMP constants",
+        "default": true
+      },
+      "test-varchar-constants": {
+        "message": "Allow generating VARCHAR constants",
+        "default": true
+      },
+      "typed-generator": {
+        "message": "the expression generator type - typed and untyped",
+        "default": true
+      }
+    },
+    "usage": "presto [options]"
+  },
+  "questdb": {
+    "description": "QuestDB (default port: 8812 default host: localhost)",
+    "default_port": -1,
+    "default_host": "",
+    "options": {
+      "oracle": {
+        "message": "",
+        "default": "[WHERE]"
+      },
+      "password": {
+        "message": "The password used to log into QuestDB",
+        "default": "quest"
+      },
+      "username": {
+        "message": "The user name used to log into QuestDB",
+        "default": "admin"
+      }
+    },
+    "usage": "questdb [options]"
+  },
+  "sqlite3": {
+    "description": "SQLite3",
+    "default_port": -1,
+    "default_host": "",
+    "options": {
+      "delete-existing-databases": {
+        "message": "Delete a database file if it already exists",
+        "default": true
+      },
+      "generate-new-database": {
+        "message": "Specifies whether new databases should be generated",
+        "default": true
+      },
+      "max-num-indexes": {
+        "message": "The maximum number of indexes that can be created",
+        "default": 20
+      },
+      "max-num-tables": {
+        "message": "The maximum number of tables/virtual tables/ rtree tables/ views that can be created",
+        "default": 10
+      },
+      "oracle": {
+        "message": "Options: [PQS, NoREC, AGGREGATE, WHERE, DISTINCT, GROUP_BY, HAVING, FUZZER, QUERY_PARTITIONING]",
+        "default": "NoREC"
+      },
+      "test-check-constraints": {
+        "message": "Allow CHECK constraints in tables",
+        "default": true
+      },
+      "test-dbstats": {
+        "message": "Test the DBSTAT Virtual Table (see https://www.sqlite.org/dbstat.html)",
+        "default": false
+      },
+      "test-distinct-in-view": {
+        "message": "DISTINCT in views might cause occasional false positives in NoREC and TLP",
+        "default": false
+      },
+      "test-foreign-keys": {
+        "message": "Test foreign key constraints",
+        "default": true
+      },
+      "test-fts": {
+        "message": "Test the FTS extensions",
+        "default": true
+      },
+      "test-functions": {
+        "message": "Allow the generation of functions in expressions",
+        "default": true
+      },
+      "test-generated-columns": {
+        "message": "Test generated columns",
+        "default": true
+      },
+      "test-in-operator": {
+        "message": "Allow the generation of the IN operator",
+        "default": true
+      },
+      "test-joins": {
+        "message": "Allow the generation of JOIN clauses",
+        "default": true
+      },
+      "test-match": {
+        "message": "Allow the generation of the MATCH operator",
+        "default": true
+      },
+      "test-nulls-first-last": {
+        "message": "Allow NULLS FIRST/NULLS LAST in ordering terms",
+        "default": true
+      },
+      "test-rtree": {
+        "message": "Test the R*Tree extensions",
+        "default": true
+      },
+      "test-soundex": {
+        "message": "Test the soundex function, which can be enabled using a compile-time option.",
+        "default": false
+      },
+      "test-temp-tables": {
+        "message": "Generate TEMP/TEMPORARY tables",
+        "default": true
+      },
+      "test-without-rowids": {
+        "message": "Generate WITHOUT ROWID tables",
+        "default": true
+      }
+    },
+    "usage": "sqlite3 [options]"
+  },
+  "tidb": {
+    "description": "TiDB",
+    "default_port": 4000,
+    "default_host": "localhost",
+    "options": {
+      "enable-non-prepared-plan-cache": {
+        "message": "",
+        "default": false
+      },
+      "max-num-indexes": {
+        "message": "The maximum number of indexes that can be created",
+        "default": 20
+      },
+      "max-num-tables": {
+        "message": "The maximum number of tables/views that can be created",
+        "default": 10
+      },
+      "oracle": {
+        "message": "",
+        "default": "[QUERY_PARTITIONING]"
+      },
+      "tiflash": {
+        "message": "Enable TiFlash",
+        "default": false
+      }
+    },
+    "usage": "tidb [options]"
+  },
+  "ycql": {
+    "description": "YCQL",
+    "default_port": 9042,
+    "default_host": "localhost",
+    "options": {
+      "datacenter": {
+        "message": "YCQL datacenter, can be found in system.local table",
+        "default": "datacenter1"
+      },
+      "max-num-deletes": {
+        "message": "The maximum number of DELETE statements that are issued for a database",
+        "default": 1
+      },
+      "max-num-updates": {
+        "message": "The maximum number of UPDATE statements that are issued for a database",
+        "default": 5
+      },
+      "oracle": {
+        "message": "",
+        "default": "[FUZZER]"
+      }
+    },
+    "usage": "ycql [options]"
+  },
+  "ysql": {
+    "description": "YSQL",
+    "default_port": 5433,
+    "default_host": "localhost",
+    "options": {
+      "bulk-insert": {
+        "message": "Specifies whether INSERT statements should be issued in bulk",
+        "default": false
+      },
+      "connection-url": {
+        "message": "Specifies the URL for connecting to the YSQL server",
+        "default": "jdbc:yugabytedb://localhost:5433/yugabyte"
+      },
+      "oracle": {
+        "message": "Specifies which test oracle should be used for YSQL",
+        "default": "[QUERY_PARTITIONING]"
+      },
+      "test-collations": {
+        "message": "Specifies whether to test different collations",
+        "default": true
+      }
+    },
+    "usage": "ysql [options]"
+  }
+}

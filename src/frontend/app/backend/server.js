@@ -1,9 +1,29 @@
 const express = require("express");
-const { exec, spawn } = require("child_process");
+const { spawn } = require("child_process");
 const cors = require("cors");
+const { detect } = require('detect-port');
+require('dotenv').config();
 
 const app = express();
-const PORT = 5002; // Port for Express server, can change if needed
+let port = process.env.REACT_APP_BACKEND_API_PORT;
+
+// Dynamically set the port
+detect(port, "http://localhost:")
+  .then(availablePort => {
+    if (port == availablePort) {
+      console.log(`port: ${port} was not occupied`);
+    } else {
+      console.log(`port: ${port} was occupied, try port: ${availablePort}`);
+      port = availablePort;
+      process.env.REACT_APP_BACKEND_API_PORT = port;
+    }
+    app.listen(port, () => {
+      console.log(`API running on http://localhost:${port}`);
+    });
+  })
+  .catch(err => {
+    console.log(err);
+  })
 
 app.use(cors()); // Enable CORS to allow backend to communicate with frontend
 app.use(express.json()); // Enable JSON parsing
@@ -49,8 +69,4 @@ app.get("/stream-output", async (request, result) => {
       result.end();
       console.log("SSE connection closed");
   });
-});
-
-app.listen(PORT, () => {
-  console.log(`API running on http://localhost:${PORT}`);
 });
