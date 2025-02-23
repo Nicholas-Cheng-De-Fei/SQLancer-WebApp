@@ -47,7 +47,8 @@ public class JsonLogger {
      * This class is used to store the statistics, and bug information about the queries.
      * Solution below inspired by https://stackoverflow.com/questions/19272830
      */
-    @JsonPropertyOrder({"start_date_time", "end_date_time", "total_query_count", "bug_count", "executions", "bugs"})
+    @JsonPropertyOrder({"start_date_time", "dbms", "version", "end_date_time", "total_query_count", "bug_count",
+            "executions", "bugs"})
     private static final class Record {
 
         @JsonProperty("start_date_time")
@@ -55,6 +56,12 @@ public class JsonLogger {
 
         @JsonProperty("end_date_time")
         private String endDateTime;
+
+        @JsonProperty("dbms")
+        private String dbms;
+
+        @JsonProperty("version")
+        private String version;
 
         @JsonProperty("total_query_count")
         private long totalQueryCount;
@@ -68,6 +75,8 @@ public class JsonLogger {
         public Record(LocalDateTime startDateTime) {
             this.startDateTime = startDateTime.format(VARIABLE_FORMATTER);
             this.totalQueryCount = 0;
+            this.dbms = null;
+            this.version = null;
             this.bugs = new ArrayList<>();
             this.executions = new ArrayList<>();
         }
@@ -77,8 +86,24 @@ public class JsonLogger {
             return bugs.size();
         }
 
+        public String getDbms() {
+            return this.dbms;
+        }
+
+        public String getVersion() {
+            return this.version;
+        }
+
         public void setEndDateTime(String endDateTime) {
             this.endDateTime = endDateTime;
+        }
+
+        public void setDbms(String dbms) {
+                this.dbms = dbms;
+        }
+
+        public void setVersion(String version) {
+                this.version = version;
         }
 
         public void setTotalQueryCount(long totalQueryCount) {
@@ -104,7 +129,7 @@ public class JsonLogger {
          */
         public void addBug(BugInfo bug) {
             // all bugs should be for the same DBMS
-            assert bugs.stream().allMatch(b -> bug.getDbms().equals(b.getDbms()));
+            assert bug.getDbms().equals(this.dbms);
             this.bugs.add(bug);
         }
     }
@@ -182,6 +207,19 @@ public class JsonLogger {
         }
     }
 
+    /**
+     * This method is used to log the DBMS and version that was tested.
+     *
+     * @param dbms The name of the DBMS that was tested.
+     * @param version The version of the DBMS that was tested.
+     */
+    public void logProviderInfo(String dbms, String version) {
+        if (record.getDbms() == null && record.getVersion() == null) {
+            record.setDbms(dbms);
+            record.setVersion(version);
+            logJsonFile();
+        }
+    }
 
     /**
      * This method is used to log a bug that was found during testing.

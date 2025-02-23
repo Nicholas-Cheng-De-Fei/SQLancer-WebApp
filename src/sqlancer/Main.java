@@ -215,6 +215,10 @@ public final class Main {
         }
 
         public void writeCurrent(StateToReproduce state) {
+            // FIXME: database version can only be retrieved in thread that has the connection.
+            //  LogProviderInfo is executed multiple times. Synchronizing logProviderInfo() leads to performance issues
+            JsonLogger jsonLogger = JsonLogger.getInstance();
+            jsonLogger.logProviderInfo(databaseProvider.getDBMSName(), state.getDatabaseVersion());
             if (!logEachSelect) {
                 throw new UnsupportedOperationException();
             }
