@@ -16,4 +16,5 @@ database*.log
 database*.properties
 database*.script
 databases/
-jsons
+public/data/
+src/frontend/public/data/

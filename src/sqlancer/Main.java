@@ -215,6 +215,10 @@ public final class Main {
         }
 
         public void writeCurrent(StateToReproduce state) {
+            // FIXME: database version can only be retrieved in thread that has the connection.
+            //  LogProviderInfo is executed multiple times. Synchronizing logProviderInfo() leads to performance issues
+            JsonLogger jsonLogger = JsonLogger.getInstance();
+            jsonLogger.logProviderInfo(databaseProvider.getDBMSName(), state.getDatabaseVersion());
             if (!logEachSelect) {
                 throw new UnsupportedOperationException();
             }
@@ -309,7 +313,7 @@ public final class Main {
 
             // Create a bug info object from the exception and the state
             JsonLogger jsonLogger = JsonLogger.getInstance();
-            jsonLogger.logBug(databaseProvider.getDBMSName(), state, stackTrace.getLogString());
+            jsonLogger.logBugInfo(databaseProvider.getDBMSName(), state, stackTrace.getLogString());
 
             try {
                 logFileWriter2.write(stackTrace.getLogString());
@@ -637,9 +641,6 @@ public final class Main {
 
         ExecutorService execService = Executors.newFixedThreadPool(options.getNumberConcurrentThreads());
         DBMSExecutorFactory<?, ?, ?> executorFactory = nameToProvider.get(jc.getParsedCommand());
-        // Setting Json File for logging
-        JsonLogger jsonLogger = JsonLogger.getInstance();
-        jsonLogger.setJsonFile(executorFactory.getProvider().getDBMSName());
 
         if (options.performConnectionTest()) {
             try {
@@ -823,7 +824,8 @@ public final class Main {
 
                 JsonLogger jsonLogger = JsonLogger.getInstance();
                 jsonLogger.logNumberOfQueries(currentNrQueries);
-                jsonLogger.logThroughput(throughput);
+                jsonLogger.logExecutionInfo(dateFormat.format(date), currentNrQueries, nrCurrentQueries, throughput,
+                        throughputDbs, successfulStatementsRatio, threadsShutdown.get());
             }
         }, 5, 5, TimeUnit.SECONDS);
     }
