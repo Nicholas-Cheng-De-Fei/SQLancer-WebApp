@@ -4,8 +4,8 @@ import HistoryTable from "./HistoryTable";
 import "@testing-library/jest-dom";
 
 const mockRows = [
-    { datetime: "2024-02-20", dbms: "PostgreSQL", bugCount: 5, filePath: "/data/logFiles/postgres/db1.json" },
-    { datetime: "2024-02-21", dbms: "MySQL", bugCount: 3, filePath: "/data/logFiles/mysql/db2.json" },
+    { start_date_time: "2025/02/23 10:59:40", end_date_time: "2025/02/23 11:59:40", dbms: "PostgreSQL", bugCount: 5, filePath: "/data/logFiles/postgres/db1.json" },
+    { start_date_time: "2025/02/24 10:59:40", end_date_time: "2025/02/24 11:59:40", dbms: "MySQL", bugCount: 3, filePath: "/data/logFiles/mysql/db2.json" },
 ];
 
 describe("HistoryTable Component", () => {
@@ -21,8 +21,8 @@ describe("HistoryTable Component", () => {
     test("displays correct data in table", () => {
         render(<HistoryTable rows={mockRows} />);
 
-        expect(screen.getByText("2024-02-20")).toBeInTheDocument();
-        expect(screen.getByText("2024-02-21")).toBeInTheDocument();
+        expect(screen.getByText("2025/02/23 10:59:40")).toBeInTheDocument();
+        expect(screen.getByText("2025/02/24 10:59:40")).toBeInTheDocument();
 
         expect(screen.getByText("PostgreSQL")).toBeInTheDocument();
         expect(screen.getByText("MySQL")).toBeInTheDocument();

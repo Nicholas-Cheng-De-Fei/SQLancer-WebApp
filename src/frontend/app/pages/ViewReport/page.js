@@ -6,12 +6,13 @@ import {useSearchParams} from "next/navigation";
 import {Autocomplete, Box, Stack, Typography} from "@mui/joy";
 
 
-export default function Home(filePaths) {
+export default function Home() {
 
     const searchParams = useSearchParams();
     const filePath = searchParams.get("filePath");
 
     const [rows, setRows] = useState([]);
+    const [data, setData] = useState({});
 
     const [searchQuery, setSearchQuery] = useState("");
 
@@ -29,7 +30,8 @@ export default function Home(filePaths) {
         try {
             const response = await fetch(filePath);
             const json = await response.json();
-            setRows(json.bugs)
+            setData(json);
+            setRows(json.bugs);
         } catch (error) {
             console.log(error);
         }
@@ -65,7 +67,7 @@ export default function Home(filePaths) {
                 >
 
                     <Typography level="h4" sx={{mb: 2}}>
-                        Errors from {filePath.split("/")[3].toUpperCase()}
+                        Errors from {data.dbms}
                     </Typography>
 
                     <Autocomplete

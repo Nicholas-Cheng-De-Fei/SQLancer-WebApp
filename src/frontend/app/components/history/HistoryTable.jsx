@@ -11,23 +11,8 @@ function search(rows, value) {
     return rows.filter((row) => Object.values.contains);
 }
 
-//row is a list of {id, dbms, datetime, bugCount, filePath }
+//row is a list of {id, dbms, start_date_time, start_date_time, bugCount, filePath }
 export default function HistoryTable({rows}) {
-
-    // const filenames = ["/data/logFiles/postgres/database3.json", "/data/logFiles/postgres/database9.json"]
-
-    const filePath = "/data/logFiles/postgres/database.json";
-
-    // const [searchQuery, setSearchQuery] = useState("");
-    //
-    // const searchOptions = [...new Set(rows.flatMap(row => [row.dbms, row.datetime, row.filePath]))];
-    //
-    // const searchedRows = rows.filter(row =>
-    //     row.dbms.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    //     row.datetime.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    //     row.filePath.toLowerCase().includes(searchQuery.toLowerCase())
-    // );
-
 
     return (
         <Box
@@ -38,17 +23,6 @@ export default function HistoryTable({rows}) {
                 margin: "auto"
             }}
         >
-
-            {/*<Autocomplete*/}
-            {/*    freeSolo // Allows free text input*/}
-            {/*    options={searchOptions}*/}
-            {/*    value={searchQuery}*/}
-            {/*    onInputChange={(event, newValue) => setSearchQuery(newValue || "")}*/}
-            {/*    sx={{*/}
-            {/*        width: "20vw",*/}
-            {/*    }} // Adjust width and spacing*/}
-            {/*/>*/}
-
 
             <Table
                 aria-label="table with sticky header"
@@ -70,7 +44,7 @@ export default function HistoryTable({rows}) {
                 <tbody>
                 {rows.map((row, index) => (
                     <tr key={index}>
-                        <td>{row.datetime}</td>
+                        <td>{row.start_date_time}</td>
                         <td>{row.dbms}</td>
                         <td>{row.bugCount}</td>
                         <td>{row.filePath}</td>
