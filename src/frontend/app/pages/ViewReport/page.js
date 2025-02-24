@@ -3,7 +3,7 @@
 import React, {useState, useEffect} from "react";
 import BugReport from "@/app/components/history/BugReport";
 import {useSearchParams} from "next/navigation";
-import {Box, Typography} from "@mui/joy";
+import {Autocomplete, Box, Stack, Typography} from "@mui/joy";
 
 
 export default function Home(filePaths) {
@@ -13,15 +13,17 @@ export default function Home(filePaths) {
 
     const [rows, setRows] = useState([]);
 
-    //const filenames = ["/data/logFiles/postgres/database3.json", "/data/logFiles/postgres/database9.json"]
+    const [searchQuery, setSearchQuery] = useState("");
 
-    const fetchJsonFiles = async () => {
-        const jsonPromises = filenames.map((file) =>
-            fetch(file).then((res) => res.json())
-        );
-        const jsonFiles = await Promise.all(jsonPromises);
-        setRows(jsonFiles);
-    };
+    const searchOptions = [...new Set(rows.flatMap(row => [row.version, row.severity.toString(), row.title]))];
+
+    const searchedRows = rows.filter(row =>
+        row.version.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        row.severity.toString().includes(searchQuery) ||
+        row.title.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    //const filenames = ["/data/logFiles/postgres/database3.json", "/data/logFiles/postgres/database9.json"]
 
     const fetchBugs = async () => {
         try {
@@ -41,14 +43,9 @@ export default function Home(filePaths) {
                 console.error("Error fetching data:", error);
             }
         }
-
         fetchData();
-
     }, []);
 
-    function count(column) {
-        return rows.reduce((acc, row) => row[column] == null ? acc : acc + 1, 0);
-    }
 
     return (
         <Box
@@ -57,10 +54,36 @@ export default function Home(filePaths) {
                 padding: "10vw"
             }}
         >
-            <Typography level="h4" sx={{mb: 2}}>
-                Errors from {filePath.split("/")[3].toUpperCase()}
-            </Typography>
-            <BugReport rows={rows}></BugReport>
+            <Stack
+                direction={"column"}
+                spacing={1}
+            >
+                <Stack
+                    direction="row"
+                    spacing={2}
+                    justifyContent={"space-between"}
+                >
+
+                    <Typography level="h4" sx={{mb: 2}}>
+                        Errors from {filePath.split("/")[3].toUpperCase()}
+                    </Typography>
+
+                    <Autocomplete
+                        freeSolo // Allows free text input
+                        options={searchOptions}
+                        value={searchQuery.toString()}
+                        onInputChange={(event, newValue) => setSearchQuery(newValue || "")}
+                        placeholder={"Search..."}
+                        sx={{
+                            width: "20vw",
+                        }}
+                    />
+
+                </Stack>
+
+                <BugReport rows={searchedRows}></BugReport>
+            </Stack>
+
         </Box>
     );
 }

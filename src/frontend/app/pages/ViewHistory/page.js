@@ -1,10 +1,9 @@
 'use client'
 
 import React, {useEffect, useState} from "react";
-import Typography from '@mui/joy/Typography';
 import HistoryTable from "@/app/components/history/HistoryTable";
-import FileForReferenceReadDB from "components/history/FileForReferenceReadDB";
-import {Box, Stack} from "@mui/joy";
+import {Autocomplete, Box, Stack} from "@mui/joy";
+import {TextField, Typography} from "@mui/joy";
 
 
 function createData(dbms, datetime, bugCount, filePath) {
@@ -57,6 +56,16 @@ export default function Home() {
     const toDate = "2025-01-04";
     const [rows, setRows] = useState([]);
 
+    const [searchQuery, setSearchQuery] = useState("");
+
+    const searchOptions = [...new Set(rows.flatMap(row => [row.dbms, row.datetime, row.filePath]))];
+
+    const searchedRows = rows.filter(row =>
+        row.dbms.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        row.datetime.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        row.filePath.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
     useEffect(() => {
         async function fetchData() {
             const data = await init_rows();
@@ -76,10 +85,31 @@ export default function Home() {
                 direction={"row"}
                 spacing={3}
                 sx={{
-                    justifyContent: "flex-end",
+                    justifyContent: "space-between",
                     paddingBottom: "1vh"
                 }}
             >
+                <Stack
+                    direction={"row"}
+                    spacing={1}
+                    sx={{
+                        justifyContent: "flex-start",
+                        alignItems: "center",
+                    }}
+                >
+                    <Autocomplete
+                        freeSolo // Allows free text input
+                        options={searchOptions}
+                        value={searchQuery}
+                        onInputChange={(event, newValue) => setSearchQuery(newValue || "")}
+                        placeholder={"Search..."}
+                        sx={{
+                            width: "20vw",
+                        }}
+                    />
+
+                </Stack>
+
                 <Stack
                     direction={"row"}
                     spacing={1}
@@ -98,16 +128,6 @@ export default function Home() {
                     >
                         {fromDate}
                     </Typography>
-                </Stack>
-
-                <Stack
-                    direction={"row"}
-                    spacing={1}
-                    sx={{
-                        justifyContent: "flex-start",
-                        alignItems: "center",
-                    }}
-                >
                     <Typography
                         level={"title-lg"}
                     >
@@ -121,7 +141,7 @@ export default function Home() {
                 </Stack>
             </Stack>
 
-            <HistoryTable rows={rows}></HistoryTable>
+            <HistoryTable rows={searchedRows}></HistoryTable>
         </Box>
     );
 }
