@@ -3,7 +3,6 @@ import React, {useState} from "react";
 import {
     Table,
     Button,
-    Typography,
     Box,
     Modal,
     ModalClose, ModalDialog, DialogTitle, DialogContent,
@@ -13,10 +12,6 @@ import {
 export default function BugReport({rows}) {
     const [openModal, setOpenModal] = useState(false);
     const [selectedBug, setSelectedBug] = useState(null);
-
-    function count(column) {
-        return rows.reduce((acc, row) => (row[column] == null ? acc : acc + 1), 0);
-    }
 
     return (
         <Box
