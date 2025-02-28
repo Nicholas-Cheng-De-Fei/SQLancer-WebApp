@@ -1,7 +1,7 @@
 'use client'
 import {useState, useEffect} from "react";
 import {Box, Divider, Stack, Typography} from '@mui/joy';
-import TestStatistics from "@/app/components/sqlancer/outputs/TestStatistics";
+import TestStatisticsFromLog from "@/app/components/sqlancer/outputs/TestStatisticsFromLog";
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
 import SQLancerCLIOutput from "@/app/components/sqlancer/outputs/SQLancerCLIOutput";
 
@@ -115,13 +115,10 @@ const RunTest = () => {
             sx={{
                 justifyContent: "center",
                 alignItems: "center",
+                display: "flex"
             }}
         >
-            <Box
-                sx={{
-                    width: "70vw"
-                }}
-            >
+            <Box>
                 <Typography
                     level={"bigHeading"}
                     sx={{
@@ -140,7 +137,7 @@ const RunTest = () => {
                            commandOptions={commandOptions}
             />
             <Divider/>
-            <TestStatistics log={latestOutput}/>
+            <TestStatisticsFromLog log={latestOutput}/>
             <SQLancerCLIOutput output={output}/>
         </Stack>
     )

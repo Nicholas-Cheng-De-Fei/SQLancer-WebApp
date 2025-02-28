@@ -62,7 +62,7 @@ export default function HistoryTable({rows}) {
                                         pathname: "/pages/ViewReport", query: {filePath: row.filePath}
                                     }}
                                 >
-                                    View Bug Report
+                                    View Session Report
                                 </Link>
                             </Button>
 
