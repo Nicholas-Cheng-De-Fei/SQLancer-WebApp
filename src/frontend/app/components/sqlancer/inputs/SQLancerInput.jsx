@@ -38,19 +38,27 @@ const SQLancerInput = ({setDbmsInMain, commandOptions,
 
     return (
         <Stack direction={"column"} spacing={2}>
-            <SQLancerDatabaseInput setDbmsInMain={setDbmsInMain} changeOptions={changeGlobalOptions}/>
-            <Stack direction={"row"}
-                   spacing={0.5}
-                   useFlexGap
-                   sx={{
-                       flexWrap: "wrap",
-                       justifyContent: "flex-start",
-                       width: "70vw",
-                       alignItems: "flex-start"
-                   }}>
-                <SQLancerDatabaseOptions dbms={commandOptions.dbms} changeOptions={changeDbmsOptions}/>
-                <SQLancerGlobalOptions changeOptions={changeGlobalOptions}/>
-            </Stack>
+            {
+                isRunning
+                    ? <div/>
+                    : <Stack direction={"column"} spacing={2}>
+                        <SQLancerDatabaseInput setDbmsInMain={setDbmsInMain} changeOptions={changeGlobalOptions}/>
+                        <Stack direction={"row"}
+                               spacing={0.5}
+                               useFlexGap
+                               sx={{
+                                   flexWrap: "wrap",
+                                   justifyContent: "flex-start",
+                                   width: "70vw",
+                                   alignItems: "flex-start"
+                               }}>
+                            <SQLancerDatabaseOptions dbms={commandOptions.dbms} changeOptions={changeDbmsOptions}/>
+                            <SQLancerGlobalOptions changeOptions={changeGlobalOptions}/>
+                        </Stack>
+                    </Stack>
+
+            }
+
             <SQLancerSelectedCommand commandOptions={commandOptions}/>
             <Button
                 type={"button"}
