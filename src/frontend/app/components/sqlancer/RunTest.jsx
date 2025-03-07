@@ -1,5 +1,5 @@
 'use client'
-import {useState, useEffect} from "react";
+import {useEffect, useState} from "react";
 import {Box, Divider, Stack, Typography} from '@mui/joy';
 import TestStatisticsFromLog from "@/app/components/sqlancer/outputs/TestStatisticsFromLog";
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
@@ -21,36 +21,36 @@ const RunTest = () => {
 
             // Attach to the API
             const eventSource = new EventSource("/api/SQLancerRunner");
-            
+
             // For any output
             eventSource.onmessage = (output) => {
                 const result = JSON.parse(output.data);
-                setOutput(prev => prev + "\n"  + result.result);
+                setOutput(prev => prev + "\n" + result.result);
                 setLatestOutput(result.result);
             };
 
             // For any errors that occure
             eventSource.onerror = (output) => {
                 eventSource.close(); // Close on error
-                if (output.data){
+                if (output.data) {
                     const error = JSON.parse(output.data);
-                    setOutput(prev => prev + "\n"  + error.result);
+                    setOutput(prev => prev + "\n" + error.result);
                 }
             };
 
             return () => eventSource.close();
         }
     }, [isRunning]);
-    
-    const toggleSQLancer = async() => {
-        
+
+    const toggleSQLancer = async () => {
+
         let request;
 
         // Give a request to stop SQLancer
         if (isRunning) {
-            request = {request : false};
+            request = {request: false};
         } else { // Give a request to start SQLancer
-            request = {request : true, args : (calculateCommand(commandOptions)).join(" ")};
+            request = {request: true, args: (calculateCommand(commandOptions)).join(" ")};
         }
 
         const response = await fetch('/api/SQLancerRunner', {
@@ -63,18 +63,18 @@ const RunTest = () => {
 
         // Display the output to the user
         response.json()
-        .then((data) => setOutput(prev => prev + "\n" + data.message));
+            .then((data) => setOutput(prev => prev + "\n" + data.message));
     };
 
     const setDbms = (dbms) => {
-        setCommandOptions({ dbms: dbms, globalOptions: {}, dbmsOptions: {} });
+        setCommandOptions({dbms: dbms, globalOptions: {}, dbmsOptions: {}});
     };
 
     const changeGlobalOptions = (name, value) => {
         setCommandOptions((prevOptions) => ({
             ...prevOptions,
             globalOptions: Object.fromEntries(
-                Object.entries({ ...prevOptions.globalOptions, [name]: value })
+                Object.entries({...prevOptions.globalOptions, [name]: value})
                     .filter(([_, v]) => v !== "") // Remove key if value is empty
             )
         }));
@@ -84,14 +84,14 @@ const RunTest = () => {
         setCommandOptions((prevOptions) => ({
             ...prevOptions,
             dbmsOptions: Object.fromEntries(
-                Object.entries({ ...prevOptions.dbmsOptions, [name]: value })
+                Object.entries({...prevOptions.dbmsOptions, [name]: value})
                     .filter(([_, v]) => v !== "") // Remove key if value is empty
             )
         }));
     };
 
     const calculateCommand = (commandOptions) => {
-        const { dbms, globalOptions, dbmsOptions } = commandOptions;
+        const {dbms, globalOptions, dbmsOptions} = commandOptions;
 
         if (!dbms) {
             return [];
@@ -114,7 +114,7 @@ const RunTest = () => {
             spacing={3}
             sx={{
                 justifyContent: "center",
-                alignItems: "center",
+                alignItems: "flexStart",
                 display: "flex"
             }}
         >
@@ -125,7 +125,7 @@ const RunTest = () => {
                         selfAlign: "flexStart"
                     }}
                 >
-                    Run test now
+                    {isRunning ? "Running test:" : "Run test now:"}
                 </Typography>
             </Box>
 
