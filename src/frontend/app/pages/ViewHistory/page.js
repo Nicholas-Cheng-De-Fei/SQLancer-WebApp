@@ -76,7 +76,6 @@ export default function Home() {
         <Box
             sx={{
                 backgroundColor: "transparent",
-                padding: "10vw"
             }}
         >
             <Stack

@@ -29,7 +29,7 @@ const METRICS = {
     throughput: { label: 'Throughput (queries/s)', color: 'rgb(255, 99, 132)' },
     success_percentage: { label: 'Successful Statements (%)', color: 'rgb(54, 162, 235)' },
     dbs: { label: 'Databases per Second', color: 'rgb(255, 206, 86)' },
-    thread_shut_down: { label: 'Threads Shut Down', color: 'rgb(153, 102, 255)' }
+    thread_shut_down_count: { label: 'Threads Shut Down', color: 'rgb(153, 102, 255)' }
 };
 
 const TIME_SCALES = {
@@ -43,10 +43,8 @@ const TIME_SCALES = {
     }
 };
 
-
-function GraphStatistics({ data }) {
+export const GraphStatistics = ({ parsedEntriesArray }) => {
     const [selectedMetric, setSelectedMetric] = useState('total_query_count');
-    const [parsedEntriesArray, setParsedEntriesArray] = useState([]);
     const [selectedTimeScale, setSelectedTimeScale] = useState('seconds'); // Default time scale
     const chartRef = useRef(null); // Create a reference for the chart instance
 
@@ -57,58 +55,16 @@ function GraphStatistics({ data }) {
         });
     }, []);
 
-    useEffect(() => {
-        console.log(data);
-        if (data['date'] != "-") {
-            // TODO: Setting of past entries in one array
-            const newEntry = data;
-            if (newEntry) {
-                setParsedEntriesArray(prevEntries => {
-                    const isDuplicate = prevEntries.some(entry => entry.date?.getTime() === newEntry.date?.getTime()); // Check for duplicate dates
-                    if (isDuplicate) {
-                        console.log("Duplicate entry detected, not adding to chart.");
-                        return prevEntries; // Return existing entries without adding duplicate
-                    }
-                    const updatedEntries = [...prevEntries, newEntry];
-                    return updatedEntries.filter(entry => entry !== null);
-                });
-            }
-        }
-    }, [data]);
-
-    // const parseLogEntry = (response) => {
-    //     const regex = /\[(.*?)\] Executed (.*?) queries \((.*?) queries\/s; (.*?)\/s dbs, successful statements: (.*?)%\)\.(.*)Threads shut down: (.*?)\./;
-    //     const match = response.match(regex);
-
-    //     if (!match) {
-    //         return null;
-    //     }
-
-    //     try {
-    //         return {
-    //             date: new Date(match[1]),
-    //             total_query_count: parseInt(match[2], 10),
-    //             throughput: parseFloat(match[3]),
-    //             dbs: parseFloat(match[4]),
-    //             success_percentage: parseFloat(match[5]),
-    //             thread_shut_down: parseInt(match[6], 10)
-    //         };
-    //     } catch (error) {
-    //         console.error("Error parsing data:", error);
-    //         return null;
-    //     }
-    // };
-
-    console.log("Parsed Entries Array:", parsedEntriesArray);
+    // console.log("Parsed Entries Array:", parsedEntriesArray);
 
     const chartData =
         parsedEntriesArray.length > 0
             ? {
                 labels: parsedEntriesArray.map((entry, index) => {
-                    if (entry && entry.date instanceof Date && !isNaN(entry.date)) {
+                    if (entry && entry.execution_date_time instanceof Date && !isNaN(entry.execution_date_time)) {
                         const formatFunction = TIME_SCALES[selectedTimeScale]?.format; // Safely access format function
                         if (formatFunction) {
-                            return formatFunction(entry.date); // Use selected time scale format
+                            return formatFunction(entry.execution_date_time); // Use selected time scale format
                         } else {
                             console.error(
                                 `Format function for time scale "${selectedTimeScale}" is undefined.`,
@@ -199,13 +155,13 @@ function GraphStatistics({ data }) {
     };
 
     return (
-        <Stack>
+        <Stack sx={{maxWidth:"70vw"}}>
             {chartData === null ? (
-                // Can add a message here?
-                <Typography level={"title-lg"} >
+                    // Can add a message here?
+                    <Typography level={"title-lg"} >
 
-                </Typography>
-            ) :
+                    </Typography>
+                ) :
                 (
                     <Stack spacing={2} direction={"row"} alignItems="center">
                         <Stack spacing={1} direction={"column"} alignItems="center">
@@ -249,3 +205,4 @@ function GraphStatistics({ data }) {
 }
 
 export default GraphStatistics;
+

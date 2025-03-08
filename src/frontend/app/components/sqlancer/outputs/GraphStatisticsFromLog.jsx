@@ -1,0 +1,35 @@
+import React, {useEffect, useState} from "react";
+import {GraphStatistics} from "components/sqlancer/outputs/GraphStatistics";
+
+const GraphStatisticsFromLog = ({ data }) => {
+    const [parsedEntriesArray, setParsedEntriesArray] = useState([]);
+
+    useEffect(() => {
+        console.log(data);
+        if (data['execution_date_time'] != "-") {
+            // TODO: Setting of past entries in one array
+            const newEntry = data;
+            if (newEntry) {
+                setParsedEntriesArray(prevEntries => {
+                    const isDuplicate = prevEntries
+                        .some(entry => entry.execution_date_time?.getTime() === newEntry.execution_date_time?.getTime()); // Check for duplicate dates
+                    if (isDuplicate) {
+                        console.log("Duplicate entry detected, not adding to chart.");
+                        return prevEntries; // Return existing entries without adding duplicate
+                    }
+                    const updatedEntries = [...prevEntries, newEntry];
+                    return updatedEntries.filter(entry => entry !== null);
+                });
+            }
+        }
+    }, [data]);
+
+    console.log(parsedEntriesArray)
+    return (
+        parsedEntriesArray.length > 0
+            ? <GraphStatistics parsedEntriesArray={parsedEntriesArray}/>
+            : null
+    )
+}
+
+export default GraphStatisticsFromLog;

@@ -10,7 +10,7 @@ export default function Home() {
             <CssBaseline/>
             <Box
                 sx={{
-                    padding: "10vh"
+
                 }}
             >
                 <RunTest/>
