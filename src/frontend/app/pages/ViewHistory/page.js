@@ -1,47 +1,112 @@
 'use client'
 
-import {React} from "react";
-import Typography from '@mui/joy/Typography';
+import React, {useEffect, useState} from "react";
 import HistoryTable from "@/app/components/history/HistoryTable";
-import {Box, Stack} from "@mui/joy";
+import {Autocomplete, Box, Stack} from "@mui/joy";
+import {Typography} from "@mui/joy";
 
 
-function createData(dbms, datetime, bugCount, filePath) {
-    return {dbms, datetime, bugCount, filePath};
+function createData(dbms, start_date_time, end_date_time, bugCount, filePath) {
+    return {dbms, start_date_time, end_date_time, bugCount, filePath};
 }
 
-const rows = [
-    createData("postgres", "2025-01-02", 2, "/data/logFiles/postgres/database.json"),
-    createData("duckdb", "2025-01-02", 1, "/data/logFiles/duckdb/database.json"),
-    createData("DB_With_Invalid_Path", "2025-01-02", 1, "/data/logFiles/errordb/database.json")
-];
-
-function sum(column) {
-    return rows.reduce((acc, row) => acc + row[column], 0);
+async function readDir(filePath) {
+    const files = await fetch(`/api/DirectoryReader?path=${filePath}`)
+        .then((res) => res.json())
+        .catch((error) => console.error('Error fetching files:', error));
+    return files;
 }
+
+async function init_rows() {
+    var out = []
+    const db_names = await readDir("public/data/");
+    for (let db_name of db_names) {
+        if (!db_name.endsWith(".json")) continue;
+        const filePath = "/data/" + db_name;
+        try {
+            const response = await fetch(filePath);
+            if (!response.ok) {
+                throw new Error(`Failed to fetch ${filePath}`);
+            }
+            const bugInfo = await response.json();
+            out.push(createData(bugInfo.dbms, bugInfo.start_date_time, bugInfo.end_date_time, bugInfo.bug_count.toString(), filePath));
+        } catch (error) {
+            console.error("Error fetching files:", error);
+            out.push(createData(bugInfo.dbms, bugInfo.start_date_time, bugInfo.end_date_time, "N/A", filePath)); // Handle errors properly
+        }
+
+    }
+    return out;
+}
+
 
 
 export default function Home() {
-    const fromDate = "2025-01-02";
-    const toDate = "2025-01-04";
-    const bugCount = 5;
+
+    const [rows, setRows] = useState([]);
+    const [fromDate, setFromDate] = useState("");
+    const [toDate, setToDate] = useState("");
+
+    const [searchQuery, setSearchQuery] = useState("");
+
+    const keys = ["dbms", "start_date_time", "filePath"];
+    const searchOptions = [...new Set(keys.flatMap(key => rows.map(row => row[key])))];
+
+    const searchedRows = rows.filter(row =>
+        row.dbms.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        row.start_date_time.includes(searchQuery) ||
+        row.filePath.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    useEffect(() => {
+        async function fetchData() {
+            const data = await init_rows();
+
+            const sortedRows = data.sort((a, b) => new Date(a.start_date_time) > new Date(b.start_date_time) ? 1 : -1);
+            setRows(sortedRows);
+            setFromDate(sortedRows[0].start_date_time);
+            setToDate(sortedRows.at(-1).end_date_time);
+        }
+        fetchData();
+    }, []);
+
 
 
     return (
         <Box
             sx={{
                 backgroundColor: "transparent",
-                padding: "10vw"
             }}
         >
             <Stack
                 direction={"row"}
                 spacing={3}
                 sx={{
-                    justifyContent: "flex-end",
+                    justifyContent: "space-between",
                     paddingBottom: "1vh"
                 }}
             >
+                <Stack
+                    direction={"row"}
+                    spacing={1}
+                    sx={{
+                        justifyContent: "flex-start",
+                        alignItems: "center",
+                    }}
+                >
+                    <Autocomplete
+                        freeSolo // Allows free text input
+                        options={searchOptions}
+                        value={searchQuery}
+                        onInputChange={(event, newValue) => setSearchQuery(newValue || "")}
+                        placeholder={"Search..."}
+                        sx={{
+                            width: "20vw",
+                        }}
+                    />
+
+                </Stack>
+
                 <Stack
                     direction={"row"}
                     spacing={1}
@@ -60,16 +125,6 @@ export default function Home() {
                     >
                         {fromDate}
                     </Typography>
-                </Stack>
-
-                <Stack
-                    direction={"row"}
-                    spacing={1}
-                    sx={{
-                        justifyContent: "flex-start",
-                        alignItems: "center",
-                    }}
-                >
                     <Typography
                         level={"title-lg"}
                     >
@@ -83,7 +138,7 @@ export default function Home() {
                 </Stack>
             </Stack>
 
-            <HistoryTable rows={rows}></HistoryTable>
+            <HistoryTable rows={searchedRows}></HistoryTable>
         </Box>
     );
 }

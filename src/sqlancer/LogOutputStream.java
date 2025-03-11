@@ -3,6 +3,10 @@ package sqlancer;
 import reactor.core.publisher.Sinks;
 import java.io.OutputStream;
 
+/**
+ * LogOutputStream uses Java Sinks to emit CLI output by redirecting console output into a Reactive Stream
+ * Solution was inspired by https://shorturl.at/36glK
+ */
 public class LogOutputStream extends OutputStream {
 
     private final Sinks.Many<String> sink;
@@ -30,5 +34,9 @@ public class LogOutputStream extends OutputStream {
 
     public void setLoggingActive(boolean loggingActive) {
         this.loggingActive = loggingActive;
+    }
+
+    public boolean isLoggingActive() {
+        return loggingActive;
     }
 }

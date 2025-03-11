@@ -1,19 +1,18 @@
 'use client'
-import React, {useState} from "react";
-import {Sheet, Table, Button, Box} from '@mui/joy';
+import React, {useState, useEffect} from "react";
+import {Table, Button, Box, Autocomplete, TextField, Stack} from '@mui/joy';
 import Link from "next/link";
 
-//row is a list of {id, dbms, datetime, bugCount, filePath }
+function count(column) {
+    return rows.reduce((acc, row) => row[column] == null ? acc : acc + 1, 0);
+}
+
+function search(rows, value) {
+    return rows.filter((row) => Object.values.contains);
+}
+
+//row is a list of {id, dbms, start_date_time, start_date_time, bugCount, filePath }
 export default function HistoryTable({rows}) {
-
-    // const filenames = ["/data/logFiles/postgres/database3.json", "/data/logFiles/postgres/database9.json"]
-
-    const filePath = "/data/logFiles/postgres/database.json";
-
-
-    function count(column) {
-        return rows.reduce((acc, row) => row[column] == null ? acc : acc + 1, 0);
-    }
 
     return (
         <Box
@@ -24,6 +23,7 @@ export default function HistoryTable({rows}) {
                 margin: "auto"
             }}
         >
+
             <Table
                 aria-label="table with sticky header"
                 stickyHeader
@@ -44,7 +44,7 @@ export default function HistoryTable({rows}) {
                 <tbody>
                 {rows.map((row, index) => (
                     <tr key={index}>
-                        <td>{row.datetime}</td>
+                        <td>{row.start_date_time}</td>
                         <td>{row.dbms}</td>
                         <td>{row.bugCount}</td>
                         <td>{row.filePath}</td>
@@ -62,7 +62,7 @@ export default function HistoryTable({rows}) {
                                         pathname: "/pages/ViewReport", query: {filePath: row.filePath}
                                     }}
                                 >
-                                    View Bug Report
+                                    View Session Report
                                 </Link>
                             </Button>
 
@@ -70,6 +70,7 @@ export default function HistoryTable({rows}) {
                     </tr>))}
                 </tbody>
             </Table>
+
         </Box>
     );
 }

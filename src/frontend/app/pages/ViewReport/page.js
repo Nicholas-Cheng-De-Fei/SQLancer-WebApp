@@ -1,33 +1,33 @@
 'use client'
 
 import React, {useState, useEffect} from "react";
-import BugReport from "@/app/components/history/BugReport";
 import {useSearchParams} from "next/navigation";
-import {Box, Typography} from "@mui/joy";
+import BugTable from "components/history/BugTable";
+import SessionInformation from "components/history/SessionInformation";
+import {Stack} from "@mui/joy";
+import TestStatistics from "components/sqlancer/outputs/TestStatistics";
+import GraphStatistics from "components/sqlancer/outputs/GraphStatistics";
+import SessionStatistics from "components/history/SessionStatistics";
 
+export default function Home() {
 
-export default function Home(filePaths) {
+    const filePath = useSearchParams().get("filePath");
+    const [data, setData] = useState({
+        "start_date_time": "1970/01/01 00:00:00",
+        "dbms": "-",
+        "version": "-",
+        "end_date_time": "1970/01/01 00:00:00",
+        "total_query_count": 0,
+        "bug_count": 0,
+        "executions": [],
+        "bugs": []
+    });
 
-    const searchParams = useSearchParams();
-    const filePath = searchParams.get("filePath");
-
-    const [rows, setRows] = useState([]);
-
-    //const filenames = ["/data/logFiles/postgres/database3.json", "/data/logFiles/postgres/database9.json"]
-
-    const fetchJsonFiles = async () => {
-        const jsonPromises = filenames.map((file) =>
-            fetch(file).then((res) => res.json())
-        );
-        const jsonFiles = await Promise.all(jsonPromises);
-        setRows(jsonFiles);
-    };
-
-    const fetchFile = async () => {
+    const fetchBugs = async () => {
         try {
             const response = await fetch(filePath);
             const json = await response.json();
-            setRows(json.bugs)
+            setData(json);
         } catch (error) {
             console.log(error);
         }
@@ -36,31 +36,26 @@ export default function Home(filePaths) {
     useEffect(() => {
         async function fetchData() {
             try {
-                fetchFile();
+                fetchBugs();
             } catch (error) {
                 console.error("Error fetching data:", error);
             }
         }
-
         fetchData();
-
     }, []);
 
-    function count(column) {
-        return rows.reduce((acc, row) => row[column] == null ? acc : acc + 1, 0);
-    }
-
     return (
-        <Box
+        <Stack
             sx={{
-                backgroundColor: "transparent",
-                padding: "10vw"
+                width:"70vw",
+                margin: "0 auto",
+                alignItems: "flexStart"
             }}
+            spacing={2}
         >
-            <Typography level="h4" sx={{mb: 2}}>
-                Errors from {filePath.split("/")[3].toUpperCase()}
-            </Typography>
-            <BugReport rows={rows}></BugReport>
-        </Box>
+            <SessionInformation data={data} filePath={filePath}/>
+            <SessionStatistics data={data}/>
+            <BugTable data={data}/>
+        </Stack>
     );
 }
