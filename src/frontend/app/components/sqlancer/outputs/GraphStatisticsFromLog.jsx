@@ -9,7 +9,9 @@ const GraphStatisticsFromLog = ({ data }) => {
         if (data['execution_date_time'] != "-") {
             // TODO: Setting of past entries in one array
             const newEntry = data;
-            if (newEntry) {
+
+            if (newEntry && Object.keys(newEntry).length !== 0) {
+                console.log("RRE");
                 setParsedEntriesArray(prevEntries => {
                     const isDuplicate = prevEntries
                         .some(entry => entry.execution_date_time?.getTime() === newEntry.execution_date_time?.getTime()); // Check for duplicate dates
@@ -26,7 +28,7 @@ const GraphStatisticsFromLog = ({ data }) => {
 
     // console.log(parsedEntriesArray)
     return (
-        parsedEntriesArray.length > 0
+        parsedEntriesArray.length > 0 
             ? <GraphStatistics parsedEntriesArray={parsedEntriesArray}/>
             : null
     )
