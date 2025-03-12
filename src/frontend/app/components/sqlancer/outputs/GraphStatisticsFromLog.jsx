@@ -14,7 +14,7 @@ const GraphStatisticsFromLog = ({ data }) => {
                     const isDuplicate = prevEntries
                         .some(entry => entry.execution_date_time?.getTime() === newEntry.execution_date_time?.getTime()); // Check for duplicate dates
                     if (isDuplicate) {
-                        console.log("Duplicate entry detected, not adding to chart.");
+                        // console.log("Duplicate entry detected, not adding to chart.");
                         return prevEntries; // Return existing entries without adding duplicate
                     }
                     const updatedEntries = [...prevEntries, newEntry];
@@ -24,7 +24,7 @@ const GraphStatisticsFromLog = ({ data }) => {
         }
     }, [data]);
 
-    console.log(parsedEntriesArray)
+    // console.log(parsedEntriesArray)
     return (
         parsedEntriesArray.length > 0
             ? <GraphStatistics parsedEntriesArray={parsedEntriesArray}/>
