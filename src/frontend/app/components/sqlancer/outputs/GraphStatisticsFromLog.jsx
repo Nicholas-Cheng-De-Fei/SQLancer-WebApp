@@ -1,5 +1,5 @@
-import React, {useEffect, useState} from "react";
-import {GraphStatistics} from "components/sqlancer/outputs/GraphStatistics";
+import React, { useEffect, useState } from "react";
+import { GraphStatistics } from "components/sqlancer/outputs/GraphStatistics";
 
 const GraphStatisticsFromLog = ({ data }) => {
     const [parsedEntriesArray, setParsedEntriesArray] = useState([]);
@@ -7,11 +7,9 @@ const GraphStatisticsFromLog = ({ data }) => {
     useEffect(() => {
         console.log(data);
         if (data['execution_date_time'] != "-") {
-            // TODO: Setting of past entries in one array
             const newEntry = data;
 
             if (newEntry && Object.keys(newEntry).length !== 0) {
-                console.log("RRE");
                 setParsedEntriesArray(prevEntries => {
                     const isDuplicate = prevEntries
                         .some(entry => entry.execution_date_time?.getTime() === newEntry.execution_date_time?.getTime()); // Check for duplicate dates
@@ -20,6 +18,10 @@ const GraphStatisticsFromLog = ({ data }) => {
                         return prevEntries; // Return existing entries without adding duplicate
                     }
                     const updatedEntries = [...prevEntries, newEntry];
+                    if (prevEntries.length > 0 && // There exist a previous graph
+                        Math.abs(newEntry.execution_date_time - prevEntries[prevEntries.length - 1].execution_date_time) > 8000) {// Diff between last entry and current entry > 8 seconds
+                        return [newEntry];
+                    }
                     return updatedEntries.filter(entry => entry !== null);
                 });
             }
@@ -28,8 +30,8 @@ const GraphStatisticsFromLog = ({ data }) => {
 
     // console.log(parsedEntriesArray)
     return (
-        parsedEntriesArray.length > 0 
-            ? <GraphStatistics parsedEntriesArray={parsedEntriesArray}/>
+        parsedEntriesArray.length > 0
+            ? <GraphStatistics parsedEntriesArray={parsedEntriesArray} />
             : null
     )
 }
