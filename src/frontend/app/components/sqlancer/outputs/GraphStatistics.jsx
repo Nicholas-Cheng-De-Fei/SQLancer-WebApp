@@ -34,14 +34,27 @@ const METRICS = {
 
 const TIME_SCALES = {
     seconds: {
-        label: 'Time',
-        format: (date) => `${String(date.getUTCHours()).padStart(2, '0')}:${String(date.getUTCMinutes()).padStart(2, '0')}:${String(date.getUTCSeconds()).padStart(2, '0')}`
+        label: "Time",
+        format: (date) =>
+            `${String(date.getHours()).padStart(2, "0")}:${String(
+                date.getMinutes()
+            ).padStart(2, "0")}:${String(date.getSeconds()).padStart(2, "0")}`,
     },
     fullDate: {
-        label: 'Datetime',
-        format: (date) => date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })
-    }
+        label: "Datetime",
+        format: (date) =>
+            date.toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false, // Disable 12-hour format
+            }),
+    },
 };
+
 
 export const GraphStatistics = ({ parsedEntriesArray }) => {
     const [selectedMetric, setSelectedMetric] = useState('total_query_count');
@@ -61,10 +74,11 @@ export const GraphStatistics = ({ parsedEntriesArray }) => {
         parsedEntriesArray.length > 0
             ? {
                 labels: parsedEntriesArray.map((entry, index) => {
-                    if (entry && entry.execution_date_time instanceof Date && !isNaN(entry.execution_date_time)) {
+                    if (entry && new Date(entry.execution_date_time) instanceof Date) {
                         const formatFunction = TIME_SCALES[selectedTimeScale]?.format; // Safely access format function
+
                         if (formatFunction) {
-                            return formatFunction(entry.execution_date_time); // Use selected time scale format
+                            return formatFunction(new Date(entry.execution_date_time)); // Use selected time scale format
                         } else {
                             console.error(
                                 `Format function for time scale "${selectedTimeScale}" is undefined.`,
@@ -155,13 +169,13 @@ export const GraphStatistics = ({ parsedEntriesArray }) => {
     };
 
     return (
-        <Stack sx={{maxWidth:"70vw"}}>
+        <Stack sx={{ maxWidth: "70vw" }}>
             {chartData === null ? (
-                    // Can add a message here?
-                    <Typography level={"title-lg"} >
+                // Can add a message here?
+                <Typography level={"title-lg"} >
 
-                    </Typography>
-                ) :
+                </Typography>
+            ) :
                 (
                     <Stack spacing={2} direction={"row"} alignItems="center">
                         <Stack spacing={1} direction={"column"} alignItems="center">

@@ -5,8 +5,6 @@ import {useSearchParams} from "next/navigation";
 import BugTable from "components/history/BugTable";
 import SessionInformation from "components/history/SessionInformation";
 import {Stack} from "@mui/joy";
-import TestStatistics from "components/sqlancer/outputs/TestStatistics";
-import GraphStatistics from "components/sqlancer/outputs/GraphStatistics";
 import SessionStatistics from "components/history/SessionStatistics";
 
 export default function Home() {
