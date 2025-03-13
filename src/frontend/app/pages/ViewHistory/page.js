@@ -28,11 +28,15 @@ async function init_rows() {
             if (!response.ok) {
                 throw new Error(`Failed to fetch ${filePath}`);
             }
-            const bugInfo = await response.json();
-            out.push(createData(bugInfo.dbms, bugInfo.start_date_time, bugInfo.end_date_time, bugInfo.bug_count.toString(), filePath));
+            try {
+                const bugInfo = await response.json();
+                out.push(createData(bugInfo.dbms, bugInfo.start_date_time, bugInfo.end_date_time, bugInfo.bug_count.toString(), filePath));
+            } catch (jsonError) {
+                throw new Error(`Invalid JSON in ${filePath}: ${jsonError.message}`);
+                continue;
+            }
         } catch (error) {
-            console.error("Error fetching files:", error);
-            out.push(createData(bugInfo.dbms, bugInfo.start_date_time, bugInfo.end_date_time, "N/A", filePath)); // Handle errors properly
+            console.error("Error fetching files:", error);// Handle errors properly
         }
 
     }
