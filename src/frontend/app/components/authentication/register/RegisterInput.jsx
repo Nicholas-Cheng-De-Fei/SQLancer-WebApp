@@ -6,13 +6,27 @@ import { execureRegisterWithEmailAndPassword } from "@/app/firebase/firebaseauth
 
 const RegisterInput = () => {
 
-    const [userName, setUserName] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [comfirmPassword, setComfirmPassword] = useState("");
-    const [role, setRole] = useState("");
+    const [userName, setUserName] = useState(null);
+    const [email, setEmail] = useState(null);
+    const [password, setPassword] = useState(null);
+    const [comfirmPassword, setComfirmPassword] = useState(null);
+    const [role, setRole] = useState(null);
     const [registerSuccess, setRegisterSuccess] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
+
+    // Function to handle the error and display the appropriate error message
+    const handleRegistrationError = (error) => {
+        const errorType = error.type;
+        if (errorType == "auth/email-already-in-use") {
+            setErrorMessage("Email is already in use");
+        } else if (errorType == "auth/weak-password") {
+            setErrorMessage("Password is too weak");
+        } else if (errorType == "auth/invalid-email") {
+            setErrorMessage("Invalid email");
+        } else {
+            setErrorMessage("An error occured, please try again later");
+        }
+    }
 
     const onSubmit = async () => {
         if (password != comfirmPassword) {
@@ -20,12 +34,12 @@ const RegisterInput = () => {
         } else {
             try {
                 await execureRegisterWithEmailAndPassword(userName, email, password, role);
+                setErrorMessage(null);
                 setRegisterSuccess(true);
-                // Navigate back to the dashboard
+                // Navigate back to the login page
                 window.location.href = './login';  
             } catch (registerError) { // Catch for login errors thrown by firebase
-                console.log(registerError);
-                setErrorMessage(registerError.message);
+                handleRegistrationError(registerError);
             } 
         }
     }
@@ -55,7 +69,7 @@ const RegisterInput = () => {
                         Account created successfully!
                     </Alert>
                 )}
-                {registerSuccess && (
+                {errorMessage && (
                     <Alert 
                         variant="soft"
                         color="danger"

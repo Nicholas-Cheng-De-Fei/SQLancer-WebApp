@@ -11,15 +11,31 @@ const LoginInput = () => {
     const [signInSuccess, setSignInSuccess] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
 
+    // Function to handle the error and display the appropriate error message
+    const handleLoginError = (error) => {
+        const errorType = error.type;
+        if (errorType == "auth/user-not-found") {
+            setErrorMessage("User not found");
+        } else if (errorType == "auth/wrong-password" || errorType == "auth/invalid-email") {
+            setErrorMessage("Invalid email or password");
+        } else if (errorType == "auth/user-disabled") {
+            setErrorMessage("User account has been disabled");
+        } else if (errorType == "auth/too-many-requests") {
+            setErrorMessage("Too many requests, please try again later");
+        } else {
+            setErrorMessage("An error occured, please try again later");
+        }
+    }
+
     const onSubmit = async () => {
         try {
             await executeSignInWithEmailAndPassword(email, password);
+            setErrorMessage(null);
             setSignInSuccess(true);
-            // Navigate back to the dashboard
-            window.location.href = '/pages/dashboard';  
+            // Upon successful login navigate back to the dashboard
+            window.location.href = '/pages/dashboard';
         } catch (loginError) { // Catch for login errors thrown by firebase
-            console.log(loginError);
-            setErrorMessage(loginError.message);
+            handleLoginError(loginError);
         }         
     }
 
