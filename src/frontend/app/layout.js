@@ -1,36 +1,40 @@
-import { Geist, Geist_Mono } from "next/font/google";
+"use client";
+
 import "./globals.css";
 import {Box, CssBaseline, CssVarsProvider} from "@mui/joy";
-import Head from "next/head"
 import theme from "./components/ui/Theme";
 import MenuBar from "./components/ui/MenuBar";
+import { UserAuthContextProvider } from "./contexts/userContext";
 
-export const metadata = {
-  title: "SQLancer",
-  description: "DBMS testing system",
-};
+// export const metadata = {
+//   title: "SQLancer",
+//   description: "DBMS testing system",
+// };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-        <head>
-            <title>SQLancer</title>
-        </head>
-        <body>
-            <CssVarsProvider theme={theme}>
-                <CssBaseline />
-                <Box sx={{
-                    width:"70vw",
-                    margin: "0 auto"}}>
-                    <Box sx={{marginBottom: "5vh"}}>
-                        <MenuBar/>
+    <UserAuthContextProvider>
+        <html lang="en">
+            <head>
+                <title>SQLancer</title>
+            </head>
+            <body>
+                <CssVarsProvider theme={theme}>
+                    <CssBaseline />
+                    <Box sx={{
+                        width:"70vw",
+                        margin: "0 auto"}}>
+                        <Box sx={{marginBottom: "5vh"}}>
+                            <MenuBar/>
+                        </Box>
+                        <Box sx={{marginBottom: "5vh"}}>
+                            {children}
+                        </Box>
                     </Box>
-                    <Box sx={{marginBottom: "5vh"}}>
-                        {children}
-                    </Box>
-                </Box>
-            </CssVarsProvider>
-        </body>
-    </html>
+                </CssVarsProvider>
+            </body>
+        </html>
+    </UserAuthContextProvider>
+    
   );
 }

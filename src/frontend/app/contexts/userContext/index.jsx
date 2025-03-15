@@ -1,47 +1,39 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { auth } from "@/app/firebase/firebase"; 
+import { auth } from "@/app/firebase/firebase";
 import { onAuthStateChanged } from "firebase/auth";
-
-// This is the context for the user.
-// It will store user information and it can be passed around the application easily
 
 const UserContext = createContext();
 
-export function useAuth() {
-    return useContext(UserContext);
-}
+export const UserAuthContextProvider = ({children}) => {
 
-export function UserProvider({ children }) {
-
-    const [user, setUser] = useState(null);
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
-    const [loading, setLoading] = useState(true);
-
+    const [userID, setUserID] = useState(null);
+    
+    // On page update listen if the auth state has changed on firebase
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, initializeUser);
-        return unsubscribe;
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            if (currentUser) {
+                console.log(currentUser);
+                setUserID(currentUser.uid);
+            } else {
+                setUserID(null);
+            }
+        });
+        return () => {
+            unsubscribe();
+        }
     }, []);
 
-    async function initializeUser(user) {
-        if (user) {
-            setUser({ ...user });
-            setIsLoggedIn(true);
-        } else {
-            setUser(null);
-            setIsLoggedIn(false);
-        }
-        setLoading(false);
+    const values = {
+        userID
     }
 
-    const value = {
-        user,
-        isLoggedIn,
-        loading
-    }
-
-    ereturn (
-        <UserContext.Provider value = {value}>
-            {!loading && children}
+    return (
+        <UserContext.Provider value = {values}>
+            {children}
         </UserContext.Provider>
-    )
+    );
+}
+
+export const UserAuth = () => {
+    return useContext(UserContext);
 }

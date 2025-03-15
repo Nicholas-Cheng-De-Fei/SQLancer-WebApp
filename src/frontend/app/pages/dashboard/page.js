@@ -5,6 +5,7 @@ import Theme from "components/ui/Theme";
 import RunTest from "components/sqlancer/RunTest";
 
 export default function Home() {
+
     return (
         <CssVarsProvider theme={Theme}>
             <CssBaseline/>

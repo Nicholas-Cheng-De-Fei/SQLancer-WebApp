@@ -1,11 +1,8 @@
 import { useState } from "react";
 import {Button, Input, Stack} from "@mui/joy";
-import { executeSignInWithEmailAndPassword } from "@/app/firebase/firebaseauth";
-import { useAuth } from "@/app/contexts/userContext";
+import { executeSignInWithEmailAndPassword, executeSignOut } from "@/app/firebase/firebaseauth";
 
 const LoginInput = () => {
-
-    // const { user } = useAuth();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -14,9 +11,14 @@ const LoginInput = () => {
     const onSubmit = async () => {
         if (!isSigningIn) {
             setIsSigningIn(true);
-            await executeSignInWithEmailAndPassword(email, password);
-            // Navigate back to the dashboard
-            window.location.href = '/pages/dashboard';            
+            try {
+                await executeSignInWithEmailAndPassword(email, password);
+                // Navigate back to the dashboard
+                window.location.href = '/pages/dashboard';  
+            } catch (loginError) { // Catch for login errors thrown by firebase
+                console.log(loginError);
+                setIsSigningIn(false);
+            }         
         }
     }
 
