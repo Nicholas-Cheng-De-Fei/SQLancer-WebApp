@@ -12,7 +12,6 @@ export const UserAuthContextProvider = ({children}) => {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
-                console.log(currentUser);
                 setUserID(currentUser.uid);
             } else {
                 setUserID(null);
