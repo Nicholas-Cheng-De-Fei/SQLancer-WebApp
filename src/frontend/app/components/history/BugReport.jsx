@@ -52,7 +52,7 @@ export default function BugReport({rows}) {
                 {rows.map((row, index) => (
                     <tr key={index}>
                         <td>{row.severity}</td>
-                        <td>{row.title || "N/A"}</td>
+                        <td>{row.title ? (row.title.length > 50 ? row.title.slice(0, 50) + "..." : row.title) : "N/A"}</td>
                         <td>
                             <Stack direction={"row"} spacing={2}>
                             <Button
