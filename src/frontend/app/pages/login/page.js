@@ -8,7 +8,13 @@ export default function Home() {
     return (
         <CssVarsProvider theme={Theme}>
             <CssBaseline/>
-            <Box>
+            <Box
+                sx={{
+                    justifyContent: "center",
+                    alignItems: "flexStart",
+                    display: "flex",
+                }}
+            >
                 <LoginContainer/>
             </Box>
         </CssVarsProvider>

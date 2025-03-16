@@ -1,20 +1,31 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { auth } from "@/app/firebase/firebase";
 import { onAuthStateChanged } from "firebase/auth";
+import { retrieveUserRole } from "@/app/firebase/firestore";
 
 const UserContext = createContext();
 
 export const UserAuthContextProvider = ({children}) => {
 
     const [userID, setUserID] = useState(null);
+    const [userName, setUserName] = useState(null);
+    const [role, setUserRole] = useState(null);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
     
     // On page update listen if the auth state has changed on firebase
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
+                setUserName(currentUser.displayName);
                 setUserID(currentUser.uid);
+                retrieveUserRole(currentUser.uid).then((roleDoc) => {
+                    setUserRole(roleDoc.role);
+                }).then(() => {
+                    setIsLoggedIn(true);
+                });
             } else {
-                setUserID(null);
+                // In the event of a sign out rest the context
+                resetUserStatus();
             }
         });
         return () => {
@@ -22,8 +33,18 @@ export const UserAuthContextProvider = ({children}) => {
         }
     }, []);
 
+    const resetUserStatus = () => {
+        setUserID(null);
+        setUserName(null);
+        setUserRole(null);
+        setIsLoggedIn(false);
+    }
+
     const values = {
-        userID
+        userID,
+        userName,
+        role,
+        isLoggedIn,
     }
 
     return (
@@ -33,6 +54,6 @@ export const UserAuthContextProvider = ({children}) => {
     );
 }
 
-export const UserAuth = () => {
+export const UserAuthContext = () => {
     return useContext(UserContext);
 }

@@ -1,11 +1,23 @@
-import { doc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "./firebase";
 
+// Functions which involves firestore database
+
 // Add a new user and its role
-export async function executeAddUser (collectionName, data) {
-    await setDoc(doc(db, collectionName, data.uid), data);
+export async function addUserRoles (user) {
+    await setDoc(doc(db, "users", user.uid), user);
 };
 
-export async function executeretrieveDoc (collectionName, data) {
+// Retrieve the document containing the user role
+// In fire store the uid will be the document name
+export async function retrieveUserRole (user) {
+    const docRef = doc(db, "users", user);
+    const docSnap = await getDoc(docRef);
 
+    if (docSnap.exists()) {
+        return docSnap.data();
+    } else {
+        // docSnap.data() will be undefined in this case
+        return null;
+    }
 };

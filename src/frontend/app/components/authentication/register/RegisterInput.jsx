@@ -6,40 +6,48 @@ import { execureRegisterWithEmailAndPassword } from "@/app/firebase/firebaseauth
 
 const RegisterInput = () => {
 
-    const [userName, setUserName] = useState(null);
-    const [email, setEmail] = useState(null);
-    const [password, setPassword] = useState(null);
-    const [comfirmPassword, setComfirmPassword] = useState(null);
+    const [userName, setUserName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [comfirmPassword, setComfirmPassword] = useState("");
     const [role, setRole] = useState(null);
     const [registerSuccess, setRegisterSuccess] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
 
     // Function to handle the error and display the appropriate error message
     const handleRegistrationError = (error) => {
-        const errorType = error.type;
-        if (errorType == "auth/email-already-in-use") {
+        console.log(error);
+        if (error == "auth/email-already-in-use") {
             setErrorMessage("Email is already in use");
-        } else if (errorType == "auth/weak-password") {
-            setErrorMessage("Password is too weak");
-        } else if (errorType == "auth/invalid-email") {
+        } else if (error == "auth/weak-password") {
+            setErrorMessage("Password is too weak, it must be at least 6 characyers");
+        } else if (error == "auth/invalid-email") {
             setErrorMessage("Invalid email");
+        } else if (error == "missmatch passwords") {
+            setErrorMessage("Passwords does not match")
+        } else if (error == "missing inputs") {
+            setErrorMessage("Please do not leave any fields empty");
         } else {
             setErrorMessage("An error occured, please try again later");
         }
     }
 
     const onSubmit = async () => {
+        // Carry out input validation before registering
         if (password != comfirmPassword) {
-            setErrorMessage("Passwords does not match");
+            handleRegistrationError("missmatch passwords");
+        } else if (userName == "" || email == "" || password == "" || !role) {
+            handleRegistrationError("missing inputs")
         } else {
             try {
+                // Add the user ao firebase auth
                 await execureRegisterWithEmailAndPassword(userName, email, password, role);
                 setErrorMessage(null);
                 setRegisterSuccess(true);
                 // Navigate back to the login page
                 window.location.href = './login';  
-            } catch (registerError) { // Catch for login errors thrown by firebase
-                handleRegistrationError(registerError);
+            } catch (registerError) { // Catch for login errors thrown by firebase auth
+                handleRegistrationError(registerError.code);
             } 
         }
     }
@@ -52,14 +60,16 @@ const RegisterInput = () => {
                 justifyContent: "center",
                 alignItems: "center",
                 alignItems: "flexStart",
-                display: "flex"
+                display: "flex",
+                width: "30vw"
             }}
         >
             <Box 
                 sx={{
-                    minHeight: 72
+                    minHeight: 45
                 }}
-            >
+            >   
+                {/* Display feedback to the users */}
                 {registerSuccess && (
                     <Alert 
                         variant="soft" 
@@ -104,7 +114,7 @@ const RegisterInput = () => {
             <Input
                 onChange={(input) => setPassword(input.target.value)}
                 color="neutral"
-                type="text"
+                type="password"
                 placeholder={"Password"}
                 variant="plain"
                 sx={{
@@ -115,7 +125,7 @@ const RegisterInput = () => {
             <Input
                 onChange={(input) => setComfirmPassword(input.target.value)}
                 color="neutral"
-                type="text"
+                type="password"
                 placeholder={"Comfirm Password"}
                 variant="plain"
                 sx={{
