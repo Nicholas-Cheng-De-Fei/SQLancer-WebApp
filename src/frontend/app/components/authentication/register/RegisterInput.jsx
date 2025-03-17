@@ -20,7 +20,7 @@ const RegisterInput = () => {
         if (error == "auth/email-already-in-use") {
             setErrorMessage("Email is already in use");
         } else if (error == "auth/weak-password") {
-            setErrorMessage("Password is too weak, it must be at least 6 characyers");
+            setErrorMessage("Password is too weak, it must be at least 6 characters long");
         } else if (error == "auth/invalid-email") {
             setErrorMessage("Invalid email");
         } else if (error == "missmatch passwords") {
