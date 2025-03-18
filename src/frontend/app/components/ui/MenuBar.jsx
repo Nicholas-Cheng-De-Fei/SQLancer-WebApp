@@ -3,11 +3,13 @@ import * as React from 'react';
 import {Tabs, TabList, Tab, Typography, tabClasses, Stack, Box} from '@mui/joy';
 import Link from 'next/link';
 import ModeSwitcher from "components/ui/ModeSwitcher";
+import UserStatus from "components/ui/UserStatus";
 import SQLancerLogo from "components/ui/SQLancerLogo";
 import TerminalIcon from "@mui/icons-material/Terminal";
 import {HistoryEduRounded} from "@mui/icons-material";
 
 const MenuBar = () => {
+
     return (
         <Box
             sx={{
@@ -69,6 +71,7 @@ const MenuBar = () => {
                     </Tabs>
                 </Stack>
                 <ModeSwitcher/>
+                <UserStatus/>
             </Stack>
         </Box>
     )
