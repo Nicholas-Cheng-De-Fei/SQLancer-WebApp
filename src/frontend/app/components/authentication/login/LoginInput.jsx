@@ -1,5 +1,6 @@
 import { useState } from "react";
-import {Alert, Button, Box, Input, Stack, Typography, Link} from "@mui/joy";
+import Link from "next/link";
+import {Alert, Button, Box, Input, Stack, Typography} from "@mui/joy";
 import Check from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import { executeSignInWithEmailAndPassword } from "@/app/firebase/firebaseauth";
@@ -99,6 +100,7 @@ const LoginInput = () => {
                     type="text"
                     placeholder={"Email"}
                     variant="plain"
+                    size={"lg"}
                     sx={{
                         '--Input-focusedThickness': '0',
                     }}
@@ -110,6 +112,7 @@ const LoginInput = () => {
                     type="password"
                     placeholder={"Password"}
                     variant="plain"
+                    size={"lg"}
                     sx={{
                         '--Input-focusedThickness': '0',
                     }}
@@ -125,10 +128,12 @@ const LoginInput = () => {
                 </Button>
                 <Typography
                     endDecorator={<Link
-                            component="button"
-                            onClick={(() => window.location.href = './register')}
+                         href={'./register'}>
+                        <Typography
+                            color={"primary"}
                         >
                             Sign up
+                        </Typography>
                         </Link>}
                     sx={{ fontSize: 'sm', alignSelf: 'center' }}
                 >

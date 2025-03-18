@@ -1,13 +1,23 @@
 'use client'
 
-import React, {useState, useEffect} from "react";
+import React, {useState, useEffect, Suspense} from "react";
 import {useSearchParams} from "next/navigation";
 import BugTable from "components/history/BugTable";
 import SessionInformation from "components/history/SessionInformation";
-import {Stack} from "@mui/joy";
+import {Button, Stack} from "@mui/joy";
 import SessionStatistics from "components/history/SessionStatistics";
+import {downloadJSON, downloadPDF} from "@/app/utils/export";
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 
 export default function Home() {
+    return (
+        <Suspense>
+            <ViewReport/>
+        </Suspense>
+    )
+}
+
+export function ViewReport() {
 
     const filePath = useSearchParams().get("filePath");
     const [data, setData] = useState({
@@ -51,6 +61,29 @@ export default function Home() {
             }}
             spacing={2}
         >
+            <Stack
+                direction={"row"}
+                spacing={2}
+                sx={{
+                    justifyContent: "flex-end"
+                }}
+            >
+                <Button onClick={() =>
+                    downloadPDF(`/pdf?filePath=${encodeURIComponent(filePath)}`)}
+                        variant="outlined"
+                        startDecorator={<PictureAsPdfIcon/>}
+                >
+                    Export as PDF
+                </Button>
+
+                <Button onClick={() =>
+                    downloadJSON(filePath)}
+                        variant="outlined"
+                        startDecorator={<PictureAsPdfIcon/>}
+                >
+                    Export as JSON
+                </Button>
+            </Stack>
             <SessionInformation data={data} filePath={filePath}/>
             <SessionStatistics data={data}/>
             <BugTable data={data}/>

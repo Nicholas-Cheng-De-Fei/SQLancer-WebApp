@@ -36,7 +36,7 @@ const displayValue = (item) => {
 }
 
 
-const TestStatistics = ({statistics}) => {
+const TestStatistics = ({statistics, spacing = 3}) => {
     const [color, setColors] = useState({
         throughput: "neutral",
         success_percentage: "neutral",
@@ -53,7 +53,7 @@ const TestStatistics = ({statistics}) => {
         <Stack
             direction={"row"}
             justifyContent={"flexStart"}
-            spacing={3}
+            spacing={spacing}
             useFlexGap
             sx={{
                 width: "70vw",

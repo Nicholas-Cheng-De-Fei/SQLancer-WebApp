@@ -1,8 +1,9 @@
-import { useState } from "react";
-import {Alert, Button, Box, Input, Stack, Typography, Link, Option, Select} from "@mui/joy";
+import {useState} from "react";
+import Link from "next/link";
+import {Alert, Box, Button, Input, Option, Select, Stack, Typography} from "@mui/joy";
 import Check from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import { execureRegisterWithEmailAndPassword } from "@/app/firebase/firebaseauth";
+import {execureRegisterWithEmailAndPassword} from "@/app/firebase/firebaseauth";
 
 const RegisterInput = () => {
 
@@ -51,10 +52,10 @@ const RegisterInput = () => {
                 setErrorMessage(null);
                 setRegisterSuccess(true);
                 // Navigate back to the login page
-                window.location.href = './login';  
+                window.location.href = './login';
             } catch (registerError) { // Catch for login errors thrown by firebase auth
                 handleRegistrationError(registerError.code);
-            } 
+            }
         }
     }
 
@@ -63,30 +64,28 @@ const RegisterInput = () => {
             direction={"column"}
             spacing={3}
             sx={{
-                justifyContent: "center",
                 alignItems: "center",
-                alignItems: "flexStart",
                 display: "flex",
-                width: "30vw"
+                width: "50vw"
             }}
         >
-            <Box 
+            <Box
                 sx={{
                     minHeight: 45
                 }}
-            >   
+            >
                 {/* Display feedback to the users */}
                 {registerSuccess && (
-                    <Alert 
-                        variant="soft" 
-                        color="success" 
+                    <Alert
+                        variant="soft"
+                        color="success"
                         startDecorator={<Check/>}
                     >
                         Account created successfully!
                     </Alert>
                 )}
                 {errorMessage && (
-                    <Alert 
+                    <Alert
                         variant="soft"
                         color="danger"
                         startDecorator={<CloseIcon/>}
@@ -95,36 +94,59 @@ const RegisterInput = () => {
                     </Alert>
                 )}
             </Box>
-            <Input
-                onChange={(input) => setUserName(input.target.value)}
-                color="neutral"
-                type="text"
-                placeholder={"Username"}
-                variant="plain"
-                sx={{
-                    '--Input-focusedThickness': '0',
-                }}
-            />
 
-            <Input
-                onChange={(input) => setEmail(input.target.value)}
-                color="neutral"
-                type="text"
-                placeholder={"Email"}
-                variant="plain"
-                sx={{
-                    '--Input-focusedThickness': '0',
-                }}
-            />
-            
+            <Stack direction={"row"} spacing={1} sx={{width: "30vw"}}>
+                <Input
+                    onChange={(input) => setUserName(input.target.value)}
+                    color="neutral"
+                    type="text"
+                    placeholder={"Username"}
+                    variant="plain"
+                    size={"lg"}
+                    sx={{
+                        '--Input-focusedThickness': '0',
+                    }}
+                />
+
+                <Select
+                    placeholder="Role"
+                    size={"lg"}
+                    variant="outlined"
+                    sx={{width: "15vw"}}
+                    value={role}
+                    onChange={(event, newValue) => setRole(newValue)}
+                >
+                    <Option value={"Developer"} key={"Developer"}>Developer</Option>
+                    <Option value={"Tester"} key={"Tester"}>Tester</Option>
+                </Select>
+            </Stack>
+
+            <Stack>
+                <Input
+                    onChange={(input) => setEmail(input.target.value)}
+                    color="neutral"
+                    type="text"
+                    size={"lg"}
+                    placeholder={"Email"}
+                    variant="plain"
+                    sx={{
+                        '--Input-focusedThickness': '0',
+                        width: "30vw"
+                    }}
+                />
+            </Stack>
+
+
             <Input
                 onChange={(input) => setPassword(input.target.value)}
                 color="neutral"
                 type="password"
+                size={"lg"}
                 placeholder={"Password"}
                 variant="plain"
                 sx={{
                     '--Input-focusedThickness': '0',
+                    width: "30vw"
                 }}
             />
 
@@ -132,23 +154,14 @@ const RegisterInput = () => {
                 onChange={(input) => setConfirmPassword(input.target.value)}
                 color="neutral"
                 type="password"
-                placeholder={"Comfirm Password"}
+                size={"lg"}
+                placeholder={"Confirm Password"}
                 variant="plain"
                 sx={{
                     '--Input-focusedThickness': '0',
+                    width: "30vw"
                 }}
             />
-
-            <Select
-                placeholder="Role"
-                size="lg"
-                variant="outlined"
-                value={role}
-                onChange={(event, newValue) => setRole(newValue)}
-            >
-                <Option value={"Developer"} key={"Developer"}>Developer</Option>
-                <Option value={"Tester"} key={"Tester"}>Tester</Option>   
-            </Select>
 
             <Button
                 type={"button"}
@@ -156,16 +169,21 @@ const RegisterInput = () => {
                 color={"primary"}
                 size={"lg"}
                 onClick={onSubmit}
+                sx={{width: "30vw"}}
             >
                 {"Register"}
             </Button>
             <Typography
                 endDecorator={<Link
-                        href={"./login"}
+                    href={"./login"}
+                >
+                    <Typography
+                        color={"primary"}
                     >
                         Login
-                    </Link>}
-                sx={{ fontSize: 'sm', alignSelf: 'center' }}
+                    </Typography>
+                </Link>}
+                sx={{fontSize: 'sm', alignSelf: 'center'}}
             >
                 Already have an account?
             </Typography>

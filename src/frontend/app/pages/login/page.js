@@ -6,8 +6,6 @@ import LoginContainer from "@/app/components/authentication/login/LoginContainer
 
 export default function Home() {
     return (
-        <CssVarsProvider theme={Theme}>
-            <CssBaseline/>
             <Box
                 sx={{
                     justifyContent: "center",
@@ -17,6 +15,5 @@ export default function Home() {
             >
                 <LoginContainer/>
             </Box>
-        </CssVarsProvider>
     );
 }

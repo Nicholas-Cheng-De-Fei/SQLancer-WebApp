@@ -1,22 +1,18 @@
 "use client";
 
-import { CssVarsProvider, CssBaseline, Box } from "@mui/joy";
-import Theme from "components/ui/Theme";
+import {Box} from "@mui/joy";
 import RegisterContainer from "@/app/components/authentication/register/RegisterContainer";
 
 export default function Home() {
     return (
-        <CssVarsProvider theme={Theme}>
-            <CssBaseline/>
-            <Box
-                sx={{
-                    justifyContent: "center",
-                    alignItems: "flexStart",
-                    display: "flex",
-                }}
-            >
-                <RegisterContainer/>
-            </Box>
-        </CssVarsProvider>
+        <Box
+            sx={{
+                justifyContent: "center",
+                alignItems: "flexStart",
+                display: "flex",
+            }}
+        >
+            <RegisterContainer/>
+        </Box>
     );
 }

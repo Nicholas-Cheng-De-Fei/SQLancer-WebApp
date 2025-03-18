@@ -1,36 +1,24 @@
-"use client";
+"use client"
 
 import "./globals.css";
-import {Box, CssBaseline, CssVarsProvider} from "@mui/joy";
-import theme from "./components/ui/Theme";
-import MenuBar from "./components/ui/MenuBar";
-import { UserAuthContextProvider } from "./contexts/userContext";
-
+import {CssBaseline, CssVarsProvider} from "@mui/joy";
+import theme from "components/ui/Theme";
+import {UserAuthContextProvider} from "@/app/contexts/userContext";
 
 export default function RootLayout({ children }) {
   return (
-    <UserAuthContextProvider>
-        <html lang="en">
-            <head>
-                <title>SQLancer</title>
-            </head>
-            <body>
-                <CssVarsProvider theme={theme}>
-                    <CssBaseline />
-                    <Box sx={{
-                        width:"70vw",
-                        margin: "0 auto"}}>
-                        <Box sx={{marginBottom: "5vh"}}>
-                            <MenuBar/>
-                        </Box>
-                        <Box sx={{marginBottom: "5vh"}}>
-                            {children}
-                        </Box>
-                    </Box>
-                </CssVarsProvider>
-            </body>
-        </html>
-    </UserAuthContextProvider>
-    
+    <html lang="en">
+        <head>
+            <title>SQLancer</title>
+        </head>
+        <body>
+        <UserAuthContextProvider>
+            <CssVarsProvider theme={theme}>
+                <CssBaseline />
+                {children}
+            </CssVarsProvider>
+        </UserAuthContextProvider>
+        </body>
+    </html>
   );
 }
