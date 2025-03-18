@@ -19,14 +19,13 @@ const SQLancerCLIOutput = ({output}) => {
                 backgroundColor: "background.surface",
                 width: "70vw",
                 borderRadius: 'lg',
-                overflow: "scroll",
             }}
         >
             <Accordion
                 transition="0.2s"
                 size={"md"}
                 sx={{
-                    overflow: "scroll",
+                    overflow: "auto",
                 }}
             >
                 <AccordionSummary
@@ -41,7 +40,7 @@ const SQLancerCLIOutput = ({output}) => {
                             height: "300px",
                             marginLeft: "20px",
                             marginRight: "20px",
-                            overflow: "scroll"
+                            overflow: "auto"
                         }}
                     >
                         <pre>
