@@ -15,7 +15,7 @@ export const downloadPDF = async (filePath) => {
 
         const a = document.createElement("a");
         a.href = url;
-        a.download = "session-report.pdf";
+        a.download = `${extractTimestamp(filePath)}.pdf`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -24,13 +24,18 @@ export const downloadPDF = async (filePath) => {
     }
 };
 
+function extractTimestamp(filePath) {
+    const match = filePath.match(/(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2})/);
+    return match ? match[1] : null;
+}
+
 export const downloadJSON = (filePath) => {
     const jsonFileUrl =  `${filePath}`; // File inside public/
-    console.log(jsonFileUrl)
-    const link = document.createElement("a");
-    link.href = jsonFileUrl;
-    link.download = `${filePath}`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const a = document.createElement("a");
+    a.href = jsonFileUrl;
+    a.download = `${extractTimestamp(filePath)}.json`;
+    console.log(a.download)
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
 };
