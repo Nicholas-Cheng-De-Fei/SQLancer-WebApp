@@ -9,32 +9,38 @@ const RegisterInput = () => {
     const [userName, setUserName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [comfirmPassword, setComfirmPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
     const [role, setRole] = useState(null);
     const [registerSuccess, setRegisterSuccess] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
 
     // Function to handle the error and display the appropriate error message
     const handleRegistrationError = (error) => {
-        console.log(error);
-        if (error == "auth/email-already-in-use") {
-            setErrorMessage("Email is already in use");
-        } else if (error == "auth/weak-password") {
-            setErrorMessage("Password is too weak, it must be at least 6 characters long");
-        } else if (error == "auth/invalid-email") {
-            setErrorMessage("Invalid email");
-        } else if (error == "missmatch passwords") {
-            setErrorMessage("Passwords does not match")
-        } else if (error == "missing inputs") {
-            setErrorMessage("Please do not leave any fields empty");
-        } else {
-            setErrorMessage("An error occured, please try again later");
+
+        switch (error) {
+            case "auth/email-already-in-use":
+                setErrorMessage("Email is already in use");
+                break;
+            case "auth/weak-password":
+                setErrorMessage("Password is too weak, it must be at least 6 characters long");
+                break;
+            case "auth/invalid-email":
+                setErrorMessage("Invalid email");
+                break;
+            case "missmatch passwords":
+                setErrorMessage("Passwords do not match");
+                break;
+            case "missing inputs":
+                setErrorMessage("Please do not leave any fields empty");
+                break;
+            default:
+                setErrorMessage("An error occurred, please try again later");
         }
     }
 
     const onSubmit = async () => {
         // Carry out input validation before registering
-        if (password != comfirmPassword) {
+        if (password != confirmPassword) {
             handleRegistrationError("missmatch passwords");
         } else if (userName == "" || email == "" || password == "" || !role) {
             handleRegistrationError("missing inputs")
@@ -123,7 +129,7 @@ const RegisterInput = () => {
             />
 
             <Input
-                onChange={(input) => setComfirmPassword(input.target.value)}
+                onChange={(input) => setConfirmPassword(input.target.value)}
                 color="neutral"
                 type="password"
                 placeholder={"Comfirm Password"}

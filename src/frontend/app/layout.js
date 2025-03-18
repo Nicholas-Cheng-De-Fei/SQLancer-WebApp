@@ -6,10 +6,6 @@ import theme from "./components/ui/Theme";
 import MenuBar from "./components/ui/MenuBar";
 import { UserAuthContextProvider } from "./contexts/userContext";
 
-// export const metadata = {
-//   title: "SQLancer",
-//   description: "DBMS testing system",
-// };
 
 export default function RootLayout({ children }) {
   return (

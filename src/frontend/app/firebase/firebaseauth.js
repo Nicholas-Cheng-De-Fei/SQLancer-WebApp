@@ -5,12 +5,12 @@ import { addUserRoles } from "./firestore";
 // Functions which involves firesbase auth
 
 // Sign in with given email and password
-export function executeSignInWithEmailAndPassword (email, password) {
+export function executeSignInWithEmailAndPassword(email, password) {
     return signInWithEmailAndPassword(auth, email, password);
 }
 
 // Register with email & password
-export async function execureRegisterWithEmailAndPassword (userName, email, password, role) {
+export async function execureRegisterWithEmailAndPassword(userName, email, password, role) {
     await createUserWithEmailAndPassword(auth, email, password);
     updateProfile(auth.currentUser, {
         displayName: userName
@@ -28,6 +28,6 @@ export async function execureRegisterWithEmailAndPassword (userName, email, pass
 }
 
 // Sign out
-export function executeSignOut () {
+export function executeSignOut() {
     return auth.signOut();
 }

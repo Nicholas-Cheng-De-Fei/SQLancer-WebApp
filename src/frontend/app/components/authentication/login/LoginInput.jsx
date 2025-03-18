@@ -13,21 +13,28 @@ const LoginInput = () => {
 
     // Function to handle the error and display the appropriate error message
     const handleLoginError = (error) => {
-        console.log(error);
-        if (error == "auth/user-not-found") {
-            setErrorMessage("User not found");
-        } else if (error == "auth/invalid-credential") {
-            setErrorMessage("Invalid email or password");
-        } else if (error == "auth/user-disabled") {
-            setErrorMessage("User account has been disabled");
-        } else if (error == "auth/too-many-requests") {
-            setErrorMessage("Too many requests, please try again later");
-        } else if (error == "missing inputs") {
-            setErrorMessage("Please enter an email and a password");
-        }
-        else {
-            setErrorMessage("An error occured, please try again later");
-        }
+        switch (error) {
+            case "auth/user-not-found":
+                setErrorMessage("User not found");
+                break;
+            case "auth/invalid-credential":
+                setErrorMessage("Invalid email or password");
+                break;
+            case "auth/user-disabled":
+                setErrorMessage("User account has been disabled");
+                break;
+            case "auth/too-many-requests":
+                setErrorMessage("Too many requests, please try again later");
+                break;
+            case "auth/invalid-email":
+                setErrorMessage("Invalid email");
+                break;
+            case "missing inputs":
+                setErrorMessage("Please enter an email and a password");
+                break;
+            default:
+                setErrorMessage("An error occurred, please try again later");
+        }        
     }
 
     const onSubmit = async () => {
