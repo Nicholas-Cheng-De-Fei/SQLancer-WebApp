@@ -1,15 +1,12 @@
 'use client';
 
-import Image from "next/image";
-import Link from "next/link";
 import { useEffect } from "react";
 import CircularProgress from '@mui/joy/CircularProgress';
-
 
 export default function Home() {
 
   useEffect(() => {
-    window.location.href = '/pages/dashboard';
+    window.location.href = 'pages/dashboard';
   }, []);
 
   return (

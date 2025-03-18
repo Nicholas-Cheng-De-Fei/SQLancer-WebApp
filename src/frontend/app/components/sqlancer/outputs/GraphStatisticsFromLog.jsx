@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { GraphStatistics } from "components/sqlancer/outputs/GraphStatistics";
 
-const GraphStatisticsFromLog = ({ data }) => {
+const GraphStatisticsFromLog = ({ data, showOptions= true }) => {
     const [parsedEntriesArray, setParsedEntriesArray] = useState([]);
 
     useEffect(() => {
@@ -31,7 +31,7 @@ const GraphStatisticsFromLog = ({ data }) => {
     // console.log(parsedEntriesArray)
     return (
         parsedEntriesArray.length > 0
-            ? <GraphStatistics parsedEntriesArray={parsedEntriesArray} />
+            ? <GraphStatistics parsedEntriesArray={parsedEntriesArray} showOptions={showOptions} />
             : null
     )
 }

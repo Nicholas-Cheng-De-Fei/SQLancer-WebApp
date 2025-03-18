@@ -56,7 +56,7 @@ const TIME_SCALES = {
 };
 
 
-export const GraphStatistics = ({ parsedEntriesArray }) => {
+export const GraphStatistics = ({ parsedEntriesArray, showOptions = true, selectedMetricDefault = ""}) => {
     const [selectedMetric, setSelectedMetric] = useState('total_query_count');
     const [selectedTimeScale, setSelectedTimeScale] = useState('seconds'); // Default time scale
     const chartRef = useRef(null); // Create a reference for the chart instance
@@ -66,6 +66,12 @@ export const GraphStatistics = ({ parsedEntriesArray }) => {
         import('chartjs-plugin-zoom').then((zoomPlugin) => {
             ChartJS.register(zoomPlugin.default);
         });
+    }, []);
+
+    useEffect(() => {
+        if (!showOptions) {
+            setSelectedMetric(selectedMetricDefault);
+        }
     }, []);
 
     // console.log("Parsed Entries Array:", parsedEntriesArray);
@@ -178,16 +184,16 @@ export const GraphStatistics = ({ parsedEntriesArray }) => {
             ) :
                 (
                     <Stack spacing={2} direction={"row"} alignItems="center">
-                        <Stack spacing={1} direction={"column"} alignItems="center">
+                        {showOptions ? <Stack spacing={1} direction={"column"} alignItems="center">
                             <Typography level={"title-lg"}>
                                 Values (Y-axis):
                             </Typography>
                             <Select
                                 value={selectedMetric}
                                 onChange={(_, newValue) => setSelectedMetric(newValue)}
-                                sx={{ width: "12vw", marginRight: 2 }}
+                                sx={{width: "12vw", marginRight: 2}}
                             >
-                                {Object.entries(METRICS).map(([key, { label }]) => (
+                                {Object.entries(METRICS).map(([key, {label}]) => (
                                     <Option key={key} value={key}>{label}</Option>
                                 ))}
                             </Select>
@@ -198,15 +204,15 @@ export const GraphStatistics = ({ parsedEntriesArray }) => {
                             <Select
                                 value={selectedTimeScale}
                                 onChange={(_, newValue) => setSelectedTimeScale(newValue)}
-                                sx={{ width: "12vw", marginRight: 2 }}
+                                sx={{width: "12vw", marginRight: 2}}
                             >
-                                {Object.entries(TIME_SCALES).map(([key, { label }]) => (
+                                {Object.entries(TIME_SCALES).map(([key, {label}]) => (
                                     <Option key={key} value={key}>{label}</Option>
                                 ))}
                             </Select>
                             <Button onClick={handleResetZoom}>Reset Zoom</Button> {/* Reset Zoom button */}
-                        </Stack>
-                        <Box sx={{ width: "70vw", height: "50vh" }}>
+                        </Stack> : <div/>}
+                        <Box sx={{ width: "70vw"}}>
                             <Line options={options} data={chartData} ref={chartRef} />
                             {/* Attach ref to Line component */}
                         </Box>

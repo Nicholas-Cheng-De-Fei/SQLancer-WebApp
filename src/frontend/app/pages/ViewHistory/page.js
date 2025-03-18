@@ -1,8 +1,8 @@
 'use client'
 
 import React, {useEffect, useMemo, useState} from "react";
-import HistoryTable from "@/app/components/history/HistoryTable";
-import {Autocomplete, Box, Stack} from "@mui/joy";
+import HistoryTable from "components/history/HistoryTable";
+import {Autocomplete, Box, Button, Stack} from "@mui/joy";
 import AlertStack from "components/history/AlertStack";
 import {Typography} from "@mui/joy";
 
@@ -114,6 +114,7 @@ export default function Home() {
         const out = await Promise.all(jsonRecords.map(record => add_row(record)));
         return out.filter(row => row !== null); // Filter out any null results
     }
+
 
 
     return (
