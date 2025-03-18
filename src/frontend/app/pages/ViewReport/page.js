@@ -1,6 +1,6 @@
 'use client'
 
-import React, {useState, useEffect} from "react";
+import React, {useState, useEffect, Suspense} from "react";
 import {useSearchParams} from "next/navigation";
 import BugTable from "components/history/BugTable";
 import SessionInformation from "components/history/SessionInformation";
@@ -10,6 +10,14 @@ import {downloadJSON, downloadPDF} from "@/app/utils/export";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 
 export default function Home() {
+    return (
+        <Suspense>
+            <ViewReport/>
+        </Suspense>
+    )
+}
+
+export function ViewReport() {
 
     const filePath = useSearchParams().get("filePath");
     const [data, setData] = useState({

@@ -1,13 +1,21 @@
 "use client"
 
 import {useSearchParams} from "next/navigation";
-import React, {useEffect, useState} from "react";
+import React, {Suspense, useEffect, useState} from "react";
 import {Divider, Stack} from "@mui/joy";
 import SessionInformation from "components/history/SessionInformation";
 import SessionStatisticsPDF from "components/pdf/SessionStatisticsPDF";
 import BugTablePDF from "components/pdf/BugTablePDF";
 
-export default function Page() {
+export default function Home() {
+    return (
+        <Suspense>
+            <PDFPage/>
+        </Suspense>
+    )
+}
+
+export function PDFPage() {
     const filePath = useSearchParams().get("filePath");
     const [data, setData] = useState({
         "start_date_time": "1970/01/01 00:00:00",
