@@ -1,7 +1,10 @@
 package sqlancer;
 
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.core.util.DefaultIndenter;
+import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import sqlancer.common.query.Query;
 
@@ -21,6 +24,7 @@ public class JsonLogger {
     private static File jsonFile;
     private static Record record;
     private static ObjectMapper jsonMapper;
+    private static DefaultPrettyPrinter prettyPrinter;
     private static final String JSON_EXTENSION = ".json";
     private static final File DIRECTORY = new File("public", "data");
     private static final DateTimeFormatter FILE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss");
@@ -33,6 +37,9 @@ public class JsonLogger {
         jsonFile = new File(DIRECTORY, startDateTime.format(FILE_FORMATTER) + JSON_EXTENSION);
         jsonMapper = new ObjectMapper();
         record = new Record(startDateTime);
+        // Solution below inspired by https://stackoverflow.com/questions/14938667
+        prettyPrinter = new DefaultPrettyPrinter();
+        prettyPrinter.indentArraysWith(DefaultIndenter.SYSTEM_LINEFEED_INSTANCE);
     }
 
     public static JsonLogger getInstance() {
@@ -285,7 +292,7 @@ public class JsonLogger {
     private void logJsonFile() {
         assert jsonFile != null;
         try {
-            jsonMapper.writeValue(jsonFile, record);
+            jsonMapper.writer(prettyPrinter).writeValue(jsonFile, record);
         } catch (IOException e) {
             throw new AssertionError(e);
         }
