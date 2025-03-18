@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react';
-import {Avatar, Button, Box, Menu, MenuButton, MenuItem, Dropdown, IconButton, Typography} from "@mui/joy";
+import {Avatar, Button, Box, Menu, MenuButton, MenuItem, Dropdown, IconButton, Typography, Stack} from "@mui/joy";
 import { UserAuthContext } from "@/app/contexts/userContext";
 import { executeSignOut } from '@/app/firebase/firebaseauth';
 
@@ -9,13 +9,9 @@ import { executeSignOut } from '@/app/firebase/firebaseauth';
 const UserStatus = () => {
 
     const { userName, isLoggedIn } = UserAuthContext();
-    const statusBarWidth = "8vw";
 
     return (
         <Box
-            sx={{
-                width: statusBarWidth,
-            }}
         >
             {isLoggedIn == false ? 
                 <Button
@@ -26,28 +22,30 @@ const UserStatus = () => {
             :
                 <Dropdown>
                     <MenuButton
-                        variant="soft"
-                        sx={{
-                            width: statusBarWidth,
-                        }}
+                        variant="outlined"
                     >
-                        <Avatar variant="soft" />
-                        <Typography
-                            level={"title-lg"}
+                        <Stack
+                            direction={"row"}
+                            spacing={2}
+                            sx={{
+                                alignItems: "center",
+                            }}
                         >
-                            {userName}
-                        </Typography>
+                            <Avatar variant="soft" size={"sm"}/>
+                            <Typography
+                                level={"title-md"}
+                            >
+                                {userName}
+                            </Typography>
+                        </Stack>
+
                     </MenuButton>
                     <Menu
                         variant="soft"
                         onClick={executeSignOut}
+                        color={"danger"}
                     >
-                        <MenuItem
-                            sx = {{
-                                color: "red",
-                                width: statusBarWidth,
-                            }}
-                        >
+                        <MenuItem>
                             Sign out
                         </MenuItem>
                     </Menu>
