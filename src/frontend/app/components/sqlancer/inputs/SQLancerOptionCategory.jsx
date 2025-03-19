@@ -9,7 +9,7 @@ const SQLancerOptionCategory = ({category, options, changeOptions}) => {
             sx={{
                 backgroundColor: "background.surface",
                 borderRadius: 'lg',
-                overflow: "scroll",
+                overflow: "auto",
             }}
         >
             <AccordionSummary sx={{padding:"2px"}}>

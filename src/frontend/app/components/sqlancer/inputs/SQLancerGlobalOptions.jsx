@@ -11,7 +11,7 @@ const SQLancerGlobalOptions = ({changeOptions}) => {
             variant={"soft"}
             sx={{
                 borderRadius: 'lg',
-                overflow: "scroll",
+                overflow: "auto",
                 padding: "1vh 0 1vh 0"
             }}>
             <AccordionSummary
