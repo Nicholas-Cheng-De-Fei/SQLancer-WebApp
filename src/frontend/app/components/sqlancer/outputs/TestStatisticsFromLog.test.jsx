@@ -40,7 +40,7 @@ describe("Log check", () => {
         });
     });
     describe("when transitioning logs", () => {
-        it("does not remove statistics if next log is invalid", () => {
+        it("removes statistics if next log is invalid", () => {
 
             const { rerender } = render(
                 <TestStatistics
@@ -50,11 +50,11 @@ describe("Log check", () => {
 
             rerender(<TestStatistics log={""} />)
 
-            expect(screen.getByText("172067 total queries")).toBeInTheDocument();
-            expect(screen.getByText("34379 queries/second")).toBeInTheDocument();
-            expect(screen.getByText("98% successful statements")).toBeInTheDocument();
-            expect(screen.getByText("0.8/s dbs")).toBeInTheDocument();
-            expect(screen.getByText("0 shut down")).toBeInTheDocument();
+            expect(screen.queryByText("172067 total queries")).not.toBeInTheDocument();
+            expect(screen.queryByText("34379 queries/second")).not.toBeInTheDocument();
+            expect(screen.queryByText("98% successful statements")).not.toBeInTheDocument();
+            expect(screen.queryByText("0.8/s dbs")).not.toBeInTheDocument();
+            expect(screen.queryByText("0 shut down")).not.toBeInTheDocument();
         });
         it("changes statistics if next log is valid", () => {
 
