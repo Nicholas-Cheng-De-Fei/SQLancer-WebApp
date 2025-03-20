@@ -4,7 +4,7 @@ import React, {useState, useEffect, Suspense} from "react";
 import {useSearchParams} from "next/navigation";
 import BugTable from "components/history/BugTable";
 import SessionInformation from "components/history/SessionInformation";
-import {Button, Stack} from "@mui/joy";
+import {Button, Stack, Modal, Box, Typography} from "@mui/joy";
 import SessionStatistics from "components/history/SessionStatistics";
 import {downloadJSON, downloadPDF} from "@/app/utils/export";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
@@ -21,6 +21,18 @@ export default function Home() {
 }
 
 export function ViewReport() {
+
+    const [open, setOpen] = useState(false);
+    const [modalContent, setModalContent] = useState("");
+    const handleOpen = (content) => {
+        setModalContent(content);
+        setOpen(true);
+    };
+
+    const handleClose = () => {
+        setOpen(false);
+        setModalContent("");
+    };
 
     const filePath = useSearchParams().get("filePath");
     const { userID, userName, isLoggedIn } = UserAuthContext();
@@ -73,8 +85,10 @@ export function ViewReport() {
                 }}
             >
                 {(data.bug_count > 0 && isLoggedIn)?
-                    <Button onClick={() =>
-                        addBugReport(userID, userName, data)}
+                    <Button onClick={async () => {
+                        const message = addBugReport(userID, userName, data);
+                        handleOpen(await message);
+                    }}
                             variant="outlined"
                             startDecorator={<CloudUploadIcon/>}
                     >
@@ -102,6 +116,27 @@ export function ViewReport() {
             <SessionInformation data={data} filePath={filePath}/>
             <SessionStatistics data={data}/>
             <BugTable data={data}/>
+
+            <Modal open={open} onClose={handleClose}>
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        width: 500,
+                        padding: 2,
+                        backgroundColor: 'white',
+                        borderRadius: 1,
+                    }}
+                >
+                    <Typography level="h5">{modalContent}</Typography>
+                    <Button onClick={handleClose} color="danger" sx={{ mt: 2 }}>
+                        Close
+                    </Button>
+                </Box>
+            </Modal>
+
         </Stack>
     );
 }

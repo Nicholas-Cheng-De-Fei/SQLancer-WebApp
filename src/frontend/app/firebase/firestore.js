@@ -22,10 +22,11 @@ export async function addBugReport(uid, username, data) {
         "reports", reportPrimaryKey);
     const docSnap = await getDoc(docRef);
 
-    if (!docSnap.exists) {
+    if (!docSnap.exists()) {
         await setDoc(docRef, data);
+        return `${reportPrimaryKey} was uploaded successfully!`;
     } else {
-        throw new Error(`The report ${reportPrimaryKey} already exists!`);
+        return `${reportPrimaryKey} already exists!`;
     }
 }
 
