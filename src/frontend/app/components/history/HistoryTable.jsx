@@ -1,6 +1,6 @@
 'use client'
 import React, {useState, useMemo} from "react";
-import {Table, Button, Box, Typography, Stack} from '@mui/joy';
+import {Table, Button, Box, Typography} from '@mui/joy';
 import Link from "next/link";
 import TableHeader from "components/history/TableHeader";
 
