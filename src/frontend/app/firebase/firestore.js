@@ -1,5 +1,6 @@
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "./firebase";
+import * as user from "chart.js/helpers";
 
 // Functions which involves firestore database
 
@@ -7,6 +8,26 @@ import { db } from "./firebase";
 export async function addUserRoles(user) {
     await setDoc(doc(db, "users", user.uid), user);
 };
+
+// Upload the bug report to firestore
+export async function addBugReport(uid, username, data) {
+    data.uid = uid;
+    data.username = username;
+    data.comments = [];
+
+    // Replace all slashes with dashes because firestore detects slashes as paths
+    const reportPrimaryKey = uid + "_" + data.start_date_time.replaceAll("/", "-");
+
+    const docRef = doc(db, "bugs", data.dbms,
+        "reports", reportPrimaryKey);
+    const docSnap = await getDoc(docRef);
+
+    if (!docSnap.exists) {
+        await setDoc(docRef, data);
+    } else {
+        throw new Error(`The report ${reportPrimaryKey} already exists!`);
+    }
+}
 
 // Retrieve the document containing the user role
 // In fire store the uid will be the document name

@@ -7,7 +7,10 @@ import SessionInformation from "components/history/SessionInformation";
 import {Button, Stack} from "@mui/joy";
 import SessionStatistics from "components/history/SessionStatistics";
 import {downloadJSON, downloadPDF} from "@/app/utils/export";
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import { UserAuthContext } from "@/app/contexts/userContext";
+import {addBugReport} from "@/app/firebase/firestore";
 
 export default function Home() {
     return (
@@ -20,6 +23,7 @@ export default function Home() {
 export function ViewReport() {
 
     const filePath = useSearchParams().get("filePath");
+    const { userID, userName, isLoggedIn } = UserAuthContext();
     const [data, setData] = useState({
         "start_date_time": "1970/01/01 00:00:00",
         "dbms": "-",
@@ -55,7 +59,7 @@ export function ViewReport() {
     return (
         <Stack
             sx={{
-                width:"70vw",
+                width: "70vw",
                 margin: "0 auto",
                 alignItems: "flexStart"
             }}
@@ -68,6 +72,17 @@ export function ViewReport() {
                     justifyContent: "flex-end"
                 }}
             >
+                {(data.bug_count > 0 && isLoggedIn)?
+                    <Button onClick={() =>
+                        addBugReport(userID, userName, data)}
+                            variant="outlined"
+                            startDecorator={<CloudUploadIcon/>}
+                    >
+                        Upload to Firestore
+                    </Button>
+                    : null
+                }
+
                 <Button onClick={() =>
                     downloadPDF(`/pdf?filePath=${encodeURIComponent(filePath)}`)}
                         variant="outlined"
