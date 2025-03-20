@@ -10,7 +10,7 @@ export function executeSignInWithEmailAndPassword(email, password) {
 }
 
 // Register with email & password
-export async function execureRegisterWithEmailAndPassword(userName, email, password, role) {
+export async function executeRegisterWithEmailAndPassword(userName, email, password, role) {
     await createUserWithEmailAndPassword(auth, email, password);
     updateProfile(auth.currentUser, {
         displayName: userName
