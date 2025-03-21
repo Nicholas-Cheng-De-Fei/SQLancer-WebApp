@@ -3,9 +3,7 @@
 import React, {useEffect, useState} from "react";
 import BugTable from "components/history/BugTable";
 
-export default function ViewReport({filename}) {
-
-
+const RealTimeBugReport = ( { filename } )  => {
     const [data, setData] = useState({ bugs: [] });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -14,23 +12,13 @@ export default function ViewReport({filename}) {
 
         const fetchBugs = async () => {
             try {
-
-                console.log(filename)
-
                 if (filename.length === 0) {
                     return;
                 }
 
                 const latestResponseFilePath = "/data/" + filename;
-
-                console.log("Fetching from:", latestResponseFilePath);
-
                 const response = await fetch(latestResponseFilePath);
-                //if (!response.ok) throw new Error("Failed to fetch bug report");
-
                 const json = await response.json();
-
-                console.log("Fetched JSON data:", json);
 
                 setData({ dbms: json.dbms, bugs: json.bugs ? json.bugs: []});
 
@@ -49,10 +37,12 @@ export default function ViewReport({filename}) {
         // Cleanup on unmount
         return () => clearInterval(intervalId);
 
-    }, []);
+    }, [filename]);
 
     if (loading) return <div>Loading bugs...</div>;
     if (error) return <div>Error: {error}</div>;
 
     return <BugTable data={data} />;
 }
+
+export default RealTimeBugReport;

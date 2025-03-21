@@ -35,6 +35,7 @@ public class JsonLogger {
         LocalDateTime startDateTime = LocalDateTime.now();
         createDirectory(DIRECTORY);
         jsonFile = new File(DIRECTORY, startDateTime.format(FILE_FORMATTER) + JSON_EXTENSION);
+        System.out.println(String.format("Filename: %s", jsonFile.getName()));
         jsonMapper = new ObjectMapper();
         record = new Record(startDateTime);
         // Solution below inspired by https://stackoverflow.com/questions/14938667
@@ -293,7 +294,6 @@ public class JsonLogger {
         assert jsonFile != null;
         try {
             jsonMapper.writer(prettyPrinter).writeValue(jsonFile, record);
-            System.out.println(String.format("Filename: %s", jsonFile.getName()));
         } catch (IOException e) {
             throw new AssertionError(e);
         }
