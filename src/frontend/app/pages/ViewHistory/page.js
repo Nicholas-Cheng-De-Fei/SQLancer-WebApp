@@ -56,7 +56,6 @@ export default function Home() {
 
     useEffect(() => {
         async function fetchData() {
-            setAlerts(new Set());
             const data = await init_rows();
 
             const sortedRows = data.sort((a, b) => {
