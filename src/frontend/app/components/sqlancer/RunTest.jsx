@@ -153,8 +153,8 @@ const RunTest = () => {
             />
             <Divider/>
             <TestStatisticsFromLog log={latestOutput}/>
-            <SQLancerCLIOutput output={output}/>
             <RealTimeBugReport filename={filename}/>
+            <SQLancerCLIOutput output={output}/>
         </Stack>
     )
 }
