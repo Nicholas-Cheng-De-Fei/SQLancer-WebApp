@@ -3,12 +3,6 @@ name: check-mvn
 # triggers
 # Describes the condition on which these jobs should be executed
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
