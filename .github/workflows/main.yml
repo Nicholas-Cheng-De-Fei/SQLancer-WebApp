@@ -1,7 +1,7 @@
 on:
   push:
     branches:
-      - main
+      - yaml
     paths:
       - 'src/**'
       - 'test/**'
