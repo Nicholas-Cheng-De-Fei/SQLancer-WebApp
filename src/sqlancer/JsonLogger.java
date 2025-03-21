@@ -293,6 +293,7 @@ public class JsonLogger {
         assert jsonFile != null;
         try {
             jsonMapper.writer(prettyPrinter).writeValue(jsonFile, record);
+            System.out.println(String.format("Filename: %s", jsonFile.getName()));
         } catch (IOException e) {
             throw new AssertionError(e);
         }

@@ -4,11 +4,13 @@ import {Box, Divider, Stack, Typography} from '@mui/joy';
 import TestStatisticsFromLog from "@/app/components/sqlancer/outputs/TestStatisticsFromLog";
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
 import SQLancerCLIOutput from "@/app/components/sqlancer/outputs/SQLancerCLIOutput";
+import RealTimeBugReport from "@/app/components/sqlancer/outputs/RealTimeBugReport";
 
 const RunTest = () => {
 
     const [output, setOutput] = useState("");
     const [latestOutput, setLatestOutput] = useState("");
+    const [latestReportFileName, setFilename] = useState("");
     const [isRunning, setIsRunning] = useState(false);
     const [commandOptions, setCommandOptions] = useState({
         dbms: "",
@@ -30,7 +32,7 @@ const RunTest = () => {
                 setLatestOutput(result.result);
             };
 
-            // For any errors that occure
+            // For any errors that occur
             eventSource.onerror = (output) => {
                 eventSource.close(); // Close on error
                 if (output.data) {
@@ -42,6 +44,13 @@ const RunTest = () => {
             return () => eventSource.close();
         }
     }, [isRunning]);
+
+    useEffect(() => {
+        const match = latestOutput.match(/Filename:\s*([\d-]+T[\d-]+\.json)/);
+        if (match) {
+            setFilename(match[1]);
+        }
+    }, [latestOutput]);
 
     const toggleSQLancer = async () => {
 
@@ -140,6 +149,7 @@ const RunTest = () => {
             <Divider/>
             <TestStatisticsFromLog log={latestOutput}/>
             <SQLancerCLIOutput output={output}/>
+            <RealTimeBugReport latestReportFileName={latestReportFileName}/>
         </Stack>
     )
 }
