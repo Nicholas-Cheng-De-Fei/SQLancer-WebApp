@@ -43,7 +43,7 @@ const parseLog = (response) => {
 const TestStatisticsFromLog = (log) => {
 
     const [statistics, setStatistics] = useState({})
-    //console.log(statistics)
+
     useEffect(() => {
         setStatistics(parseLog(log))
     }, [log])

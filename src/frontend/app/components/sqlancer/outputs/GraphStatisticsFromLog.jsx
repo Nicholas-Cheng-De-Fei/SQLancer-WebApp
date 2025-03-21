@@ -5,7 +5,7 @@ const GraphStatisticsFromLog = ({ data, showOptions= true }) => {
     const [parsedEntriesArray, setParsedEntriesArray] = useState([]);
 
     useEffect(() => {
-        // console.log(data);
+
         if (data['execution_date_time'] != "-") {
             const newEntry = data;
 
@@ -28,7 +28,6 @@ const GraphStatisticsFromLog = ({ data, showOptions= true }) => {
         }
     }, [data]);
 
-    // console.log(parsedEntriesArray)
     return (
         parsedEntriesArray.length > 0
             ? <GraphStatistics parsedEntriesArray={parsedEntriesArray} showOptions={showOptions} />
