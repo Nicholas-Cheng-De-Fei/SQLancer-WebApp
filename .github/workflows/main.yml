@@ -3,11 +3,14 @@ name: check-mvn
 # triggers
 # Describes the condition on which these jobs should be executed
 on:
+  push:
+    branches:
+      - yaml
   workflow_dispatch:
 
+
 jobs:
-  # Demo: A simple job that prints "Hello World"
-  helloworld:
+  checkmvn:
     name: Print PATH
     # Describes the environment on which this job should run
     runs-on: self-hosted
