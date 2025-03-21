@@ -17,4 +17,4 @@ jobs:
           sudo apt-get install maven -y
       
       - name: Use mvn
-        run: Run mvn -B package -DskipTests=true
+        run:  mvn -B package -DskipTests=true
