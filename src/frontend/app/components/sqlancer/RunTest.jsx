@@ -10,7 +10,7 @@ const RunTest = () => {
 
     const [output, setOutput] = useState("");
     const [latestOutput, setLatestOutput] = useState("");
-    const [latestReportFileName, setFilename] = useState("");
+    const [filename, setFilename] = useState("");
     const [isRunning, setIsRunning] = useState(false);
     const [commandOptions, setCommandOptions] = useState({
         dbms: "",
@@ -30,6 +30,7 @@ const RunTest = () => {
                 const result = JSON.parse(output.data);
                 setOutput(prev => prev + "\n" + result.result);
                 setLatestOutput(result.result);
+
             };
 
             // For any errors that occur
@@ -46,10 +47,14 @@ const RunTest = () => {
     }, [isRunning]);
 
     useEffect(() => {
-        const match = latestOutput.match(/Filename:\s*([\d-]+T[\d-]+\.json)/);
-        if (match) {
-            setFilename(match[1]);
+
+        const prefix = "Filename: ";
+
+        if (latestOutput.startsWith(prefix)) {
+            const result = latestOutput.substring(prefix.length).trim();
+            setFilename(result);
         }
+
     }, [latestOutput]);
 
     const toggleSQLancer = async () => {
@@ -149,7 +154,7 @@ const RunTest = () => {
             <Divider/>
             <TestStatisticsFromLog log={latestOutput}/>
             <SQLancerCLIOutput output={output}/>
-            <RealTimeBugReport latestReportFileName={latestReportFileName}/>
+            <RealTimeBugReport filename={filename}/>
         </Stack>
     )
 }
