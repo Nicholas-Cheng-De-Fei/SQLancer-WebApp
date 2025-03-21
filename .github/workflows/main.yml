@@ -10,13 +10,20 @@ jobs:
       - name: Check Maven Version
         id: check_mvn
         run: |
-          if command -v mvn >/dev/null 2>&1; then
-            echo "MVN_FOUND=true" >> $GITHUB_ENV
+          if command -v mvn &>/dev/null; then
+            echo "MVN_FOUND=true" >> $GITHUB_OUTPUT
             mvn -v
           else
-            echo "MVN_FOUND=false" >> $GITHUB_ENV
+            echo "MVN_FOUND=false" >> $GITHUB_OUTPUT
             echo "Maven not found in PATH."
           fi
+
       - name: Print PATH
-        if: env.MVN_FOUND == 'true'
+        if: steps.check_mvn.outputs.MVN_FOUND == 'true'
         run: echo "PATH: $PATH"
+
+      - name: Maven Not Found
+        if: steps.check_mvn.outputs.MVN_FOUND == 'false'
+        run: |
+          echo "Maven was not found on this runner."
+          echo "Please ensure Maven is installed and added to the PATH."
