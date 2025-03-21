@@ -11,8 +11,10 @@ jobs:
     name: Print PATH
     runs-on: self-hosted
     steps:
-      - name: Echo a message
-        run: echo "This step will always run"
+      - name: Install Maven
+        run: | 
+          sudo apt-get update
+          sudo apt-get install maven -y
       
       - name: Check MVN_FOUND
         run: echo "MVN_FOUND is ${{ env.MVN_FOUND }}"
