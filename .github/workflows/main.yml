@@ -1,21 +1,30 @@
 name: check-mvn
 
-# triggers
-# Describes the condition on which these jobs should be executed
 on:
   push:
     branches:
       - yaml
   workflow_dispatch:
 
-
 jobs:
-  checkmvn:
+  helloworld:
     name: Print PATH
-    # Describes the environment on which this job should run
     runs-on: self-hosted
-    # Different steps of this job
     steps:
+      - name: Echo a message
+        run: echo "This step will always run"
+      
+      - name: Check MVN_FOUND
+        run: echo "MVN_FOUND is ${{ env.MVN_FOUND }}"
+      
       - name: Print PATH
         if: env.MVN_FOUND == 'true'
-        run: echo "PATH is set"
+        run: |
+          echo "PATH is set"
+          echo $PATH
+      
+      - name: Print PATH (always)
+        run: |
+          echo "This step always runs"
+          echo "Current PATH is:"
+          echo $PATH
