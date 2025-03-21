@@ -11,7 +11,7 @@ export default function Home() {
 
   return (
     <div className="grid place-items-center h-screen">
-      <CircularProgress 
+      <CircularProgress
         sx={{
           "--CircularProgress-size": "95px",
           "--CircularProgress-trackThickness": "12px",

@@ -38,7 +38,7 @@ export default function Home() {
           SQLancer settings
         </h2>
 
-        
+
         <div className="flex gap-4 items-center flex-col sm:flex-row">
           <div className="w-300 h-80 border-2 border-white rounded-lg flex gap-4 items-center flex-col">
             <a>num threads</a>
@@ -64,7 +64,7 @@ export default function Home() {
               sqlite3
             </a>
           </div>
-          
+
         </div>
         <div>
           <Link
@@ -75,9 +75,9 @@ export default function Home() {
           </Link>
         </div>
       </main>
-      
+
     </div>
     </div>
-    
+
   );
 }

@@ -10,8 +10,8 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Spring REST controller to handle CLI log streaming and activation.
- * Redirects system output streams to a stream that can be consumed by the client
+ * Spring REST controller to handle CLI log streaming and activation. Redirects system output streams to a stream that
+ * can be consumed by the client
  */
 @RestController
 @RequestMapping("/cli")
@@ -27,8 +27,8 @@ public class CLIController {
     private final LogOutputStream logOutputStream;
 
     /**
-     * Initializes the controller by setting up an output stream for logging.
-     * Redirects System.out and System.err to LogOutputStream.
+     * Initializes the controller by setting up an output stream for logging. Redirects System.out and System.err to
+     * LogOutputStream.
      */
     public CLIController() {
         // Init LogOutputStream with logSink and loggingActive state (initially false)

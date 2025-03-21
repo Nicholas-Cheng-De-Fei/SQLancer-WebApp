@@ -1,9 +1,15 @@
 {
-  "compilerOptions": {
-    "paths": {
-      "@/*": ["./*"],
-      "components/*": ["./app/components/*"],
-      "data/*": ["./public/data/*"]
+    "compilerOptions" : {
+        "paths" : {
+            "@/*" : [
+                "./*"
+            ],
+            "components/*" : [
+                "./app/components/*"
+            ],
+            "data/*" : [
+                "./public/data/*"
+            ]
+        }
     }
-  }
 }

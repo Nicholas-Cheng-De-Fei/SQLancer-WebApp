@@ -4,8 +4,8 @@ import reactor.core.publisher.Sinks;
 import java.io.OutputStream;
 
 /**
- * LogOutputStream uses Java Sinks to emit CLI output by redirecting console output into a Reactive Stream
- * Solution was inspired by https://shorturl.at/36glK
+ * LogOutputStream uses Java Sinks to emit CLI output by redirecting console output into a Reactive Stream Solution was
+ * inspired by https://shorturl.at/36glK
  */
 public class LogOutputStream extends OutputStream {
 

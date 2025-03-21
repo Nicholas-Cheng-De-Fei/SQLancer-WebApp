@@ -1,6 +1,5 @@
 package sqlancer;
 
-
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.core.util.DefaultIndenter;
@@ -30,7 +29,6 @@ public class JsonLogger {
     private static final DateTimeFormatter FILE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss");
     private static final DateTimeFormatter VARIABLE_FORMATTER = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
 
-
     private JsonLogger() {
         LocalDateTime startDateTime = LocalDateTime.now();
         createDirectory(DIRECTORY);
@@ -50,13 +48,12 @@ public class JsonLogger {
         return instance;
     }
 
-
     /**
-     * This class is used to store the statistics, and bug information about the queries.
-     * Solution below inspired by https://stackoverflow.com/questions/19272830
+     * This class is used to store the statistics, and bug information about the queries. Solution below inspired by
+     * https://stackoverflow.com/questions/19272830
      */
-    @JsonPropertyOrder({"start_date_time", "dbms", "version", "end_date_time", "total_query_count", "bug_count",
-            "executions", "bugs"})
+    @JsonPropertyOrder({ "start_date_time", "dbms", "version", "end_date_time", "total_query_count", "bug_count",
+            "executions", "bugs" })
     private static final class Record {
 
         @JsonProperty("start_date_time")
@@ -107,11 +104,11 @@ public class JsonLogger {
         }
 
         public void setDbms(String dbms) {
-                this.dbms = dbms;
+            this.dbms = dbms;
         }
 
         public void setVersion(String version) {
-                this.version = version;
+            this.version = version;
         }
 
         public void setTotalQueryCount(long totalQueryCount) {
@@ -121,12 +118,15 @@ public class JsonLogger {
         /**
          * This method is used to add the execution information of the queries that were executed during testing.
          *
-         * @param executionDateTime The date and time when the queries were executed
-         * @param throughput        The throughput of the queries that were executed during testing.
-         * @param queryCount        The number of queries that were executed during testing.
+         * @param executionDateTime
+         *            The date and time when the queries were executed
+         * @param throughput
+         *            The throughput of the queries that were executed during testing.
+         * @param queryCount
+         *            The number of queries that were executed during testing.
          */
         public void addExecutionInfo(String executionDateTime, long totalQueryCount, long queryCount, double throughput,
-                                     double dbs, long successPercentage, long threadShutDownCount) {
+                double dbs, long successPercentage, long threadShutDownCount) {
             this.executions.add(new ExecutionInfo(executionDateTime, totalQueryCount, queryCount, throughput, dbs,
                     successPercentage, threadShutDownCount));
             setEndDateTime(executionDateTime);
@@ -135,7 +135,8 @@ public class JsonLogger {
         /**
          * This method is used to add a bug to the list of bugs that were found during testing.
          *
-         * @param bug The bug that was found during testing.
+         * @param bug
+         *            The bug that was found during testing.
          */
         public void addBug(BugInfo bug) {
             // all bugs should be for the same DBMS
@@ -147,8 +148,8 @@ public class JsonLogger {
     /**
      * This class is used to store information about the throughput of the queries that were executed during testing.
      */
-    @JsonPropertyOrder({"execution_date_time", "total_query_count", "query_count", "throughput", "dbs",
-            "success_percentage", "thread_shut_down_count"})
+    @JsonPropertyOrder({ "execution_date_time", "total_query_count", "query_count", "throughput", "dbs",
+            "success_percentage", "thread_shut_down_count" })
     private static final class ExecutionInfo {
 
         @JsonProperty("execution_date_time")
@@ -173,7 +174,7 @@ public class JsonLogger {
         private final long threadShutDownCount;
 
         public ExecutionInfo(String executionDateTime, long totalQueryCount, long queryCount, double throughput,
-                             double dbs, long successPercentage, long threadShutDownCount) {
+                double dbs, long successPercentage, long threadShutDownCount) {
             this.executionDateTime = executionDateTime;
             this.totalQueryCount = totalQueryCount;
             this.queryCount = queryCount;
@@ -187,8 +188,8 @@ public class JsonLogger {
     /**
      * This class is used to store information about a bug that was found during testing.
      */
-    @JsonPropertyOrder({"dbms", "version", "database", "seed", "severity", "title", "detected_date_time", "text",
-            "sql_statements"})
+    @JsonPropertyOrder({ "dbms", "version", "database", "seed", "severity", "title", "detected_date_time", "text",
+            "sql_statements" })
     private static final class BugInfo {
 
         @JsonProperty("dbms")
@@ -238,8 +239,10 @@ public class JsonLogger {
     /**
      * This method is used to log the DBMS and version that was tested.
      *
-     * @param dbms The name of the DBMS that was tested.
-     * @param version The version of the DBMS that was tested.
+     * @param dbms
+     *            The name of the DBMS that was tested.
+     * @param version
+     *            The version of the DBMS that was tested.
      */
     public void logProviderInfo(String dbms, String version) {
         if (record.getDbms() == null && record.getVersion() == null) {
@@ -250,12 +253,15 @@ public class JsonLogger {
     }
 
     /**
-     * This method is used to log a bug that was found during testing.
-     * Solution below inspired by https://www.baeldung.com/jackson-object-mapper-tutorial#1-java-object-to-json
+     * This method is used to log a bug that was found during testing. Solution below inspired by
+     * https://www.baeldung.com/jackson-object-mapper-tutorial#1-java-object-to-json
      *
-     * @param dbms  The name of the DBMS that was tested.
-     * @param state The state that was used to reproduce the bug.
-     * @param text  A description of the bug.
+     * @param dbms
+     *            The name of the DBMS that was tested.
+     * @param state
+     *            The state that was used to reproduce the bug.
+     * @param text
+     *            A description of the bug.
      */
     public void logBugInfo(String dbms, StateToReproduce state, String text) {
         BugInfo bug = new BugInfo(dbms, state, text);
@@ -266,7 +272,8 @@ public class JsonLogger {
     /**
      * This method is used to log the number of queries that were executed during testing.
      *
-     * @param totalQueryCount The total number of queries that were executed during testing.
+     * @param totalQueryCount
+     *            The total number of queries that were executed during testing.
      */
     public void logNumberOfQueries(long totalQueryCount) {
         record.setTotalQueryCount(totalQueryCount);
@@ -276,14 +283,17 @@ public class JsonLogger {
     /**
      * This method logs execution information of the threads.
      *
-     * @param executionDateTime The date and time when the queries were executed
-     * @param throughput        The throughput of the queries that were executed during testing.
-     * @param queryCount        The number of queries that were executed during testing.
+     * @param executionDateTime
+     *            The date and time when the queries were executed
+     * @param throughput
+     *            The throughput of the queries that were executed during testing.
+     * @param queryCount
+     *            The number of queries that were executed during testing.
      */
     public void logExecutionInfo(String executionDateTime, long totalQueryCount, long queryCount, double throughput,
-                                 double dbs, long successPercentage, long threadShutDownCount) {
-        record.addExecutionInfo(executionDateTime, totalQueryCount, queryCount, throughput, dbs,
-                successPercentage, threadShutDownCount);
+            double dbs, long successPercentage, long threadShutDownCount) {
+        record.addExecutionInfo(executionDateTime, totalQueryCount, queryCount, throughput, dbs, successPercentage,
+                threadShutDownCount);
         logJsonFile();
     }
 
