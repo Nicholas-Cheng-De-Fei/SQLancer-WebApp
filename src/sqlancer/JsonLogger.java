@@ -21,7 +21,6 @@ import sqlancer.common.query.Query;
  */
 public final class JsonLogger {
 
-    private static JsonLogger instance = new JsonLogger();
     private static File jsonFile;
     private static Record record;
     private static ObjectMapper jsonMapper;
@@ -30,6 +29,7 @@ public final class JsonLogger {
     private static final File DIRECTORY = new File("public", "data");
     private static final DateTimeFormatter FILE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss");
     private static final DateTimeFormatter VARIABLE_FORMATTER = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
+    private static JsonLogger instance = new JsonLogger();
 
     private JsonLogger() {
         LocalDateTime startDateTime = LocalDateTime.now();
