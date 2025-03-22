@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { within, render, screen, fireEvent } from "@testing-library/react";
 import BugReport from "./BugReport";
 import { vi } from "vitest";
 
@@ -40,18 +40,30 @@ const mockClipboard = {
 global.navigator.clipboard = mockClipboard;
 
 describe("BugReport Component", () => {
-    it("renders table with bugs", () => {
+    test("renders table with correct headers", () => {
         render(<BugReport rows={mockBugs} />);
+        const table = screen.getByRole('table');
+        const rows = within(table).getAllByRole('row');
 
-        expect(screen.getByText("Severity")).toBeInTheDocument();
-        expect(screen.getByText("2")).toBeInTheDocument();
-        expect(screen.getByText("1")).toBeInTheDocument();
+        expect(within(rows[0]).getByText("Severity")).toBeInTheDocument();
+        expect(within(rows[0]).getByText("Title")).toBeInTheDocument();
+        expect(within(rows[0]).getByText("Actions")).toBeInTheDocument();
+    });
+    it("displays correct data in table", () => {
+        render(<BugReport rows={mockBugs} />);
+        const table = screen.getByRole('table');
+        const rows = within(table).getAllByRole('row');
 
-        expect(screen.getByText("Title")).toBeInTheDocument();
-        expect(screen.getByText("Crash on load")).toBeInTheDocument();
-        expect(screen.getByText("UI glitch")).toBeInTheDocument();
+        expect(rows.length).toBe(mockBugs.length + 1); // +1 for header row
 
-        expect(screen.getByText("Actions")).toBeInTheDocument();
+        // Severeity
+        expect(within(rows[1]).getByText("2")).toBeInTheDocument();
+        expect(within(rows[2]).getByText("1")).toBeInTheDocument();
+
+        // Title
+        expect(within(rows[1]).getByText("Crash on load")).toBeInTheDocument();
+        expect(within(rows[2]).getByText("UI glitch")).toBeInTheDocument();
+
         const buttons = screen.getAllByRole('button');
         expect(buttons.length).toBe(4);
         expect(buttons[0]).toHaveTextContent("View Error");
@@ -79,8 +91,6 @@ describe("BugReport Component", () => {
 
         fireEvent.click(screen.getByRole("button"));
         expect(screen.queryByText("App crashes when opening.")).not.toBeInTheDocument();
-
-
     });
 
     it("opens modal and displays bug details when clicking 'View SQL Statement'", () => {
