@@ -1,5 +1,5 @@
 import React from "react";
-import {fireEvent, render, screen} from "@testing-library/react";
+import {within, render, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import HistoryTable from "./HistoryTable";
 
@@ -12,37 +12,42 @@ const mockRows = [
 describe("HistoryTable Component", () => {
     test("renders table with correct headers", () => {
         render(<HistoryTable rows={mockRows} />);
+        const table = screen.getByRole('table'); 
+        const rows = within(table).getAllByRole('row');
 
-        // expect(screen.getByText("Date Time")).toBeInTheDocument();
-        expect(screen.getByPlaceholderText("Date Time")).toBeInTheDocument();
-        expect(screen.getByPlaceholderText("DBMS")).toBeInTheDocument();
-        expect(screen.getByPlaceholderText("Version")).toBeInTheDocument();
-        expect(screen.getByPlaceholderText("Bugs found")).toBeInTheDocument();
-        expect(screen.getByPlaceholderText("File Path")).toBeInTheDocument();
+        expect(within(rows[0]).getByPlaceholderText("Date Time")).toBeInTheDocument();
+        expect(within(rows[0]).getByPlaceholderText("DBMS")).toBeInTheDocument();
+        expect(within(rows[0]).getByPlaceholderText("Version")).toBeInTheDocument();
+        expect(within(rows[0]).getByPlaceholderText("Bugs found")).toBeInTheDocument();
+        expect(within(rows[0]).getByPlaceholderText("File Path")).toBeInTheDocument();
     });
 
     test("displays correct data in table", () => {
         render(<HistoryTable rows={mockRows} />);
+        const table = screen.getByRole('table'); 
+        const rows = within(table).getAllByRole('row');
+       
+        expect(rows.length).toBe(mockRows.length + 1); // +1 for header row
+       
+        expect(within(rows[1]).getByText("2025/02/23 10:59:40")).toBeInTheDocument();
+        expect(within(rows[2]).getByText("2025/02/24 10:59:40")).toBeInTheDocument();
+        expect(within(rows[3]).getByText("2025/02/24 10:50:40")).toBeInTheDocument();
 
-        expect(screen.getByText("2025/02/23 10:59:40")).toBeInTheDocument();
-        expect(screen.getByText("2025/02/24 10:59:40")).toBeInTheDocument();
-        expect(screen.getByText("2025/02/24 10:50:40")).toBeInTheDocument();
+        expect(within(rows[1]).getByText("PostgreSQL")).toBeInTheDocument();
+        expect(within(rows[2]).getByText("MySQL")).toBeInTheDocument();
+        expect(within(rows[3]).getByText("DuckDB")).toBeInTheDocument();
 
-        expect(screen.getByText("PostgreSQL")).toBeInTheDocument();
-        expect(screen.getByText("MySQL")).toBeInTheDocument();
-        expect(screen.getByText("DuckDB")).toBeInTheDocument();
+        expect(within(rows[1]).getByText("v1.1.3")).toBeInTheDocument();
+        expect(within(rows[2]).getByText("v1.1.2")).toBeInTheDocument();
+        expect(within(rows[3]).getByText("v1.1.1")).toBeInTheDocument();
 
-        expect(screen.getByText("v1.1.3")).toBeInTheDocument();
-        expect(screen.getByText("v1.1.2")).toBeInTheDocument();
-        expect(screen.getByText("v1.1.1")).toBeInTheDocument();
+        expect(within(rows[1]).getByText("5")).toBeInTheDocument();
+        expect(within(rows[2]).getByText("3")).toBeInTheDocument();
+        expect(within(rows[3]).getByText("2")).toBeInTheDocument();
 
-        expect(screen.getByText("5")).toBeInTheDocument();
-        expect(screen.getByText("3")).toBeInTheDocument();
-        expect(screen.getByText("2")).toBeInTheDocument();
-
-        expect(screen.getByText("/data/logFiles/postgres/db1.json")).toBeInTheDocument();
-        expect(screen.getByText("/data/logFiles/mysql/db2.json")).toBeInTheDocument();
-        expect(screen.getByText("/data/logFiles/duckdb/db3.json")).toBeInTheDocument();
+        expect(within(rows[1]).getByText("/data/logFiles/postgres/db1.json")).toBeInTheDocument();
+        expect(within(rows[2]).getByText("/data/logFiles/mysql/db2.json")).toBeInTheDocument();
+        expect(within(rows[3]).getByText("/data/logFiles/duckdb/db3.json")).toBeInTheDocument();
     });
 
     test("renders 'View Bug Report' link and invalid button 'Invalid File Format' correctly", () => {
