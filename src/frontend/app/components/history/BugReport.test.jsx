@@ -1,6 +1,7 @@
 import React from "react";
-import {render, screen, fireEvent} from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import BugReport from "./BugReport";
+import { vi } from "vitest";
 
 const mockBugs = [
     {
@@ -32,10 +33,15 @@ const mockBugs = [
         ]
     },
 ];
+// Mock the clipboard API
+const mockClipboard = {
+    writeText: vi.fn(), // Mock Function
+};
+global.navigator.clipboard = mockClipboard;
 
 describe("BugReport Component", () => {
     it("renders table with bugs", () => {
-        render(<BugReport rows={mockBugs}/>);
+        render(<BugReport rows={mockBugs} />);
 
         expect(screen.getByText("Severity")).toBeInTheDocument();
         expect(screen.getByText("2")).toBeInTheDocument();
@@ -54,7 +60,7 @@ describe("BugReport Component", () => {
     });
 
     it("opens modal and displays bug details when clicking 'View Error'", () => {
-        render(<BugReport rows={mockBugs}/>);
+        render(<BugReport rows={mockBugs} />);
 
         const viewErrorButton = screen.getAllByText("View Error")[0];
         fireEvent.click(viewErrorButton);
@@ -66,7 +72,7 @@ describe("BugReport Component", () => {
     });
 
     it("closes view error modal when clicking close button", () => {
-        render(<BugReport rows={mockBugs}/>);
+        render(<BugReport rows={mockBugs} />);
 
         fireEvent.click(screen.getAllByText("View Error")[0]);
         expect(screen.getAllByText("Crash on load")[1]).toBeInTheDocument();
@@ -78,7 +84,7 @@ describe("BugReport Component", () => {
     });
 
     it("opens modal and displays bug details when clicking 'View SQL Statement'", () => {
-        render(<BugReport rows={mockBugs}/>);
+        render(<BugReport rows={mockBugs} />);
 
         const viewErrorButton = screen.getAllByText("View SQL Statements")[0];
         fireEvent.click(viewErrorButton);
@@ -87,7 +93,7 @@ describe("BugReport Component", () => {
     });
 
     it("closes SQL Statements model when clicking close button", () => {
-        render(<BugReport rows={mockBugs}/>);
+        render(<BugReport rows={mockBugs} />);
 
         const viewSQLStatementsButton = screen.getAllByText("View SQL Statements")[0];
         fireEvent.click(viewSQLStatementsButton);
@@ -96,5 +102,16 @@ describe("BugReport Component", () => {
         expect(screen.getByText("Copy to Clipboard")).toBeInTheDocument();
         fireEvent.click(screen.getAllByRole("button")[0]);  //index 0 for close, index 1 for Copy to Clipboard
         expect(screen.queryByText("DROP DATABASE IF EXISTS database9;")).not.toBeInTheDocument();
+    });
+
+    it('calls the onClick handler and writes to clipboard when clicked', () => {
+        render(<BugReport rows={mockBugs} />);
+        const viewSQLStatementsButton = screen.getAllByText("View SQL Statements")[0];
+        fireEvent.click(viewSQLStatementsButton);
+        fireEvent.click(screen.getByText('Copy to Clipboard'));
+
+        expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+            mockBugs[0].sql_statements.join("\n")
+        );
     });
 });
