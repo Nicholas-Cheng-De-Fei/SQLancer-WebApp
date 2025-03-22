@@ -21,9 +21,6 @@ public class CLIController {
     /** Sink for streaming log messages. */
     private final Sinks.Many<String> logSink = Sinks.many().multicast().onBackpressureBuffer();
 
-    /** Boolean flag indicating whether logging is currently active. */
-    private boolean loggingActive = false;
-
     /** Output stream that redirects logs to the logSink. */
     private final LogOutputStream logOutputStream;
 
@@ -33,7 +30,7 @@ public class CLIController {
      */
     public CLIController() {
         // Init LogOutputStream with logSink and loggingActive state (initially false)
-        logOutputStream = new LogOutputStream(logSink, loggingActive);
+        logOutputStream = new LogOutputStream(logSink, false);
 
         // Redirect System.out and System.err to the LogOutputStream
         System.setOut(new PrintStream(logOutputStream, true, StandardCharsets.UTF_8));

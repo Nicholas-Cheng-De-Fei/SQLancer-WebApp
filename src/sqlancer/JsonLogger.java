@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -20,7 +21,7 @@ import sqlancer.common.query.Query;
  */
 public final class JsonLogger {
 
-    private static JsonLogger instance = null;
+    private static JsonLogger instance = new JsonLogger();
     private static File jsonFile;
     private static Record record;
     private static ObjectMapper jsonMapper;
@@ -43,9 +44,9 @@ public final class JsonLogger {
     }
 
     public static JsonLogger getInstance() {
-        if (instance == null) {
-            instance = new JsonLogger();
-        }
+        // if (instance == null) {
+        // instance = new JsonLogger();
+        // }
         return instance;
     }
 
@@ -74,10 +75,10 @@ public final class JsonLogger {
         private long totalQueryCount;
 
         @JsonProperty("executions")
-        private final ArrayList<ExecutionInfo> executions;
+        private final List<ExecutionInfo> executions;
 
         @JsonProperty("bugs")
-        private final ArrayList<BugInfo> bugs;
+        private final List<BugInfo> bugs;
 
         Record(LocalDateTime startDateTime) {
             this.startDateTime = startDateTime.format(VARIABLE_FORMATTER);
@@ -210,31 +211,31 @@ public final class JsonLogger {
     private static final class BugInfo {
 
         @JsonProperty("dbms")
-        private String dbms;
+        private final String dbms;
 
         @JsonProperty("version")
-        private String version;
+        private final String version;
 
         @JsonProperty("database")
-        private String database;
+        private final String database;
 
         @JsonProperty("seed")
-        private long seed;
+        private final long seed;
 
         @JsonProperty("title")
-        private String title;
+        private final String title;
 
         @JsonProperty("detected_date_time")
-        private String detectedDateTime;
+        private final String detectedDateTime;
 
         @JsonProperty("severity")
-        private int severity;
+        private final int severity;
 
         @JsonProperty("text")
-        private String text;
+        private final String text;
 
         @JsonProperty("sql_statements")
-        private String[] sqlStatements;
+        private final String[] sqlStatements;
 
         BugInfo(String dbms, StateToReproduce state, String text) {
             this.dbms = dbms;
