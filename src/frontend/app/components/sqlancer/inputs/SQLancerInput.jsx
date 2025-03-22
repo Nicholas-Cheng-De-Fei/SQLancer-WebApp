@@ -3,10 +3,10 @@ import SQLancerDatabaseOptions from "components/sqlancer/inputs/SQLancerDatabase
 import SQLancerGlobalOptions from "components/sqlancer/inputs/SQLancerGlobalOptions";
 import React, {useState} from "react";
 import {Button, Stack} from "@mui/joy";
-import {CloseRounded, PlayArrowRounded} from "@mui/icons-material";
+import {CloseRounded, PlayArrowRounded, Delete} from "@mui/icons-material";
 import SQLancerSelectedCommand from "components/sqlancer/inputs/SQLancerSelectedCommand";
 
-const SQLancerInput = ({setDbmsInMain, commandOptions,
+const SQLancerInput = ({setDbmsInMain, commandOptions, reset0ptions,
                            changeDbmsOptions, changeGlobalOptions, runJava}) => {
     const [isRunning, setIsRunning] = React.useState(false);
     const [buttonDetails, setButtonDetails] = React.useState({
@@ -44,16 +44,24 @@ const SQLancerInput = ({setDbmsInMain, commandOptions,
                     : <Stack direction={"column"} spacing={2}>
                         <SQLancerDatabaseInput setDbmsInMain={setDbmsInMain} changeOptions={changeGlobalOptions}/>
                         <Stack direction={"row"}
-                               spacing={0.5}
                                useFlexGap
+                               spacing={2}
                                sx={{
                                    flexWrap: "wrap",
                                    justifyContent: "flex-start",
                                    width: "70vw",
-                                   alignItems: "flex-start"
+                                   alignItems: "stretch"
                                }}>
                             <SQLancerDatabaseOptions dbms={commandOptions.dbms} changeOptions={changeDbmsOptions}/>
                             <SQLancerGlobalOptions changeOptions={changeGlobalOptions}/>
+                            <Button onClick={reset0ptions}
+                                    size={"lg"}
+                                    variant={"outlined"}
+                                    color={"neutral"}
+                                    startDecorator={<Delete/>}
+                            >
+                                Reset Options
+                            </Button>
                         </Stack>
                     </Stack>
 
