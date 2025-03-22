@@ -36,7 +36,7 @@ jobs:
           java-version: '11'
           cache: 'maven'
       - name: Verify
-        run: mvn -B verify -DskipTests=true
+        run: mvn -e -B verify -DskipTests=true
       - name: Misc Tests
         run: mvn -B '-Dtest=!sqlancer.dbms.**,!sqlancer.qpg.**,!sqlancer.reducer.**' test
       - name: Set up Python
