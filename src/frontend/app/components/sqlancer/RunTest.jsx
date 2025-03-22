@@ -28,6 +28,14 @@ const RunTest = () => {
             // For any output
             eventSource.onmessage = (output) => {
                 const result = JSON.parse(output.data);
+
+                // Extract json filename if present
+                const prefix = "Filename: ";
+                if (result.result.startsWith(prefix)) {
+                    setFilename(result.result.substring(prefix.length).trim());
+                    return; // Prevent adding this line to CLI output
+                }
+
                 setOutput(prev => prev + "\n" + result.result);
                 setLatestOutput(result.result);
 
@@ -45,17 +53,6 @@ const RunTest = () => {
             return () => eventSource.close();
         }
     }, [isRunning]);
-
-    useEffect(() => {
-
-        const prefix = "Filename: ";
-
-        if (latestOutput.startsWith(prefix)) {
-            const result = latestOutput.substring(prefix.length).trim();
-            setFilename(result);
-        }
-
-    }, [latestOutput]);
 
     const toggleSQLancer = async () => {
 
