@@ -147,6 +147,7 @@
             /frontend//*
             /package-lock.json
             /node_modules/**   <!-- Ignore node_modules -->
+            **/**.json
         </excludes>
     </configuration>
         <executions>
