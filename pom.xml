@@ -145,7 +145,7 @@
           <includes>
             src/sqlancer/**  <!-- Format only Java files inside sqlancer/ -->
             src/sqlancer/**/*.java
-            </includes>
+          </includes>
         </configuration>
         <executions>
           <execution>
