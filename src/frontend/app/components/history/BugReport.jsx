@@ -18,12 +18,26 @@ import {
     ListItemDecorator, ListItemContent,
 } from "@mui/joy";
 import ContentPasteIcon from '@mui/icons-material/ContentPaste';
+import {useTestOptions} from "@/app/contexts/testOptionsContext";
+import {useRouter} from "next/navigation";
 
 export default function BugReport({rows}) {
     const [openErrorModal, setOpenErrorModal] = useState(false);
     const [openQueryModal, setOpenQueryModal] = useState(false);
     const [selectedBug, setSelectedBug] = useState(null);
+    const { setCommandOptions } = useTestOptions();
+    const router = useRouter();
 
+    const replicateTest = () => {
+        const newOptions = {
+            dbms: selectedBug.dbms,
+            dbmsOptions: {},
+            globalOptions: {"random-seed": selectedBug.seed }
+        };
+
+        setCommandOptions(newOptions);
+        router.push("/pages/dashboard")
+    }
     return (
         <Box
             variant={"plain"}
@@ -154,17 +168,27 @@ export default function BugReport({rows}) {
                                 </Chip>
                             </Stack>
 
+                            <Stack spacing={2} direction={"row"}>
+                                <Button
+                                    color={"neutral"}
+                                    variant={"outlined"}
+                                    onClick={replicateTest}
+                                    startDecorator={<ContentPasteIcon/>}
+                                >
+                                    Rerun Test with Seed
+                                </Button>
+                                <Button
+                                    color={"neutral"}
+                                    variant={"outlined"}
+                                    onClick={() => {
+                                        navigator.clipboard.writeText(selectedBug.sql_statements.join("\n"))
+                                    }}
+                                    startDecorator={<ContentPasteIcon/>}
+                                >
+                                    Copy to Clipboard
+                                </Button>
+                            </Stack>
 
-                            <Button
-                                color={"neutral"}
-                                variant={"outlined"}
-                                onClick={() => {
-                                    navigator.clipboard.writeText(selectedBug.sql_statements.join("\n"))
-                                }}
-                                startDecorator={<ContentPasteIcon/>}
-                            >
-                                Copy to Clipboard
-                            </Button>
                         </Stack>
 
                         <List>
