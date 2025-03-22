@@ -141,6 +141,14 @@
         <groupId>net.revelc.code.formatter</groupId>
         <artifactId>formatter-maven-plugin</artifactId>
         <version>2.20.0</version>
+<configuration>
+        <excludes>
+            /frontend/   <!-- Exclude all frontend files -->
+            /frontend//*
+            /package-lock.json
+            /node_modules/**   <!-- Ignore node_modules -->
+        </excludes>
+    </configuration>
         <executions>
           <execution>
             <id>eclipseformat</id>
