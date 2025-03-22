@@ -1,13 +1,14 @@
 package sqlancer;
 
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
-
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
 
 /**
  * Spring REST controller to handle CLI log streaming and activation. Redirects system output streams to a stream that
@@ -59,5 +60,4 @@ public class CLIController {
 
         logOutputStream.setLoggingActive(true);
     }
-
 }
