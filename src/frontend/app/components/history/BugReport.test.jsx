@@ -56,7 +56,6 @@ describe("BugReport Component", () => {
 
         expect(rows.length).toBe(mockBugs.length + 1); // +1 for header row
 
-        // Severeity
         expect(within(rows[1]).getByText("2")).toBeInTheDocument();
         expect(within(rows[2]).getByText("1")).toBeInTheDocument();
 
@@ -68,6 +67,8 @@ describe("BugReport Component", () => {
         expect(buttons.length).toBe(4);
         expect(buttons[0]).toHaveTextContent("View Error");
         expect(buttons[1]).toHaveTextContent("View SQL Statements");
+        expect(buttons[2]).toHaveTextContent("View Error");
+        expect(buttons[3]).toHaveTextContent("View SQL Statements");
 
     });
 
