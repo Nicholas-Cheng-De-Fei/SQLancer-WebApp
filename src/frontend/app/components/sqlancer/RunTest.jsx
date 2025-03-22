@@ -4,12 +4,14 @@ import {Box, Divider, Stack, Typography} from '@mui/joy';
 import TestStatisticsFromLog from "@/app/components/sqlancer/outputs/TestStatisticsFromLog";
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
 import SQLancerCLIOutput from "@/app/components/sqlancer/outputs/SQLancerCLIOutput";
+import RealTimeBugReport from "@/app/components/sqlancer/outputs/RealTimeBugReport";
 import {useTestOptions} from "@/app/contexts/testOptionsContext";
 
 const RunTest = () => {
 
     const [output, setOutput] = useState("");
     const [latestOutput, setLatestOutput] = useState("");
+    const [filename, setFilename] = useState("");
     const [isRunning, setIsRunning] = useState(false);
     const { commandOptions, setCommandOptions, resetOptions } = useTestOptions();
 
@@ -24,11 +26,19 @@ const RunTest = () => {
             // For any output
             eventSource.onmessage = (output) => {
                 const result = JSON.parse(output.data);
+
+                // Extract json filename if present
+                const prefix = "Filename: ";
+                if (result.result.startsWith(prefix)) {
+                    setFilename(result.result.substring(prefix.length).trim());
+                    return; // Prevent adding this line to CLI output
+                }
+
                 setOutput(prev => prev + "\n" + result.result);
                 setLatestOutput(result.result);
             };
 
-            // For any errors that occure
+            // For any errors that occur
             eventSource.onerror = (output) => {
                 eventSource.close(); // Close on error
                 if (output.data) {
@@ -142,6 +152,7 @@ const RunTest = () => {
             />
             <Divider/>
             <TestStatisticsFromLog log={latestOutput}/>
+            <RealTimeBugReport filename={filename}/>
             <SQLancerCLIOutput output={output}/>
         </Stack>
     )
