@@ -4,6 +4,7 @@ import "./globals.css";
 import {CssBaseline, CssVarsProvider} from "@mui/joy";
 import theme from "components/ui/Theme";
 import {UserAuthContextProvider} from "@/app/contexts/userContext";
+import {TestOptionsProvider} from "@/app/contexts/testOptionsContext";
 
 export default function RootLayout({ children }) {
   return (
@@ -12,12 +13,14 @@ export default function RootLayout({ children }) {
             <title>SQLancer</title>
         </head>
         <body>
-        <UserAuthContextProvider>
-            <CssVarsProvider theme={theme}>
-                <CssBaseline />
-                {children}
-            </CssVarsProvider>
-        </UserAuthContextProvider>
+        <TestOptionsProvider>
+            <UserAuthContextProvider>
+                <CssVarsProvider theme={theme}>
+                    <CssBaseline />
+                    {children}
+                </CssVarsProvider>
+            </UserAuthContextProvider>
+        </TestOptionsProvider>
         </body>
     </html>
   );

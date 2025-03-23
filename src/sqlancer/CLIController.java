@@ -1,17 +1,18 @@
 package sqlancer;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Sinks;
-
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Sinks;
+
 /**
- * Spring REST controller to handle CLI log streaming and activation.
- * Redirects system output streams to a stream that can be consumed by the client
+ * Spring REST controller to handle CLI log streaming and activation. Redirects system output streams to a stream that
+ * can be consumed by the client
  */
 @RestController
 @RequestMapping("/cli")
@@ -20,19 +21,16 @@ public class CLIController {
     /** Sink for streaming log messages. */
     private final Sinks.Many<String> logSink = Sinks.many().multicast().onBackpressureBuffer();
 
-    /** Boolean flag indicating whether logging is currently active. */
-    private boolean loggingActive = false;
-
     /** Output stream that redirects logs to the logSink. */
     private final LogOutputStream logOutputStream;
 
     /**
-     * Initializes the controller by setting up an output stream for logging.
-     * Redirects System.out and System.err to LogOutputStream.
+     * Initializes the controller by setting up an output stream for logging. Redirects System.out and System.err to
+     * LogOutputStream.
      */
     public CLIController() {
         // Init LogOutputStream with logSink and loggingActive state (initially false)
-        logOutputStream = new LogOutputStream(logSink, loggingActive);
+        logOutputStream = new LogOutputStream(logSink, false);
 
         // Redirect System.out and System.err to the LogOutputStream
         System.setOut(new PrintStream(logOutputStream, true, StandardCharsets.UTF_8));
@@ -59,5 +57,4 @@ public class CLIController {
 
         logOutputStream.setLoggingActive(true);
     }
-
 }

@@ -74,8 +74,6 @@ export const GraphStatistics = ({ parsedEntriesArray, showOptions = true, select
         }
     }, []);
 
-    // console.log("Parsed Entries Array:", parsedEntriesArray);
-
     const chartData =
         parsedEntriesArray.length > 0
             ? {

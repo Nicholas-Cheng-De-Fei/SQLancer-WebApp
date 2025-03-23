@@ -141,6 +141,12 @@
         <groupId>net.revelc.code.formatter</groupId>
         <artifactId>formatter-maven-plugin</artifactId>
         <version>2.20.0</version>
+        <configuration>
+          <includes>
+            src/sqlancer/**  <!-- Format only Java files inside sqlancer/ -->
+            src/sqlancer/**/*.java
+          </includes>
+        </configuration>
         <executions>
           <execution>
             <id>eclipseformat</id>

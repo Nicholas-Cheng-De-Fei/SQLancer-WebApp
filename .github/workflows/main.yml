@@ -5,18 +5,18 @@ on:
     branches:
       - main
     paths:
-      - 'src/**'
-      - 'test/**'
-      - '.github/workflows/*.yml'
-      - 'pom.xml'
+      - "src/**"
+      - "test/**"
+      - ".github/workflows/*.yml"
+      - "pom.xml"
   pull_request:
     branches:
       - main
     paths:
-      - 'src/**'
-      - 'test/**'
-      - '.github/workflows/*.yml'
-      - 'pom.xml'
+      - "src/**"
+      - "test/**"
+      - ".github/workflows/*.yml"
+      - "pom.xml"
 
 jobs:
   misc:
@@ -24,15 +24,19 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Verify
         run: mvn -B verify -DskipTests=true
       - name: Misc Tests
@@ -40,23 +44,49 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.10'
+          python-version: "3.10"
       - name: Naming Convention Tests
         run: python src/check_names.py
+  npmTest:
+    name: Frontend Tests
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: ./src/frontend # Ensures commands run in the frontend directory
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4 # Updated from v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20.x"
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Frontend Tests
+        run: npm test
 
   citus:
     name: DBMS Tests (Citus)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Set up Citus
@@ -96,15 +126,19 @@ jobs:
     name: DBMS Tests (CnosDB)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Set up ClickHouse
@@ -122,15 +156,19 @@ jobs:
     name: DBMS Tests (ClickHouse)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Set up ClickHouse
@@ -151,15 +189,19 @@ jobs:
     name: DBMS Tests (CockroachDB)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Set up CockroachDB
@@ -179,15 +221,19 @@ jobs:
     name: QPG Tests (CockroachDB)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Set up CockroachDB
@@ -213,15 +259,19 @@ jobs:
           - 8000:8000
           - 3307:3307
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Run Tests
@@ -234,7 +284,7 @@ jobs:
     name: DBMS Tests (DataFusion)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
       - name: Set up Rust
@@ -249,9 +299,9 @@ jobs:
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Run Tests
@@ -263,15 +313,19 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build
         run: mvn -B package -DskipTests=true
       - name: DuckDB Tests
@@ -283,15 +337,19 @@ jobs:
     name: DBMS Tests (H2)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Run Tests
@@ -301,15 +359,19 @@ jobs:
     name: DBMS Tests (HSQLB)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Run Tests
@@ -330,15 +392,19 @@ jobs:
         options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=10
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Create SQLancer User
@@ -350,7 +416,7 @@ jobs:
     name: DBMS Tests (Materialize)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
       - name: Set up Materialize
@@ -363,9 +429,9 @@ jobs:
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Run Tests
@@ -378,7 +444,7 @@ jobs:
     name: QPG Tests (Materialize)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
       - name: Set up Materialize
@@ -391,9 +457,9 @@ jobs:
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Run Tests
@@ -413,15 +479,19 @@ jobs:
           - 3306:3306
         options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=10
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Create SQLancer user
@@ -436,15 +506,19 @@ jobs:
     name: DBMS Tests (OceanBase)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Set up OceanBase
@@ -461,22 +535,22 @@ jobs:
     name: DBMS Tests (PostgreSQL)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
       - name: Set up PostgreSQL
         uses: harmon758/postgresql-action@v1.0.0
         with:
-          postgresql version: '12'
-          postgresql user: 'sqlancer'
-          postgresql password: 'sqlancer'
-          postgresql db: 'test'
+          postgresql version: "12"
+          postgresql user: "sqlancer"
+          postgresql password: "sqlancer"
+          postgresql db: "test"
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Run Tests
@@ -490,15 +564,19 @@ jobs:
     name: DBMS Tests (Presto)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Set up Presto
         run: |
           docker pull prestodb/presto:latest
@@ -517,15 +595,19 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build
         run: mvn -B package -DskipTests=true
       - name: SQLite Tests
@@ -539,15 +621,19 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build
         run: mvn -B package -DskipTests=true
       - name: SQLite Tests for QPG
@@ -558,15 +644,19 @@ jobs:
     name: DBMS Tests (TiDB)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Set up TiDB
@@ -585,15 +675,19 @@ jobs:
     name: QPG Tests (TiDB)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Set up TiDB
@@ -610,15 +704,19 @@ jobs:
     name: DBMS Tests (YugabyteDB)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build SQLancer
         run: mvn -B package -DskipTests=true
       - name: Set up Yugabyte
@@ -643,9 +741,9 @@ jobs:
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: install mysql client
         run: |
           sudo apt update
@@ -679,15 +777,19 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4 # Updated from v3
         with:
           fetch-depth: 0
+      - name: Install Maven
+        run: |
+          sudo apt-get update
+          sudo apt-get install maven -y
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '11'
-          cache: 'maven'
+          distribution: "temurin"
+          java-version: "11"
+          cache: "maven"
       - name: Build
         run: mvn -B package -DskipTests=true
       - name: Run Tests

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 export default function Home() {
-  const [cliOutput, setCliOutput] = useState(''); 
+  const [cliOutput, setCliOutput] = useState('');
   const [isRunning, setIsRunning] = useState(false);
 
 
@@ -109,6 +109,6 @@ $ Stopped! Press start to run again!
         </main>
       </div>
     </div>
-    
+
   );
 }
