@@ -78,7 +78,7 @@ export async function GET() {
         return Response.json(response);
     }
 }
-  
+
 // Function to launch SQLancer
 async function launchSQLancer(args) {
 
