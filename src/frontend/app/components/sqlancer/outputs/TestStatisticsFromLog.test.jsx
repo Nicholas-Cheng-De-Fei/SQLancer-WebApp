@@ -40,7 +40,7 @@ describe("Log check", () => {
         });
     });
     describe("when transitioning logs", () => {
-        it("does not remove statistics if next log is invalid", () => {
+        it("removes statistics if next log is invalid", () => {
 
             const { rerender } = render(
                 <TestStatistics
@@ -50,11 +50,11 @@ describe("Log check", () => {
 
             rerender(<TestStatistics log={""} />)
 
-            expect(screen.getByText("172067 total queries")).toBeInTheDocument();
-            expect(screen.getByText("34379 queries/second")).toBeInTheDocument();
-            expect(screen.getByText("98% successful statements")).toBeInTheDocument();
-            expect(screen.getByText("0.8/s dbs")).toBeInTheDocument();
-            expect(screen.getByText("0 shut down")).toBeInTheDocument();
+            expect(screen.queryByText("172067 total queries")).not.toBeInTheDocument();
+            expect(screen.queryByText("34379 queries/second")).not.toBeInTheDocument();
+            expect(screen.queryByText("98% successful statements")).not.toBeInTheDocument();
+            expect(screen.queryByText("0.8/s dbs")).not.toBeInTheDocument();
+            expect(screen.queryByText("0 shut down")).not.toBeInTheDocument();
         });
         it("changes statistics if next log is valid", () => {
 
@@ -100,10 +100,13 @@ describe("Colour check", () => {
                 </CssVarsProvider>
             );
 
-            // Get the initial element and compute its style
+            // Check Throughout Color
             let element = screen.getByText(/queries\/second/i).closest('div');
-
             expect(element).toHaveStyle(`background-color: var(--joy-palette-success-500)`);
+
+            // Check Statement Color
+            let element_statement = screen.getByText(/\% successful statements/).closest('div');
+            expect(element_statement).toHaveStyle(`background-color: var(--joy-palette-success-500)`);
         });
         it("renders warning correctly", async () => {
             const { rerender } = render(
@@ -111,18 +114,21 @@ describe("Colour check", () => {
                     <ThemeWrapper>
                         {(theme) => (
                             <TestStatistics
-                                log={"[2025/02/12 00:22:10] Executed 172067 queries (8000 queries/s; 0.80/s dbs, " +
-                                    "successful statements: 98%). Threads shut down: 0.\n"}
+                                log={"[2025/02/12 00:22:10] Executed 172067 queries (500 queries/s; 0.80/s dbs, " +
+                                    "successful statements: 70%). Threads shut down: 0.\n"}
                             />
                         )}
                     </ThemeWrapper>
                 </CssVarsProvider>
             );
 
-            // Get the initial element and compute its style
+            // Check Throughput Color
             let element = screen.getByText(/queries\/second/i).closest('div');
-
             expect(element).toHaveStyle(`background-color: var(--joy-palette-warning-500)`);
+
+            // Check Statement Color
+            let element_statement = screen.getByText(/\% successful statements/).closest('div');
+            expect(element_statement).toHaveStyle(`background-color: var(--joy-palette-warning-500)`);
         });
         it("renders danger correctly", async () => {
             const { rerender } = render(
@@ -138,10 +144,13 @@ describe("Colour check", () => {
                 </CssVarsProvider>
             );
 
-            // Get the initial element and compute its style
+            // Check Throughput Color
             let element = screen.getByText(/queries\/second/i).closest('div');
-
             expect(element).toHaveStyle(`background-color: var(--joy-palette-danger-500)`);
+
+            // Check Statement Color
+            let element_statement = screen.getByText(/\% successful statements/).closest('div');
+            expect(element_statement).toHaveStyle(`background-color: var(--joy-palette-danger-500)`);
         });
     })
 
@@ -183,7 +192,7 @@ describe("Colour check", () => {
                     <ThemeWrapper>
                         {(theme) => (
                             <TestStatistics
-                                log={"[2025/02/12 00:22:10] Executed 172067 queries (8000 queries/s; 0.80/s dbs, " +
+                                log={"[2025/02/12 00:22:10] Executed 172067 queries (500 queries/s; 0.80/s dbs, " +
                                     "successful statements: 98%). Threads shut down: 0.\n"}
                             />
                         )}
@@ -191,7 +200,7 @@ describe("Colour check", () => {
                 </CssVarsProvider>
             );
 
-            let element = screen.getByText(/queries\/second/i).closest('div')
+            let element = screen.getByText(/queries\/second/i).closest('div');
             expect(element).toHaveStyle(`background-color: var(--joy-palette-warning-500)`);
 
             rerender(
@@ -209,7 +218,6 @@ describe("Colour check", () => {
 
             // Get the initial element and compute its style
             element = screen.getByText(/queries\/second/i).closest('div');
-
             expect(element).toHaveStyle(`background-color: var(--joy-palette-success-500)`);
         });
     })
