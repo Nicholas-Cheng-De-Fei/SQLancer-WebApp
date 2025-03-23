@@ -47,7 +47,7 @@ const RegisterInput = () => {
             handleRegistrationError("missing inputs")
         } else {
             try {
-                // Add the user ao firebase auth
+                // Add the user to firebase auth
                 await executeRegisterWithEmailAndPassword(userName, email, password, role);
                 setErrorMessage(null);
                 setRegisterSuccess(true);
