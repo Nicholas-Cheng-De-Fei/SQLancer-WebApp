@@ -1,32 +1,53 @@
-"use client"
+"use client";
 
-import {Select, Option, Stack, Input, Chip} from "@mui/joy";
-import options from "data/options/dbmsOptions.json"
-import {useEffect, useState} from "react";
+import { Select, Option, Stack, Input, Chip } from "@mui/joy";
+import { useEffect } from "react";
+import { useTestOptions } from "@/app/contexts/testOptionsContext";
+import options from "data/options/dbmsOptions.json";
 
-const SQLancerDatabaseInput = ({setDbmsInMain, changeOptions}) => {
-    const dbmsList = Object.keys(options)
-    const [dbms, setDbms] = useState(dbmsList[0])
-    const [dbmsOptions, setDbmsOptions] = useState(
-        {port: options[dbms].default_port, host: options[dbms].default_host}
-    )
+const SQLancerDatabaseInput = ({ setDbmsInMain }) => {
+    const dbmsList = Object.keys(options);
 
+    // Get test options context
+    const { commandOptions, setCommandOptions } = useTestOptions();
+
+    // Extract dbms and dbmsOptions from context
+    const { dbms, dbmsOptions } = commandOptions;
+
+    // Update dbms in the main state when it changes
     useEffect(() => {
-        setDbmsInMain(dbms)
+        if (dbms) {
+            setDbmsInMain(dbms);
+        }
     }, [dbms]);
 
     const changeDbms = (newDBMS) => {
-        setDbms(newDBMS);
-        setDbmsOptions({
-            port: options[newDBMS].default_port,
-            host: options[newDBMS].default_host
-        });
-        setDbmsInMain(newDBMS)
-    }
+        if (!newDBMS) return;
+
+        // Update context state
+        setCommandOptions(prev => ({
+            ...prev,
+            dbms: newDBMS,
+            dbmsOptions: {}
+        }));
+
+        // Notify parent component
+        setDbmsInMain(newDBMS);
+    };
+
+    const changeOptions = (name, value) => {
+        setCommandOptions(prev => ({
+            ...prev,
+            dbmsOptions: {
+                ...prev.dbmsOptions,
+                [name]: value // Update port or host dynamically
+            }
+        }));
+    };
 
     return (
         <Stack
-            direction={"row"}
+            direction="row"
             spacing={1}
             sx={{
                 justifyContent: "flex-start",
@@ -35,51 +56,38 @@ const SQLancerDatabaseInput = ({setDbmsInMain, changeOptions}) => {
                 flexWrap: "wrap"
             }}
             useFlexGap
-
         >
             <Select
                 placeholder="Choose one…"
                 size="lg"
                 variant="outlined"
-                value={dbms}
+                value={dbms || ""}
                 onChange={(event, newValue) => changeDbms(newValue)}
             >
-                {
-                    dbmsList.map(item => {
-                        return <Option value={item} key={item}>{item}</Option>
-                    })
-                }
+                {dbmsList.map(item => (
+                    <Option value={item} key={item}>{item}</Option>
+                ))}
             </Select>
-            <Stack direction={"row"}
-                   spacing={1}>
-                <Chip
-                variant={"solid"}
-                >
-                    Host
-                </Chip>
+
+            <Stack direction="row" spacing={1}>
+                <Chip variant="solid">Host</Chip>
                 <Input
-                    size={"sm"}
-                    placeholder={dbmsOptions.host}
-                    onChange={(event) => changeOptions("host", event.target.value)}
+                    size="sm"
+                    value={dbmsOptions.host || ""}
+                    onChange={(event) => changeOptions("host", event.target.value)} // Update host in context
                 />
             </Stack>
 
-            <Stack direction={"row"}
-            spacing={1}>
-                <Chip
-                    variant={"solid"}
-                >
-                    Port
-                </Chip>
+            <Stack direction="row" spacing={1}>
+                <Chip variant="solid">Port</Chip>
                 <Input
-                    size={"sm"}
-                    placeholder={dbmsOptions.port}
-                    onChange={(event, newValue) => changeOptions("port", event.target.value)}
+                    size="sm"
+                    value={dbmsOptions.port || ""}
+                    onChange={(event) => changeOptions("port", event.target.value)} // Update port in context
                 />
             </Stack>
         </Stack>
-
-    )
-}
+    );
+};
 
 export default SQLancerDatabaseInput;

@@ -5,6 +5,7 @@ import TestStatisticsFromLog from "@/app/components/sqlancer/outputs/TestStatist
 import SQLancerInput from "components/sqlancer/inputs/SQLancerInput";
 import SQLancerCLIOutput from "@/app/components/sqlancer/outputs/SQLancerCLIOutput";
 import RealTimeBugReport from "@/app/components/sqlancer/outputs/RealTimeBugReport";
+import {useTestOptions} from "@/app/contexts/testOptionsContext";
 
 const RunTest = () => {
 
@@ -12,11 +13,8 @@ const RunTest = () => {
     const [latestOutput, setLatestOutput] = useState("");
     const [filename, setFilename] = useState("");
     const [isRunning, setIsRunning] = useState(false);
-    const [commandOptions, setCommandOptions] = useState({
-        dbms: "",
-        globalOptions: {},
-        dbmsOptions: {}
-    })
+    const { commandOptions, setCommandOptions, resetOptions } = useTestOptions();
+
 
     useEffect(() => {
         // Only if we are running SQLancer then we will start the stream
@@ -28,9 +26,16 @@ const RunTest = () => {
             // For any output
             eventSource.onmessage = (output) => {
                 const result = JSON.parse(output.data);
+
+                // Extract json filename if present
+                const prefix = "Filename: ";
+                if (result.result.startsWith(prefix)) {
+                    setFilename(result.result.substring(prefix.length).trim());
+                    return; // Prevent adding this line to CLI output
+                }
+
                 setOutput(prev => prev + "\n" + result.result);
                 setLatestOutput(result.result);
-
             };
 
             // For any errors that occur
@@ -45,17 +50,6 @@ const RunTest = () => {
             return () => eventSource.close();
         }
     }, [isRunning]);
-
-    useEffect(() => {
-
-        const prefix = "Filename: ";
-
-        if (latestOutput.startsWith(prefix)) {
-            const result = latestOutput.substring(prefix.length).trim();
-            setFilename(result);
-        }
-
-    }, [latestOutput]);
 
     const toggleSQLancer = async () => {
 
@@ -82,14 +76,18 @@ const RunTest = () => {
     };
 
     const setDbms = (dbms) => {
-        setCommandOptions({dbms: dbms, globalOptions: {}, dbmsOptions: {}});
+        setCommandOptions((prevOptions) => ({
+            ...prevOptions, // Preserve existing options
+            dbms: dbms,     // Update only the dbms field
+            // You can also keep the current globalOptions and dbmsOptions
+        }));
     };
 
     const changeGlobalOptions = (name, value) => {
         setCommandOptions((prevOptions) => ({
             ...prevOptions,
             globalOptions: Object.fromEntries(
-                Object.entries({...prevOptions.globalOptions, [name]: value})
+                Object.entries({ ...prevOptions.globalOptions, [name]: value })
                     .filter(([_, v]) => v !== "") // Remove key if value is empty
             )
         }));
@@ -99,7 +97,7 @@ const RunTest = () => {
         setCommandOptions((prevOptions) => ({
             ...prevOptions,
             dbmsOptions: Object.fromEntries(
-                Object.entries({...prevOptions.dbmsOptions, [name]: value})
+                Object.entries({ ...prevOptions.dbmsOptions, [name]: value })
                     .filter(([_, v]) => v !== "") // Remove key if value is empty
             )
         }));
@@ -149,6 +147,7 @@ const RunTest = () => {
                            changeGlobalOptions={changeGlobalOptions}
                            changeDbmsOptions={changeDbmsOptions}
                            runJava={toggleSQLancer}
+                           reset0ptions={resetOptions}
                            commandOptions={commandOptions}
             />
             <Divider/>
