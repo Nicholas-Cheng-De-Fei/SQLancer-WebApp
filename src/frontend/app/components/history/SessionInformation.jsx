@@ -1,6 +1,7 @@
 import {Stack, Typography} from "@mui/joy";
+import {FIRESTORE_NOT_FOUND_MSG} from "@/app/pages/ViewReport/page";
 
-const SessionInformation = ({data, filePath}) => {
+const SessionInformation = ({data, filePath, firestorePath}) => {
     return (
         <Stack
             sx={{
@@ -17,8 +18,23 @@ const SessionInformation = ({data, filePath}) => {
             >
                 <Stack>
                     <Typography>
-                        {filePath}
+                        <b>Local Location:</b> {filePath}
                     </Typography>
+                    {(() => {
+                        if (firestorePath === FIRESTORE_NOT_FOUND_MSG) {
+                            return (
+                                <Typography>
+                                    <b>Firestore Location:</b> <span style={{color: 'red'}}>{firestorePath}</span>
+                                </Typography>
+                            )
+                        } else if (firestorePath !== "") {
+                            return (
+                                <Typography>
+                                    <b>Firestore Location:</b> <span style={{color: 'green'}}>{firestorePath}</span>
+                                </Typography>
+                            )
+                        }
+                    })()}
                     <Typography level={"h1"}>
                         {data.dbms}
                     </Typography>

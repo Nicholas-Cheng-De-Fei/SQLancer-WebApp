@@ -4,13 +4,13 @@ import React, {useState, useEffect, Suspense} from "react";
 import {useSearchParams} from "next/navigation";
 import BugTable from "components/history/BugTable";
 import SessionInformation from "components/history/SessionInformation";
-import {Button, Stack, Modal, Box, Typography} from "@mui/joy";
+import {Button, Stack} from "@mui/joy";
 import SessionStatistics from "components/history/SessionStatistics";
 import {downloadJSON, downloadPDF} from "@/app/utils/export";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import { UserAuthContext } from "@/app/contexts/userContext";
-import {addBugReport} from "@/app/firebase/firestore";
+import {UserAuthContext} from "@/app/contexts/userContext";
+import {addBugReport, retrieveBugReport} from "@/app/firebase/firestore";
 
 export default function Home() {
     return (
@@ -20,22 +20,33 @@ export default function Home() {
     )
 }
 
+export const FIRESTORE_NOT_FOUND_MSG = "Firestore report not found! Please upload to Firestore again.";
+
 export function ViewReport() {
+    async function writeDir(filePath, data) {
+        try {
+            const response = await fetch(`/api/DirectoryWriter?path=${'/public' + filePath}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
 
-    const [open, setOpen] = useState(false);
-    const [modalContent, setModalContent] = useState("");
-    const handleOpen = (content) => {
-        setModalContent(content);
-        setOpen(true);
-    };
+            if (!response.ok) {
+                throw new Error(`Failed to write to ${filePath}`);
+            }
 
-    const handleClose = () => {
-        setOpen(false);
-        setModalContent("");
-    };
+            return await response.json();
+        } catch (error) {
+            console.error('Error writing files:', error);
+            return null;
+        }
+    }
 
     const filePath = useSearchParams().get("filePath");
-    const { userID, userName, isLoggedIn } = UserAuthContext();
+    const [firestorePath, setFirestorePath] = useState("");
+    const {userID, userName, isLoggedIn} = UserAuthContext();
     const [data, setData] = useState({
         "start_date_time": "1970/01/01 00:00:00",
         "dbms": "-",
@@ -52,6 +63,17 @@ export function ViewReport() {
             const response = await fetch(filePath);
             const json = await response.json();
             setData(json);
+
+            if (json.hasOwnProperty("report_id")) {
+                const firestoreReport = await retrieveBugReport(json.dbms, json.report_id);
+
+                if (firestoreReport) {
+                    setFirestorePath(firestoreReport.ref.path);
+                    setData(firestoreReport.data());
+                } else {
+                    setFirestorePath(FIRESTORE_NOT_FOUND_MSG);
+                }
+            }
         } catch (error) {
             console.log(error);
         }
@@ -84,13 +106,15 @@ export function ViewReport() {
                     justifyContent: "flex-end"
                 }}
             >
-                {(data.bug_count > 0 && isLoggedIn)?
+                {(data.bug_count > 0 && isLoggedIn) ?
                     <Button onClick={async () => {
-                        const message = addBugReport(userID, userName, data);
-                        handleOpen(await message);
+                        const document = await addBugReport(userID, userName, data);
+                        setFirestorePath(document.path);
+                        await writeDir(filePath, data);
                     }}
                             variant="outlined"
                             startDecorator={<CloudUploadIcon/>}
+                            disabled={!(firestorePath === "" || firestorePath === FIRESTORE_NOT_FOUND_MSG)}
                     >
                         Upload to Firestore
                     </Button>
@@ -113,30 +137,9 @@ export function ViewReport() {
                     Export as JSON
                 </Button>
             </Stack>
-            <SessionInformation data={data} filePath={filePath}/>
+            <SessionInformation data={data} filePath={filePath} firestorePath={firestorePath}/>
             <SessionStatistics data={data}/>
             <BugTable data={data}/>
-
-            <Modal open={open} onClose={handleClose}>
-                <Box
-                    sx={{
-                        position: 'absolute',
-                        top: '50%',
-                        left: '50%',
-                        transform: 'translate(-50%, -50%)',
-                        width: 500,
-                        padding: 2,
-                        backgroundColor: 'white',
-                        borderRadius: 1,
-                    }}
-                >
-                    <Typography level="h5">{modalContent}</Typography>
-                    <Button onClick={handleClose} color="danger" sx={{ mt: 2 }}>
-                        Close
-                    </Button>
-                </Box>
-            </Modal>
-
         </Stack>
     );
 }
