@@ -27,7 +27,7 @@ export async function retrieveBugReport(dbms, report_id) {
     const docSnap = await getDoc(docRef);
 
     if (docSnap.exists()) {
-        return docSnap;
+        return docSnap.data();
     } else {
         return null;
     }

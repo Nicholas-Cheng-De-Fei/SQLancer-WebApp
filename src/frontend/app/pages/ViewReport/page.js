@@ -11,6 +11,9 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import {UserAuthContext} from "@/app/contexts/userContext";
 import {addBugReport, retrieveBugReport} from "@/app/firebase/firestore";
+import AlertStack from "components/history/AlertStack";
+
+const MISSING_REPORT_MSG = "The report is missing in Firestore! Upload the report to Firestore again.";
 
 export default function Home() {
     return (
@@ -19,8 +22,6 @@ export default function Home() {
         </Suspense>
     )
 }
-
-export const FIRESTORE_NOT_FOUND_MSG = "Firestore report not found! Please upload to Firestore again.";
 
 export function ViewReport() {
     async function writeDir(filePath, data) {
@@ -44,8 +45,9 @@ export function ViewReport() {
         }
     }
 
+    const [alerts, setAlerts] = useState(new Set());
     const filePath = useSearchParams().get("filePath");
-    const [firestorePath, setFirestorePath] = useState("");
+    const [isFound, setIsFound] = useState(true);
     const {userID, userName, isLoggedIn} = UserAuthContext();
     const [data, setData] = useState({
         "start_date_time": "1970/01/01 00:00:00",
@@ -67,11 +69,12 @@ export function ViewReport() {
             if (json.hasOwnProperty("report_id")) {
                 const firestoreReport = await retrieveBugReport(json.dbms, json.report_id);
 
-                if (firestoreReport) {
-                    setFirestorePath(firestoreReport.ref.path);
-                    setData(firestoreReport.data());
+                if (firestoreReport !== null) {
+                    setData(firestoreReport);
+                    setIsFound(true);
                 } else {
-                    setFirestorePath(FIRESTORE_NOT_FOUND_MSG);
+                    setIsFound(false);
+                    alerts.add(MISSING_REPORT_MSG);
                 }
             }
         } catch (error) {
@@ -87,6 +90,7 @@ export function ViewReport() {
                 console.error("Error fetching data:", error);
             }
         }
+
         fetchData();
     }, []);
 
@@ -106,19 +110,31 @@ export function ViewReport() {
                     justifyContent: "flex-end"
                 }}
             >
-                {(data.bug_count > 0 && isLoggedIn) ?
-                    <Button onClick={async () => {
-                        const document = await addBugReport(userID, userName, data);
-                        setFirestorePath(document.path);
-                        await writeDir(filePath, data);
-                    }}
-                            variant="outlined"
-                            startDecorator={<CloudUploadIcon/>}
-                            disabled={!(firestorePath === "" || firestorePath === FIRESTORE_NOT_FOUND_MSG)}
-                    >
-                        Upload to Firestore
-                    </Button>
-                    : null
+                {
+                    (() => {
+                        if ((data.bug_count > 0 && isLoggedIn && isFound)) {
+                            return <Button
+                                variant="outlined"
+                                startDecorator={<CloudUploadIcon/>}
+                                disabled={true}
+                            >
+                                Uploaded
+                            </Button>
+                        } else if (data.bug_count > 0 && isLoggedIn) {
+                            return <Button onClick={async () => {
+                                await addBugReport(userID, userName, data);
+                                await writeDir(filePath, data);
+                                setIsFound(true);
+                            }}
+                                           variant="outlined"
+                                           startDecorator={<CloudUploadIcon/>}
+                            >
+                                Upload to Firestore
+                            </Button>
+                        } else {
+                            return null;
+                        }
+                    })()
                 }
 
                 <Button onClick={() =>
@@ -137,9 +153,20 @@ export function ViewReport() {
                     Export as JSON
                 </Button>
             </Stack>
-            <SessionInformation data={data} filePath={filePath} firestorePath={firestorePath}/>
+            <SessionInformation data={data} filePath={filePath}/>
             <SessionStatistics data={data}/>
             <BugTable data={data}/>
+            <Stack
+                direction={"row"}
+                sx={{
+                    bottom: '20px',
+                    right: '20px',
+                    position: 'fixed',
+                    zIndex: Number.MAX_SAFE_INTEGER,
+                }}
+            >
+                <AlertStack alerts={[...alerts]} setAlerts={setAlerts}/>
+            </Stack>
         </Stack>
     );
 }
