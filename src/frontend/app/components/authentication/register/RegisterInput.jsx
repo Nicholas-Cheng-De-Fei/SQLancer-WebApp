@@ -3,7 +3,7 @@ import Link from "next/link";
 import {Alert, Box, Button, Input, Option, Select, Stack, Typography} from "@mui/joy";
 import Check from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import {execureRegisterWithEmailAndPassword} from "@/app/firebase/firebaseauth";
+import {executeRegisterWithEmailAndPassword} from "@/app/firebase/firebaseauth";
 
 const RegisterInput = () => {
 
@@ -47,8 +47,8 @@ const RegisterInput = () => {
             handleRegistrationError("missing inputs")
         } else {
             try {
-                // Add the user ao firebase auth
-                await execureRegisterWithEmailAndPassword(userName, email, password, role);
+                // Add the user to firebase auth
+                await executeRegisterWithEmailAndPassword(userName, email, password, role);
                 setErrorMessage(null);
                 setRegisterSuccess(true);
                 // Navigate back to the login page

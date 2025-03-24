@@ -7,7 +7,13 @@ import SessionInformation from "components/history/SessionInformation";
 import {Button, Stack} from "@mui/joy";
 import SessionStatistics from "components/history/SessionStatistics";
 import {downloadJSON, downloadPDF} from "@/app/utils/export";
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import {UserAuthContext} from "@/app/contexts/userContext";
+import {addBugReport, retrieveBugReport} from "@/app/firebase/firestore";
+import AlertStack from "components/history/AlertStack";
+
+const MISSING_REPORT_MSG = "The report is missing in Firestore! Upload the report to Firestore again.";
 
 export default function Home() {
     return (
@@ -18,8 +24,31 @@ export default function Home() {
 }
 
 export function ViewReport() {
+    async function writeDir(filePath, data) {
+        try {
+            const response = await fetch(`/api/DirectoryWriter?path=${'/public' + filePath}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
 
+            if (!response.ok) {
+                throw new Error(`Failed to write to ${filePath}`);
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error('Error writing files:', error);
+            return null;
+        }
+    }
+
+    const [alerts, setAlerts] = useState(new Set());
     const filePath = useSearchParams().get("filePath");
+    const [isFound, setIsFound] = useState(null);
+    const {userID, userName, isLoggedIn} = UserAuthContext();
     const [data, setData] = useState({
         "start_date_time": "1970/01/01 00:00:00",
         "dbms": "-",
@@ -36,6 +65,18 @@ export function ViewReport() {
             const response = await fetch(filePath);
             const json = await response.json();
             setData(json);
+
+            if (json.hasOwnProperty("report_id")) {
+                const firestoreReport = await retrieveBugReport(json.dbms, json.report_id);
+
+                if (firestoreReport !== null) {
+                    setData(firestoreReport);
+                    setIsFound(true);
+                } else {
+                    setIsFound(false);
+                    alerts.add(MISSING_REPORT_MSG);
+                }
+            }
         } catch (error) {
             console.log(error);
         }
@@ -49,13 +90,14 @@ export function ViewReport() {
                 console.error("Error fetching data:", error);
             }
         }
+
         fetchData();
     }, []);
 
     return (
         <Stack
             sx={{
-                width:"70vw",
+                width: "70vw",
                 margin: "0 auto",
                 alignItems: "flexStart"
             }}
@@ -68,6 +110,33 @@ export function ViewReport() {
                     justifyContent: "flex-end"
                 }}
             >
+                {
+                    (() => {
+                        if ((data.bug_count > 0 && isLoggedIn && isFound)) {
+                            return <Button
+                                variant="outlined"
+                                startDecorator={<CloudUploadIcon/>}
+                                disabled={true}
+                            >
+                                Uploaded
+                            </Button>
+                        } else if (data.bug_count > 0 && isLoggedIn) {
+                            return <Button onClick={async () => {
+                                await addBugReport(userID, userName, data);
+                                await writeDir(filePath, data);
+                                setIsFound(true);
+                            }}
+                                           variant="outlined"
+                                           startDecorator={<CloudUploadIcon/>}
+                            >
+                                Upload to Firestore
+                            </Button>
+                        } else {
+                            return null;
+                        }
+                    })()
+                }
+
                 <Button onClick={() =>
                     downloadPDF(`/pdf?filePath=${encodeURIComponent(filePath)}`)}
                         variant="outlined"
@@ -87,6 +156,17 @@ export function ViewReport() {
             <SessionInformation data={data} filePath={filePath}/>
             <SessionStatistics data={data}/>
             <BugTable data={data}/>
+            <Stack
+                direction={"row"}
+                sx={{
+                    bottom: '20px',
+                    right: '20px',
+                    position: 'fixed',
+                    zIndex: Number.MAX_SAFE_INTEGER,
+                }}
+            >
+                <AlertStack alerts={[...alerts]} setAlerts={setAlerts}/>
+            </Stack>
         </Stack>
     );
 }
