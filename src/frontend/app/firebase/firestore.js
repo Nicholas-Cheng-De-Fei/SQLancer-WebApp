@@ -9,7 +9,7 @@ export async function addUserRoles(user) {
 };
 
 // Retrieve the document containing the user role
-// In fire store the uid will be the document name
+// In firestore the uid will be the document name
 export async function retrieveUserRole(user) {
     const docRef = doc(db, "users", user);
     const docSnap = await getDoc(docRef);
@@ -21,3 +21,8 @@ export async function retrieveUserRole(user) {
         return null;
     }
 };
+
+// Retrieve all global bug reports
+export async function retrieveGlobalBugReports() {
+    
+}
