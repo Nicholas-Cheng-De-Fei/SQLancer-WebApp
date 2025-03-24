@@ -47,7 +47,7 @@ export function ViewReport() {
 
     const [alerts, setAlerts] = useState(new Set());
     const filePath = useSearchParams().get("filePath");
-    const [isFound, setIsFound] = useState(true);
+    const [isFound, setIsFound] = useState(null);
     const {userID, userName, isLoggedIn} = UserAuthContext();
     const [data, setData] = useState({
         "start_date_time": "1970/01/01 00:00:00",
