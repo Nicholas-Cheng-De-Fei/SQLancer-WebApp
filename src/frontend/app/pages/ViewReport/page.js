@@ -47,7 +47,7 @@ export function ViewReport() {
 
     const [alerts, setAlerts] = useState(new Set());
     const filePath = useSearchParams().get("filePath");
-    const [isFound, setIsFound] = useState(null);
+    const [isFound, setIsFound] = useState(false);
     const {userID, userName, isLoggedIn} = UserAuthContext();
     const [data, setData] = useState({
         "start_date_time": "1970/01/01 00:00:00",
@@ -74,7 +74,9 @@ export function ViewReport() {
                     setIsFound(true);
                 } else {
                     setIsFound(false);
-                    alerts.add(MISSING_REPORT_MSG);
+                    const missing_report_alert = new Set(alerts);
+                    missing_report_alert.add(MISSING_REPORT_MSG);
+                    setAlerts(missing_report_alert);
                 }
             }
         } catch (error) {
