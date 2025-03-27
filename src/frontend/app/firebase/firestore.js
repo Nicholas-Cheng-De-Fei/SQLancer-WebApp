@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, getDocs, setDoc, collectionGroup } from "firebase/firestore";
 import { db } from "./firebase";
 
 // Functions which involves firestore database
@@ -24,5 +24,17 @@ export async function retrieveUserRole(user) {
 
 // Retrieve all global bug reports
 export async function retrieveGlobalBugReports() {
-    
+    // Array to store all reports
+    const reports = [];
+
+    // Fetch all online reports
+    const querySnapshot = await getDocs(collectionGroup(db, "reports"));
+
+    querySnapshot.forEach((doc) => {
+        const report = doc.data();
+        report.docId = doc.id;
+        reports.push(report);
+    });
+
+    return reports;
 }

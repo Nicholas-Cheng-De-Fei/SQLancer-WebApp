@@ -1,20 +1,14 @@
 'use client'
 
 import React, {useEffect, useMemo, useState} from "react";
-import HistoryTable from "components/history/HistoryTable";
+import ReportsTable from "@/app/components/onlinereports/ReportsTable";
 import {Autocomplete, Box, Button, Stack} from "@mui/joy";
 import AlertStack from "components/history/AlertStack";
 import {Typography} from "@mui/joy";
+import { retrieveGlobalBugReports } from "@/app/firebase/firestore";
 
 function createData(dbms, start_date_time, end_date_time, bugCount, filePath, version) {
     return {dbms, start_date_time, end_date_time, bugCount, filePath, version, isCorrectFormat: true};
-}
-
-async function readDir(filePath) {
-    const files = await fetch(`/api/DirectoryReader?path=${filePath}`)
-        .then((res) => res.json())
-        .catch((error) => console.error('Error fetching files:', error));
-    return files;
 }
 
 function checkDataFormat(bugInfo) {
@@ -78,44 +72,12 @@ export default function Home() {
         fetchData();
     }, []);
 
-    async function add_row(record) {
-        const filePath = "/data/" + record;
-
-        try {
-            const response = await fetch(filePath);
-            if (!response.ok) throw new Error(`Failed to fetch ${filePath}`);
-
-            const bugInfo = await response.json();
-            if (!checkDataFormat(bugInfo)) {
-                // setAlerts(prevAlerts => [...prevAlerts, `Invalid format in ${filePath}`]);
-                alerts.add(`Invalid format in ${filePath}`);
-                return createDummyData(filePath);
-            }
-
-            return createData(
-                bugInfo.dbms,
-                bugInfo.start_date_time,
-                bugInfo.end_date_time,
-                bugInfo.bug_count.toString(),
-                filePath,
-                bugInfo.version
-            );
-        } catch (error) {
-            // setAlerts(prevAlerts => [...prevAlerts, `Error processing file: ${filePath}, ${error.message}`]);
-            alerts.add(`Error processing file: ${filePath}, ${error.message}`);
-            return createDummyData(filePath);
-        }
-    }
-
     async function init_rows() {
-        const records = await readDir("public/data/");
-        const jsonRecords = records.filter(record => record.endsWith(".json"));
+        // Fetch all reports
+        const reports = await retrieveGlobalBugReports();
 
-        const out = await Promise.all(jsonRecords.map(record => add_row(record)));
-        return out.filter(row => row !== null); // Filter out any null results
+        return reports; // Filter out any null results
     }
-
-
 
     return (
         <Box
@@ -182,7 +144,7 @@ export default function Home() {
                     </Typography>
                 </Stack>
             </Stack>
-            <HistoryTable rows={searchedRows}></HistoryTable>
+            <ReportsTable rows={searchedRows}></ReportsTable>
             <Box
                 sx = {{
                     height: "4px"

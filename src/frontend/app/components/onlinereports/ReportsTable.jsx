@@ -4,8 +4,9 @@ import {Table, Button, Box, Typography} from '@mui/joy';
 import Link from "next/link";
 import TableHeader from "components/history/TableHeader";
 
-export default function HistoryTable({rows}) {
+export default function ReportsTable({rows}) {
 
+    const [authorQuery, setAuthorQuery] = useState("");
     const [dbmsQuery, setDbmsQuery] = useState("");
     const [datetimeQuery, setDatetimeQuery] = useState("");
     const [resolvedQuery, setResolvedQuery] = useState("");
@@ -15,18 +16,20 @@ export default function HistoryTable({rows}) {
     // Memoized filtered rows
     const searchedRows = useMemo(() => {
         return rows.filter(row =>
+            (authorQuery === "" || row.username.toLowerCase().includes(authorQuery.toLowerCase())) &&
             (dbmsQuery === "" || row.dbms.toLowerCase().includes(dbmsQuery.toLowerCase())) &&
             (datetimeQuery === "" || row.start_date_time.includes(datetimeQuery)) &&
-            (resolvedQuery === "" || row.resolved.toLowerCase().includes(resolvedQuery.toLowerCase())) &&
+            (resolvedQuery === "" || row.is_resolve.toString().toLowerCase().includes(resolvedQuery)) &&
             (versionQuery === "" || row.version.toLowerCase().includes(versionQuery.toLowerCase())) &&
-            (bugCountQuery === "" || row.bugCount.toString().includes(bugCountQuery))
+            (bugCountQuery === "" || row.bug_count.toString().includes(bugCountQuery))
         );
     }, [rows, dbmsQuery, datetimeQuery, resolvedQuery, bugCountQuery, versionQuery]);
 
+    const author_options = useMemo(() => [...new Set(searchedRows.map(row => row.username))], [searchedRows]);
     const dbms_options = useMemo(() => [...new Set(searchedRows.map(row => row.dbms))], [searchedRows]);
     const start_date_time_options = useMemo(() => [...new Set(searchedRows.map(row => row.start_date_time))], [searchedRows]);
-    const bug_count_options = useMemo(() => [...new Set(searchedRows.map(row => row.bugCount))], [searchedRows]);
-    const resolved_options = useMemo(() => [...new Set(searchedRows.map(row => row.resolved))], [searchedRows]);
+    const bug_count_options = useMemo(() => [...new Set(searchedRows.map(row => row.bug_count.toString()))], [searchedRows]);
+    const resolved_options = useMemo(() => [...new Set(searchedRows.map(row => row.is_resolve.toString()))], [searchedRows]);
     const version_options = useMemo(() => [...new Set(searchedRows.map(row => row.version))], [searchedRows]);
 
     return (
@@ -47,6 +50,12 @@ export default function HistoryTable({rows}) {
             >
                 <thead>
                 <tr>
+                    <TableHeader
+                        name="Posted By"
+                        options={author_options}
+                        searchQuery={authorQuery}
+                        setSearchQuery={setAuthorQuery}
+                    />
                     <TableHeader
                         name="Date Time"
                         options={start_date_time_options}
@@ -83,44 +92,30 @@ export default function HistoryTable({rows}) {
                 <tbody>
                 {searchedRows.map((row, index) => (
                     <tr key={index}>
+                        <td>{row.username}</td>
                         <td>{row.start_date_time}</td>
                         <td>{row.dbms}</td>
                         <td>{row.version}</td>
-                        <td>{row.bugCount}</td>
-                        <td>{row.filePath}</td>
+                        <td>{row.bug_count}</td>
+                        <td>{row.is_resolve ? "true" : "false"}</td>
                         <td>
-                            {row.isCorrectFormat ? (
-                                <Link
-                                    href={{
-                                        pathname: "/pages/ViewReport",
-                                        query: {filePath: row.filePath},
-                                    }}
-                                    passHref
-                                >
-                                    <Button
-                                        variant="soft"
-                                        color="neutral"
-                                        sx={{
-                                            borderRadius: "xl",
-                                        }}
-                                    >
-                                        View Session Report
-                                    </Button>
-                                </Link>
-                            ) : (
+                            <Link
+                                href={{
+                                    pathname: "/pages/ViewReport",
+                                    query: {filePath: row.filePath},
+                                }}
+                                passHref
+                            >
                                 <Button
                                     variant="soft"
-                                    color="danger"
+                                    color="neutral"
                                     sx={{
                                         borderRadius: "xl",
-                                        cursor: "not-allowed",
-                                        opacity: 0.5,
                                     }}
-                                    disabled
                                 >
-                                    <Typography>Invalid File Format</Typography>
+                                    View Session Report
                                 </Button>
-                            )}
+                            </Link>
                         </td>
                     </tr>
                 ))}
