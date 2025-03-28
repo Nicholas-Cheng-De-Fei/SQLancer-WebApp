@@ -1,4 +1,4 @@
-import { doc, addDoc, getDoc, getDocs, setDoc, collectionGroup, updateDoc } from "firebase/firestore";
+import { doc, addDoc, getDoc, getDocs, setDoc, collectionGroup, updateDoc, collection } from "firebase/firestore";
 import { db } from "./firebase";
 
 // Functions which involves firestore database
@@ -61,7 +61,9 @@ export async function retrieveBugReport(DBMS, docID) {
     const docSnap = await getDoc(docRef);
 
     if (docSnap.exists()) {
-        return docSnap.data();
+        const report = docSnap.data();
+        report.docId = docSnap.id;
+        return report;
     } else {
         // docSnap.data() will be undefined in this case
         return null;

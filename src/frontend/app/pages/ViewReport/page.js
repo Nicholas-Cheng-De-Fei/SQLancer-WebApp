@@ -5,10 +5,12 @@ import {useSearchParams} from "next/navigation";
 import BugTable from "components/history/BugTable";
 import SessionInformation from "components/history/SessionInformation";
 import {Button, Stack} from "@mui/joy";
+import Link from "next/link";
 import SessionStatistics from "components/history/SessionStatistics";
 import {downloadJSON, downloadPDF} from "@/app/utils/export";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
 import {addBugReport, retrieveBugReport} from "@/app/firebase/firestore";
 import AlertStack from "components/history/AlertStack";
@@ -79,6 +81,7 @@ export function ViewReport() {
                     setAlerts(missing_report_alert);
                 }
             }
+            console.log(data.docId);
         } catch (error) {
             console.log(error);
         }
@@ -115,13 +118,19 @@ export function ViewReport() {
                 {
                     (() => {
                         if ((data.bug_count > 0 && isLoggedIn && isFound)) {
-                            return <Button
-                                variant="outlined"
-                                startDecorator={<CloudUploadIcon/>}
-                                disabled={true}
-                            >
-                                Uploaded
-                            </Button>
+                            return <Link
+                                    href={{
+                                        pathname: "/pages/ViewUploadedReport",
+                                        query: { docId: data.docId, dbms: data.dbms },
+                                    }}
+                                >
+                                    <Button 
+                                        variant="outlined" 
+                                        startDecorator={<ArrowForwardIcon />}
+                                    >
+                                        Go to report
+                                    </Button>
+                                </Link>
                         } else if (data.bug_count > 0 && isLoggedIn) {
                             return <Button onClick={async () => {
                                 await addBugReport(userID, userName, data);
