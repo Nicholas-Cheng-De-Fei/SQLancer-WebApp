@@ -1,14 +1,16 @@
 'use client'
-import React, { useState, useEffect } from 'react';
-import { Box, Typography, Button, Textarea, Divider, Card, CardOverflow, Chip, Stack, Input } from '@mui/joy';
-import { retrieveBugReport, addCommentToReport } from "@/app/firebase/firestore";
-import { useSearchParams } from "next/navigation";
-import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
+import React, {useEffect, useState} from 'react';
+import {Box, Button, Card, CardOverflow, Stack, Textarea, Typography} from '@mui/joy';
+import {addCommentToReport, retrieveBugReport} from "@/app/firebase/firestore";
+import {useSearchParams} from "next/navigation";
+import {UserAuthContext} from "@/app/contexts/userContext/UserContext";
+import SendIcon from '@mui/icons-material/Send';
+import RotateLeftIcon from '@mui/icons-material/RotateLeft';
 
-export default function Comments({ data }) {
+export default function Comments({data}) {
     const [report, setCommentThread] = useState(null);
     const [newComment, setNewComment] = useState('');
-    const { userID, isLoggedIn } = UserAuthContext();
+    const {userID, isLoggedIn} = UserAuthContext();
 
     const username = data.username;
     const docID = useSearchParams().get("docId");
@@ -36,7 +38,7 @@ export default function Comments({ data }) {
 
             await addCommentToReport(dbms, docID, updatedComments);
 
-            setCommentThread({ ...report, comments: updatedComments });
+            setCommentThread({...report, comments: updatedComments});
             setNewComment('');
         } catch (error) {
             console.error('Error adding comment:', error);
@@ -46,17 +48,43 @@ export default function Comments({ data }) {
     if (!report) return <Typography>Loading...</Typography>;
 
     return (
-        <Box sx={{ mt: 4 }}>
+        <Box sx={{mt: 4}}>
             <Typography level="h4" component="h2">Comments</Typography>
             {isLoggedIn ?
-                <Box component="form" onSubmit={handleSubmitComment} sx={{ mt: 2, mb: 3 }}>
-                    <Input
+                <Box component="form" onSubmit={handleSubmitComment} sx={{mt: 2, mb: 3}}>
+                    <Textarea
                         placeholder="Add a comment..."
+                        size={"lg"}
+                        minRows={3}
                         value={newComment}
                         onChange={(e) => setNewComment(e.target.value)}
-                        variant="plain"
-                        endDecorator={<Button type="submit">Post</Button>}
-                        sx={{ mb: 2 }}
+                        variant="outlined"
+                        endDecorator={
+                            <Stack
+                                direction={"row"}
+                                spacing={2}
+                            >
+                                <Button
+                                    variant={"solid"}
+                                    color={"primary"}
+                                    type="submit"
+                                    sx={{borderRadius: "l"}}
+                                    startDecorator={<SendIcon/>}
+                                >
+                                    Post
+                                </Button>
+                                <Button
+                                    onClick={() => setNewComment("")}
+                                    variant={"solid"}
+                                    color={"danger"}
+                                    sx={{borderRadius: "l"}}
+                                    startDecorator={<RotateLeftIcon/>}
+                                >
+                                    Clear
+                                </Button>
+                            </Stack>
+                        }
+                        sx={{mb: 2}}
                     />
 
                 </Box> : null // Maybe can add smth like "Log in to comment"
@@ -64,17 +92,15 @@ export default function Comments({ data }) {
             {report.comments.map((comment, index) => (
                 <Card
                     key={comment.id || index} // Ensure each Card has a unique key
-                    orientation="horizontal"
-                    size="lg"
+                    orientation="vertical"
+                    size="md"
                     sx={{
                         width: '70vw',
                         mb: 2, // Margin between cards
-                        borderRadius: 'sm',
                         display: 'flex',
                         alignItems: 'center',
                         gap: 2,
                         borderRadius: 'xl',
-                        // bgcolor: 'background.level1'
                     }}
                     invertedColors
                 >
@@ -82,24 +108,21 @@ export default function Comments({ data }) {
                         variant="soft"
                         // color="secondary" // Maybe can change?
                         sx={{
-                            flex: '0 0 150px',
+                            flex: '0 0 5vh',
                             display: 'flex',
                             flexDirection: 'column',
                             justifyContent: 'center',
                             px: 'var(--Card-padding)',
-
-                            maxWidth: "10vw",
-                            minWidth: "10vw",
                         }}
                     >
                         <Typography
-                            level="body-md"
-                            fontWeight="lg"
+                            level="title-md"
                             sx={{
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
-                                textAlign: 'center',
+                                textAlign: 'flex-start',
+                                px: "1vh",
                             }}
                         >
                             {comment.username}
@@ -107,15 +130,19 @@ export default function Comments({ data }) {
                     </CardOverflow>
                     <Stack
                         direction="column"
-                        spacing={1}
+                        spacing={0.5}
                         sx={{
-                            flex: 1,
-                            px: 2,
+                            px: "1vh",
                             width: '100%'
                         }}
                     >
-                        <Typography level="body2">{comment.content}</Typography>
-                        <Typography level="body3" sx={{ color: 'text.secondary', mt: 1 }}>
+                        <Typography level="body-md">
+                            {comment.content}
+                        </Typography>
+                        <Typography
+                            level="body-sm"
+                            sx={{color: 'text.secondary', mt: 1}}
+                        >
                             {new Date(comment.createdAt).toLocaleString()}
                         </Typography>
                     </Stack>
