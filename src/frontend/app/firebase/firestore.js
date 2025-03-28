@@ -1,4 +1,4 @@
-import { doc, getDoc, getDocs, setDoc, collectionGroup } from "firebase/firestore";
+import { doc, getDoc, getDocs, setDoc, collectionGroup, updateDoc } from "firebase/firestore";
 import { db } from "./firebase";
 
 // Functions which involves firestore database
@@ -52,5 +52,14 @@ export async function retrieveBugReport(DBMS, docID) {
         // docSnap.data() will be undefined in this case
         return null;
     }
+}
 
+// Fetch a specific bug report
+export async function updateReportStatus(DBMS, docID, newStatus) {
+
+    // Fetch the report
+    const docRef = doc(db, "bugs", DBMS, "reports", docID);
+    await updateDoc(docRef, {
+        is_resolve: newStatus
+    });
 }

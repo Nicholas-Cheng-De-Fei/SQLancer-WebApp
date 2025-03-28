@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import {Avatar, Button, Box, Menu, MenuButton, MenuItem, Dropdown, IconButton, Typography, Stack} from "@mui/joy";
-import { UserAuthContext } from "@/app/contexts/userContext";
+import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
 import { executeSignOut } from '@/app/firebase/firebaseauth';
 
 
