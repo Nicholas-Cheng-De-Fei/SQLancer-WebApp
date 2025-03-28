@@ -6,6 +6,7 @@ import ModeSwitcher from "components/ui/ModeSwitcher";
 import UserStatus from "components/ui/UserStatus";
 import SQLancerLogo from "components/ui/SQLancerLogo";
 import TerminalIcon from "@mui/icons-material/Terminal";
+import CloudIcon from '@mui/icons-material/Cloud';
 import {HistoryEduRounded} from "@mui/icons-material";
 
 const MenuBar = () => {
@@ -65,6 +66,19 @@ const MenuBar = () => {
                                     level={"title-lg"}
                                 >
                                     View History
+                                </Typography>
+                            </Tab>
+                            <Tab
+                                variant={"soft"}
+                                disableIndicator
+                                component={Link}
+                                href={"./ViewUploadedReports"}
+                            >
+                                <CloudIcon/>
+                                <Typography
+                                    level={"title-lg"}
+                                >
+                                    View Online Reports
                                 </Typography>
                             </Tab>
                         </TabList>

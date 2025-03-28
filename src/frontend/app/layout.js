@@ -3,7 +3,7 @@
 import "./globals.css";
 import {CssBaseline, CssVarsProvider} from "@mui/joy";
 import theme from "components/ui/Theme";
-import {UserAuthContextProvider} from "@/app/contexts/userContext";
+import {UserAuthContextProvider} from "@/app/contexts/userContext/UserContext";
 import {TestOptionsProvider} from "@/app/contexts/testOptionsContext";
 
 export default function RootLayout({ children }) {
