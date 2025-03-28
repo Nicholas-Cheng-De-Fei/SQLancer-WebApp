@@ -6,12 +6,12 @@ import {useSearchParams} from "next/navigation";
 import {Alert, Button, Stack, Snackbar} from "@mui/joy";
 import SessionInformation from "components/history/SessionInformation";
 import SessionStatistics from "components/history/SessionStatistics";
-import { retrieveBugReport } from "@/app/firebase/firestore";
+import { updateReportStatus,retrieveBugReport } from "@/app/firebase/firestore";
 import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
 import DoneIcon from '@mui/icons-material/Done';
 import CloseIcon from '@mui/icons-material/Close';
 import WarningIcon from '@mui/icons-material/Warning';
-import { updateReportStatus } from "@/app/firebase/firestore";
+import Comments from "@/app/components/onlinereports/Comments";
 
 export default function Home() {
     return (
@@ -111,6 +111,7 @@ export function ViewUploadedReport() {
             <SessionInformation data={data} filePath={"Uploaded by: " + data.username}/>
             <SessionStatistics data={data}/>
             <BugTable data={data}/>
+            <Comments data={data}/>
             <Snackbar 
                 open={open} 
                 autoHideDuration={4000} 
