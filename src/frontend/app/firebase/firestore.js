@@ -38,3 +38,19 @@ export async function retrieveGlobalBugReports() {
 
     return reports;
 }
+
+// Fetch a specific bug report
+export async function retrieveBugReport(DBMS, docID) {
+
+    // Fetch the report
+    const docRef = doc(db, "bugs", DBMS, "reports", docID);
+    const docSnap = await getDoc(docRef);
+
+    if (docSnap.exists()) {
+        return docSnap.data();
+    } else {
+        // docSnap.data() will be undefined in this case
+        return null;
+    }
+
+}

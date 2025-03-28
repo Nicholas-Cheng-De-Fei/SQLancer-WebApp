@@ -1,0 +1,70 @@
+'use client'
+
+import {useState, Suspense, useEffect} from "react";
+import BugTable from "components/history/BugTable";
+import {useSearchParams} from "next/navigation";
+import {Stack} from "@mui/joy";
+import SessionInformation from "components/history/SessionInformation";
+import SessionStatistics from "components/history/SessionStatistics";
+import { retrieveBugReport } from "@/app/firebase/firestore";
+
+export default function Home() {
+    return (
+        <Suspense>
+            <ViewUploadedReport/>
+        </Suspense>
+    )
+}
+
+export function ViewUploadedReport() {
+
+    const docID = useSearchParams().get("docId");
+    const dbms = useSearchParams().get("dbms");
+    const [data, setData] = useState({
+        "username": "-",
+        "start_date_time": "1970/01/01 00:00:00",
+        "dbms": "-",
+        "version": "-",
+        "end_date_time": "1970/01/01 00:00:00",
+        "total_query_count": 0,
+        "bug_count": 0,
+        "executions": [],
+        "bugs": []
+    });
+
+
+    useEffect(() => {
+        async function fetchData() {
+            try {
+                const report = await retrieveBugReport(dbms, docID);
+                setData(report);
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            }
+        }
+        fetchData();
+    }, []);
+    
+    return (
+        <Stack
+            sx={{
+                width:"70vw",
+                margin: "0 auto",
+                alignItems: "flexStart"
+            }}
+            spacing={2}
+        >
+            <Stack
+                direction={"row"}
+                spacing={2}
+                sx={{
+                    justifyContent: "flex-end"
+                }}
+            >
+            </Stack>
+            <SessionInformation data={data} filePath={"Uploaded by: " + data.username}/>
+            <SessionStatistics data={data}/>
+            <BugTable data={data}/>
+        </Stack>
+    );
+}

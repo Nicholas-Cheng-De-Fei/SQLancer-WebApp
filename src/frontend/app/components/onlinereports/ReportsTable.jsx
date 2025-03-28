@@ -1,6 +1,6 @@
 'use client'
 import React, {useState, useMemo} from "react";
-import {Table, Button, Box, Typography} from '@mui/joy';
+import {Table, Button, Box} from '@mui/joy';
 import Link from "next/link";
 import TableHeader from "components/history/TableHeader";
 
@@ -97,12 +97,12 @@ export default function ReportsTable({rows}) {
                         <td>{row.dbms}</td>
                         <td>{row.version}</td>
                         <td>{row.bug_count}</td>
-                        <td>{row.is_resolve ? "true" : "false"}</td>
+                        <td>{row.is_resolve ? "Resolved" : "Not resolved"}</td>
                         <td>
                             <Link
                                 href={{
-                                    pathname: "/pages/ViewReport",
-                                    query: {filePath: row.filePath},
+                                    pathname: "/pages/ViewUploadedReport",
+                                    query: {docId: row.docId, dbms: row.dbms},
                                 }}
                                 passHref
                             >
