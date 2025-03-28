@@ -44,7 +44,7 @@ const NumberInputItem = ({defaultValue, setOptions}) => {
             size={"sm"}
             variant="plain"
             sx={{
-                width: "20%",
+                width: "40%",
                 '--Input-focusedThickness': '0',
             }}
         />
