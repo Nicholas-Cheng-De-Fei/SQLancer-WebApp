@@ -15,11 +15,12 @@ export default function ReportsTable({rows}) {
 
     // Memoized filtered rows
     const searchedRows = useMemo(() => {
+        const resolve = resolvedQuery == "Resolved" ? "true" : resolvedQuery == "" ? "" : "false";
         return rows.filter(row =>
             (authorQuery === "" || row.username.toLowerCase().includes(authorQuery.toLowerCase())) &&
             (dbmsQuery === "" || row.dbms.toLowerCase().includes(dbmsQuery.toLowerCase())) &&
             (datetimeQuery === "" || row.start_date_time.includes(datetimeQuery)) &&
-            (resolvedQuery === "" || row.is_resolve.toString().toLowerCase().includes(resolvedQuery)) &&
+            (resolve === "" || row.is_resolve.toString().toLowerCase().includes(resolve)) &&
             (versionQuery === "" || row.version.toLowerCase().includes(versionQuery.toLowerCase())) &&
             (bugCountQuery === "" || row.bug_count.toString().includes(bugCountQuery))
         );
@@ -29,7 +30,7 @@ export default function ReportsTable({rows}) {
     const dbms_options = useMemo(() => [...new Set(searchedRows.map(row => row.dbms))], [searchedRows]);
     const start_date_time_options = useMemo(() => [...new Set(searchedRows.map(row => row.start_date_time))], [searchedRows]);
     const bug_count_options = useMemo(() => [...new Set(searchedRows.map(row => row.bug_count.toString()))], [searchedRows]);
-    const resolved_options = useMemo(() => [...new Set(searchedRows.map(row => row.is_resolve.toString()))], [searchedRows]);
+    const resolved_options = useMemo(() => [...new Set(searchedRows.map(row => row.is_resolve ? "Resolved" : "Not resolved"))], [searchedRows]);
     const version_options = useMemo(() => [...new Set(searchedRows.map(row => row.version))], [searchedRows]);
 
     return (

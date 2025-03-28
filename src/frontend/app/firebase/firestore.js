@@ -17,7 +17,7 @@ export async function addBugReport(uid, username, data) {
 
     const docRef = collection(db, "bugs", data.dbms, "reports");
     const document = await addDoc(docRef, data);
-    data.report_id = document.id
+    data.docId = document.id
 
     return document;
 }
@@ -70,7 +70,7 @@ export async function retrieveBugReport(DBMS, docID) {
     }
 }
 
-// Fetch a specific bug report
+// Update a specific bug report
 export async function updateReportStatus(DBMS, docID, newStatus) {
 
     // Fetch the report
