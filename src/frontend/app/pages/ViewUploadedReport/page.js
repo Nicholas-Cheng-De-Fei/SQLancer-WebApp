@@ -3,13 +3,14 @@
 import {useState, Suspense, useEffect} from "react";
 import BugTable from "components/history/BugTable";
 import {useSearchParams} from "next/navigation";
-import {Button, Stack} from "@mui/joy";
+import {Alert, Button, Stack, Snackbar} from "@mui/joy";
 import SessionInformation from "components/history/SessionInformation";
 import SessionStatistics from "components/history/SessionStatistics";
 import { retrieveBugReport } from "@/app/firebase/firestore";
 import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
 import DoneIcon from '@mui/icons-material/Done';
 import CloseIcon from '@mui/icons-material/Close';
+import WarningIcon from '@mui/icons-material/Warning';
 import { updateReportStatus } from "@/app/firebase/firestore";
 
 export default function Home() {
@@ -26,7 +27,8 @@ export function ViewUploadedReport() {
     
     const docID = useSearchParams().get("docId");
     const dbms = useSearchParams().get("dbms");
-    
+
+    const [open, setOpen] = useState(false);
     const [data, setData] = useState({
         "username": "-",
         "start_date_time": "1970/01/01 00:00:00",
@@ -61,7 +63,13 @@ export function ViewUploadedReport() {
             is_resolve: !prevData.is_resolve
         }));
         setResolved(prevResolved => !prevResolved);
+        setOpen(true);
     }
+  
+    const handleClose = (event, reason) => {
+  
+      setOpen(false);
+    };
 
     return (
         <Stack
@@ -103,6 +111,24 @@ export function ViewUploadedReport() {
             <SessionInformation data={data} filePath={"Uploaded by: " + data.username}/>
             <SessionStatistics data={data}/>
             <BugTable data={data}/>
+            <Snackbar 
+                open={open} 
+                autoHideDuration={4000} 
+                onClose={handleClose}
+            >
+                <Alert
+                    onClose={handleClose}
+                    severity="success"
+                    variant="filled"
+                    sx={{ 
+                        width: '100%',
+                        textAlign: 'center',
+                    }}
+                >
+                    <WarningIcon fontSize="inherit" />
+                    Resolve status has been updated!
+                </Alert>
+            </Snackbar>
         </Stack>
     );
 }
