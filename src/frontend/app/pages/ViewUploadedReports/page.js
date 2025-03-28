@@ -2,31 +2,10 @@
 
 import React, {useEffect, useMemo, useState} from "react";
 import ReportsTable from "@/app/components/onlinereports/ReportsTable";
-import {Autocomplete, Box, Button, Stack} from "@mui/joy";
+import {Autocomplete, Box, Stack} from "@mui/joy";
 import AlertStack from "components/history/AlertStack";
 import {Typography} from "@mui/joy";
 import { retrieveGlobalBugReports } from "@/app/firebase/firestore";
-
-function createData(dbms, start_date_time, end_date_time, bugCount, filePath, version) {
-    return {dbms, start_date_time, end_date_time, bugCount, filePath, version, isCorrectFormat: true};
-}
-
-function checkDataFormat(bugInfo) {
-    return (
-        bugInfo &&
-        typeof bugInfo.dbms === "string" &&
-        typeof bugInfo.start_date_time === "string" &&
-        typeof bugInfo.end_date_time === "string" &&
-        Number.isInteger(bugInfo.bug_count)
-    );
-}
-
-function createDummyData(filePath) {
-    const row = createData("N/A", "N/A", "N/A", "N/A", filePath, "N/A");
-    row.isCorrectFormat = false;
-    return row;
-}
-
 
 export default function Home() {
 
@@ -37,14 +16,27 @@ export default function Home() {
 
     const [searchQuery, setSearchQuery] = useState("");
 
-    const keys = ["dbms", "version", "bugCount", "filePath", "start_date_time"];
-    const searchOptions = [...new Set(keys.flatMap(key => rows.map(row => row[key])))];
+    const keys = ["username", "dbms", "version", "bug_count", "start_date_time", "is_resolve"];
+    const searchOptions = [...new Set(keys.flatMap(key => rows.map(row => {
+        if (key == "is_resolve") {
+            if (row[key]) {
+                return "Resolved"
+            } else {
+                return "Not resolved"
+            }
+        } else {
+            return row[key].toString()
+        }
+    })))];
 
     const searchedRows = useMemo(() => {
         return rows.filter(row =>
+            row.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
             row.dbms.toLowerCase().includes(searchQuery.toLowerCase()) ||
             row.start_date_time.includes(searchQuery) ||
-            row.filePath.toLowerCase().includes(searchQuery.toLowerCase())
+            row.bug_count.toString().includes(searchQuery.toLowerCase()) ||
+            (row.is_resolve && searchQuery == "Resolved") ||
+            (!row.is_resolve && searchQuery == "Not resolved")
         );
     }, [rows, searchQuery]);
 

@@ -24,7 +24,7 @@ export default function ReportsTable({rows}) {
             (versionQuery === "" || row.version.toLowerCase().includes(versionQuery.toLowerCase())) &&
             (bugCountQuery === "" || row.bug_count.toString().includes(bugCountQuery))
         );
-    }, [rows, dbmsQuery, datetimeQuery, resolvedQuery, bugCountQuery, versionQuery]);
+    }, [rows, authorQuery, dbmsQuery, datetimeQuery, resolvedQuery, bugCountQuery, versionQuery]);
 
     const author_options = useMemo(() => [...new Set(searchedRows.map(row => row.username))], [searchedRows]);
     const dbms_options = useMemo(() => [...new Set(searchedRows.map(row => row.dbms))], [searchedRows]);
