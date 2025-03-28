@@ -1,25 +1,36 @@
 'use client'
-import React, {useEffect, useState} from 'react';
-import {Box, Button, Card, CardOverflow, Stack, Textarea, Typography} from '@mui/joy';
-import {addCommentToReport, retrieveBugReport} from "@/app/firebase/firestore";
-import {useSearchParams} from "next/navigation";
-import {UserAuthContext} from "@/app/contexts/userContext/UserContext";
+import React, { useEffect, useState } from 'react';
+import { Alert, Box, Button, Card, CardOverflow, Stack, Textarea, Typography, Checkbox, Snackbar } from '@mui/joy';
+import { addCommentToReport, retrieveBugReport, addCorrectComment } from "@/app/firebase/firestore";
+import { useSearchParams } from "next/navigation";
+import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
 import SendIcon from '@mui/icons-material/Send';
 import RotateLeftIcon from '@mui/icons-material/RotateLeft';
-
-export default function Comments({data}) {
-    const [report, setCommentThread] = useState(null);
+import DoneIcon from '@mui/icons-material/Done';
+export default function Comments({ data }) {
+    const [commentThread, setCommentThread] = useState(null);
     const [newComment, setNewComment] = useState('');
-    const {userID, isLoggedIn} = UserAuthContext();
+    const [isApproved, setIsApproved] = useState(-1); // Initialize with -1
+
+    const [open, setOpen] = useState(false);
+
+    const { userID, isLoggedIn } = UserAuthContext();
 
     const username = data.username;
     const docID = useSearchParams().get("docId");
     const dbms = useSearchParams().get("dbms");
 
+
+    // Fetch report data and initialize state
     useEffect(() => {
         const fetchReport = async () => {
             const reportData = await retrieveBugReport(dbms, docID);
             setCommentThread(reportData);
+
+            // Initialize isApproved based on correct_comment
+            if (reportData.correct_comment !== undefined) {
+                setIsApproved(reportData.correct_comment);
+            }
         };
         fetchReport();
     }, [dbms, docID]);
@@ -29,7 +40,7 @@ export default function Comments({data}) {
         if (newComment.trim() === '') return;
 
         try {
-            const updatedComments = [...report.comments, {
+            const updatedComments = [...commentThread.comments, {
                 content: newComment,
                 userID: userID,
                 username: username,
@@ -38,20 +49,42 @@ export default function Comments({data}) {
 
             await addCommentToReport(dbms, docID, updatedComments);
 
-            setCommentThread({...report, comments: updatedComments});
+            setCommentThread({ ...commentThread, comments: updatedComments });
             setNewComment('');
         } catch (error) {
             console.error('Error adding comment:', error);
         }
     };
 
-    if (!report) return <Typography>Loading...</Typography>;
+    const handleApproveComment = async (index) => {
+        try {
+            if (index == isApproved) { // Uncheck comment 
+                await addCorrectComment(dbms, docID, -1);
+                setIsApproved(-1);
+            }
+            else {
+                await addCorrectComment(dbms, docID, index);
+
+                // Update local state immediately
+                setIsApproved(index);
+            }
+            // setCommentThread((prevReport) => ({
+            //     ...prevReport,
+            //     correct_comment: index,
+            // }));
+            setOpen(true);
+        } catch (error) {
+            console.error('Error approving comment:', error);
+        }
+    };
+
+    if (!commentThread) return <Typography>Loading...</Typography>;
 
     return (
-        <Box sx={{mt: 4}}>
+        <Box sx={{ mt: 4 }}>
             <Typography level="h4" component="h2">Comments</Typography>
             {isLoggedIn ?
-                <Box component="form" onSubmit={handleSubmitComment} sx={{mt: 2, mb: 3}}>
+                <Box component="form" onSubmit={handleSubmitComment} sx={{ mt: 2, mb: 3 }}>
                     <Textarea
                         placeholder="Add a comment..."
                         size={"lg"}
@@ -68,8 +101,8 @@ export default function Comments({data}) {
                                     variant={"solid"}
                                     color={"primary"}
                                     type="submit"
-                                    sx={{borderRadius: "l"}}
-                                    startDecorator={<SendIcon/>}
+                                    sx={{ borderRadius: "l" }}
+                                    startDecorator={<SendIcon />}
                                 >
                                     Post
                                 </Button>
@@ -77,19 +110,30 @@ export default function Comments({data}) {
                                     onClick={() => setNewComment("")}
                                     variant={"solid"}
                                     color={"danger"}
-                                    sx={{borderRadius: "l"}}
-                                    startDecorator={<RotateLeftIcon/>}
+                                    sx={{ borderRadius: "l" }}
+                                    startDecorator={<RotateLeftIcon />}
                                 >
                                     Clear
                                 </Button>
                             </Stack>
                         }
-                        sx={{mb: 2}}
+                        sx={{ mb: 2 }}
                     />
 
+                    <Snackbar
+                        open={open}
+                        autoHideDuration={1500}
+                        onClose={() => setOpen(false)}
+                        variant='plain'
+                    >                        <DoneIcon fontSize="inherit" />
+                        <Typography variant="body2" sx={{ paddingLeft: 1 }}>
+                            {isApproved !== -1 ? 'Bug marked as Resolved!' : 'Bug unmarked'}
+                        </Typography>
+                    </Snackbar>
                 </Box> : null // Maybe can add smth like "Log in to comment"
+
             }
-            {report.comments.map((comment, index) => (
+            {commentThread.comments.map((comment, index) => (
                 <Card
                     key={comment.id || index} // Ensure each Card has a unique key
                     orientation="vertical"
@@ -141,11 +185,19 @@ export default function Comments({data}) {
                         </Typography>
                         <Typography
                             level="body-sm"
-                            sx={{color: 'text.secondary', mt: 1}}
+                            sx={{ color: 'text.secondary', mt: 1 }}
                         >
                             {new Date(comment.createdAt).toLocaleString()}
                         </Typography>
                     </Stack>
+                    {/* Approval Checkbox */}
+                    <Checkbox
+                        checked={isApproved === index}
+                        onChange={() => handleApproveComment(index)}
+                        variant={isApproved === index ? "solid" : "outlined"}
+                        color={isApproved === index ? "success" : "neutral"}
+                        sx={{ marginLeft: 'auto', marginRight: 2 }}
+                    />
                 </Card>
             ))}
 

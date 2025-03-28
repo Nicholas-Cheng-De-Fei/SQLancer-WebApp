@@ -86,11 +86,19 @@ export async function updateReportStatus(DBMS, docID, newStatus) {
     is_resolve: newStatus,
   });
 }
+
 // Add comments a specific bug report
 export async function addCommentToReport(DBMS, docID, comments) {
   // Fetch the report
   const docRef = doc(db, "bugs", DBMS, "reports", docID);
   await updateDoc(docRef, {
     comments: comments,
+  });
+}
+// Add correct comments a specific bug report
+export async function addCorrectComment(DBMS, docID, index) {
+  // Fetch the report
+  const docRef = doc(db, "bugs", DBMS, "reports", docID);
+  await updateDoc(docRef, {correct_comment:index, is_resolve: true,
   });
 }
