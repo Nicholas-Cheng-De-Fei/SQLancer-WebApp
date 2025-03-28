@@ -1,6 +1,6 @@
 'use client'
 import React, { useEffect, useState } from 'react';
-import { Alert, Box, Button, Card, CardOverflow, Stack, Textarea, Typography, Checkbox, Snackbar } from '@mui/joy';
+import { Box, Button, Card, CardOverflow, Stack, Textarea, Typography, Checkbox, Snackbar } from '@mui/joy';
 import { addCommentToReport, retrieveBugReport, addCorrectComment } from "@/app/firebase/firestore";
 import { useSearchParams } from "next/navigation";
 import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
@@ -68,10 +68,6 @@ export default function Comments({ data }) {
                 // Update local state immediately
                 setIsApproved(index);
             }
-            // setCommentThread((prevReport) => ({
-            //     ...prevReport,
-            //     correct_comment: index,
-            // }));
             setOpen(true);
         } catch (error) {
             console.error('Error approving comment:', error);
@@ -120,7 +116,7 @@ export default function Comments({ data }) {
                         sx={{ mb: 2 }}
                     />
 
-                    <Snackbar
+                    <Snackbar // It is here as snackbar will only appear if the user is logged in
                         open={open}
                         autoHideDuration={1500}
                         onClose={() => setOpen(false)}
@@ -190,14 +186,17 @@ export default function Comments({ data }) {
                             {new Date(comment.createdAt).toLocaleString()}
                         </Typography>
                     </Stack>
-                    {/* Approval Checkbox */}
-                    <Checkbox
-                        checked={isApproved === index}
-                        onChange={() => handleApproveComment(index)}
-                        variant={isApproved === index ? "solid" : "outlined"}
-                        color={isApproved === index ? "success" : "neutral"}
-                        sx={{ marginLeft: 'auto', marginRight: 2 }}
-                    />
+                    // Checkbox only shows if user is logged in & he posted the bug report OR comment is approved
+                    {(isLoggedIn && userID === data.uid) || isApproved === index ? (
+                        <Checkbox
+                            checked={isApproved === index}
+                            onChange={() => handleApproveComment(index)}
+                            variant={isApproved === index ? "solid" : "outlined"}
+                            color={isApproved === index ? "success" : "neutral"}
+                            sx={{ marginLeft: 'auto', marginRight: 2 }}
+                        />
+                    ) : null}
+
                 </Card>
             ))}
 
