@@ -99,6 +99,5 @@ export async function addCommentToReport(DBMS, docID, comments) {
 export async function addCorrectComment(DBMS, docID, index) {
   // Fetch the report
   const docRef = doc(db, "bugs", DBMS, "reports", docID);
-  await updateDoc(docRef, {correct_comment:index, is_resolve: true,
-  });
+  await updateDoc(docRef, { correct_comment: index });
 }
