@@ -29,7 +29,7 @@
     "firebase": "^11.4.0",
     "firebase-admin": "^13.2.0",
     "get-port": "^7.1.0",
-    "next": "15.1.6",
+    "next": "^15.2.4",
     "node-fetch": "^3.3.2",
     "portfinder": "^1.0.32",
     "puppeteer": "^24.4.0",

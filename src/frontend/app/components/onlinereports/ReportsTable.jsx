@@ -3,6 +3,8 @@ import React, {useState, useMemo} from "react";
 import {Table, Button, Box} from '@mui/joy';
 import Link from "next/link";
 import TableHeader from "components/history/TableHeader";
+import CheckBoxIcon from '@mui/icons-material/CheckBox';
+import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 
 export default function ReportsTable({rows}) {
 
@@ -98,7 +100,7 @@ export default function ReportsTable({rows}) {
                         <td>{row.dbms}</td>
                         <td>{row.version}</td>
                         <td>{row.bug_count}</td>
-                        <td>{row.is_resolve ? "Resolved" : "Not resolved"}</td>
+                        <td>{row.is_resolve ? <CheckBoxIcon/> : <CheckBoxOutlineBlankIcon/> }</td>
                         <td>
                             <Link
                                 href={{
