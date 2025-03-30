@@ -80,7 +80,7 @@ export default function Comments({ data }) {
             {commentThread.comments.length === 0 ?
                 <Typography level="h3" sx={{ textAlign: "center" }}>
                     No Comments Yet  No Comments Yet{" "}
-                    <Link href="./login" sx={{ color: "primary.500" }}> 
+                    <Link href="./login" sx={{ color: "primary.500" }}>
                         (login to add comments)
                     </Link>
                 </Typography>
@@ -129,13 +129,13 @@ export default function Comments({ data }) {
                         open={open}
                         autoHideDuration={1500}
                         onClose={() => setOpen(false)}
-                        variant='plain'
-                    >                        <Done fontSize="inherit" />
+                        variant='plain'>
+                        <Done fontSize="inherit" />
                         <Typography variant="body2" sx={{ paddingLeft: 1 }}>
-                            {isApproved !== -1 ? 'Bug marked as Resolved!' : 'Bug unmarked'}
+                            {isApproved !== -1 ? 'Answer marked as Approved!' : 'Answer unmarked'}
                         </Typography>
                     </Snackbar>
-                </Box> : null // Maybe can add smth like "Log in to comment"
+                </Box> : null
 
             }
             {commentThread.comments.map((comment, index) => (
