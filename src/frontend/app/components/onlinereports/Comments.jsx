@@ -128,8 +128,7 @@ export default function Comments({ data }) {
                     <Snackbar // It is here as snackbar will only appear if the user is logged in
                         open={open}
                         autoHideDuration={1500}
-                        onClose={() => setOpen(false)}
-                        variant='plain'>
+                        onClose={() => setOpen(false)}>
                         <Done fontSize="inherit" />
                         <Typography variant="body2" sx={{ paddingLeft: 1 }}>
                             {isApproved !== -1 ? 'Answer marked as Approved!' : 'Answer unmarked'}
