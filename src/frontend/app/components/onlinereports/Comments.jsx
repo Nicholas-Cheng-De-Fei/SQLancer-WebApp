@@ -1,12 +1,12 @@
-'use client'
+'use client';
 import React, { useEffect, useState } from 'react';
-import { Box, Button, Card, CardOverflow, Stack, Textarea, Typography, Checkbox, Snackbar } from '@mui/joy';
-import { addCommentToReport, retrieveBugReport, addCorrectComment } from "@/app/firebase/firestore";
 import { useSearchParams } from "next/navigation";
+import { Chip, Box, Button, Card, CardOverflow, Stack, Textarea, Typography, Snackbar, Checkbox } from '@mui/joy';
+import { Done, Send, RotateLeft } from '@mui/icons-material/';
+import { addCommentToReport, retrieveBugReport, addCorrectComment } from "@/app/firebase/firestore";
 import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
-import SendIcon from '@mui/icons-material/Send';
-import RotateLeftIcon from '@mui/icons-material/RotateLeft';
-import DoneIcon from '@mui/icons-material/Done';
+import { Link } from '@mui/material';
+
 export default function Comments({ data }) {
     const [commentThread, setCommentThread] = useState(null);
     const [newComment, setNewComment] = useState('');
@@ -19,7 +19,6 @@ export default function Comments({ data }) {
     const username = data.username;
     const docID = useSearchParams().get("docId");
     const dbms = useSearchParams().get("dbms");
-
 
     // Fetch report data and initialize state
     useEffect(() => {
@@ -78,7 +77,17 @@ export default function Comments({ data }) {
 
     return (
         <Box sx={{ mt: 4 }}>
-            <Typography level="h4" component="h2">Comments</Typography>
+            {commentThread.comments.length === 0 ?
+                <Typography level="h3" sx={{ textAlign: "center" }}>
+                    No Comments Yet  No Comments Yet{" "}
+                    <Link href="./login" sx={{ color: "primary.500" }}> 
+                        (login to add comments)
+                    </Link>
+                </Typography>
+                : <Typography level="h4" component="h2">
+                    Comments
+                </Typography>
+            }
             {isLoggedIn ?
                 <Box component="form" onSubmit={handleSubmitComment} sx={{ mt: 2, mb: 3 }}>
                     <Textarea
@@ -98,7 +107,7 @@ export default function Comments({ data }) {
                                     color={"primary"}
                                     type="submit"
                                     sx={{ borderRadius: "l" }}
-                                    startDecorator={<SendIcon />}
+                                    startDecorator={<Send />}
                                 >
                                     Post
                                 </Button>
@@ -107,7 +116,7 @@ export default function Comments({ data }) {
                                     variant={"solid"}
                                     color={"danger"}
                                     sx={{ borderRadius: "l" }}
-                                    startDecorator={<RotateLeftIcon />}
+                                    startDecorator={<RotateLeft />}
                                 >
                                     Clear
                                 </Button>
@@ -121,7 +130,7 @@ export default function Comments({ data }) {
                         autoHideDuration={1500}
                         onClose={() => setOpen(false)}
                         variant='plain'
-                    >                        <DoneIcon fontSize="inherit" />
+                    >                        <Done fontSize="inherit" />
                         <Typography variant="body2" sx={{ paddingLeft: 1 }}>
                             {isApproved !== -1 ? 'Bug marked as Resolved!' : 'Bug unmarked'}
                         </Typography>
@@ -133,7 +142,9 @@ export default function Comments({ data }) {
                 <Card
                     key={comment.id || index} // Ensure each Card has a unique key
                     orientation="vertical"
+                    variant='soft'
                     size="md"
+                    color={(index === isApproved ? "success" : "neutral")}
                     sx={{
                         width: '70vw',
                         mb: 2, // Margin between cards
@@ -146,12 +157,12 @@ export default function Comments({ data }) {
                 >
                     <CardOverflow
                         variant="soft"
-                        // color="secondary" // Maybe can change?
                         sx={{
                             flex: '0 0 5vh',
                             display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'center',
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
                             px: 'var(--Card-padding)',
                         }}
                     >
@@ -161,22 +172,55 @@ export default function Comments({ data }) {
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
-                                textAlign: 'flex-start',
+                                textAlign: 'left',
                                 px: "1vh",
                             }}
                         >
                             {comment.username}
                         </Typography>
+
+                        {/* Checkbox only shows if user is logged in & posted the bug report OR comment is approved */}
+                        {((isLoggedIn && userID === data.uid) || isApproved === index) && (
+                            <Chip
+                                variant="outlined"
+                                onClick={() => handleApproveComment(index)}
+                            >
+                                <Stack
+                                    sx={{
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        m: 1
+                                    }}
+                                >
+                                    <Typography level="body-sm">
+                                        {isApproved === index ? "Unmark as Answer" : "Mark as Answer"}
+                                    </Typography>
+                                    <Checkbox
+                                        checked={isApproved === index}
+                                        onChange={() => handleApproveComment(index)}
+                                        variant={isApproved === index ? "solid" : "outlined"}
+                                        color={isApproved === index ? "success" : "neutral"}
+                                        size="lg"
+                                        sx={{
+                                            ml: 1,
+                                            borderRadius: 'xl',
+                                        }}
+                                    />
+                                </Stack>
+                            </Chip>
+                        )}
                     </CardOverflow>
+
                     <Stack
                         direction="column"
+                        color={(index === isApproved ? "success" : "neutral")}
                         spacing={0.5}
                         sx={{
                             px: "1vh",
                             width: '100%'
                         }}
                     >
-                        <Typography level="body-md">
+                        <Typography level="body-md" >
                             {comment.content}
                         </Typography>
                         <Typography
@@ -186,16 +230,7 @@ export default function Comments({ data }) {
                             {new Date(comment.createdAt).toLocaleString()}
                         </Typography>
                     </Stack>
-                    // Checkbox only shows if user is logged in & he posted the bug report OR comment is approved
-                    {(isLoggedIn && userID === data.uid) || isApproved === index ? (
-                        <Checkbox
-                            checked={isApproved === index}
-                            onChange={() => handleApproveComment(index)}
-                            variant={isApproved === index ? "solid" : "outlined"}
-                            color={isApproved === index ? "success" : "neutral"}
-                            sx={{ marginLeft: 'auto', marginRight: 2 }}
-                        />
-                    ) : null}
+
 
                 </Card>
             ))}
