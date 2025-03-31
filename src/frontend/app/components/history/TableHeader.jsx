@@ -11,6 +11,7 @@ export default function TableHeader({name, options, setSearchQuery}) {
                 freeSolo
                 placeholder={name}
                 options={options}
+                getOptionLabel={(option) => option.toString()}
                 onInputChange={(event, newValue) => setSearchQuery(newValue || "")}
                 endDecorator={<FilterListIcon/>}
             />
