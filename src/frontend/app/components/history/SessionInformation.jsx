@@ -1,5 +1,4 @@
 import {Stack, Typography} from "@mui/joy";
-import {FIRESTORE_NOT_FOUND_MSG} from "@/app/pages/ViewReport/page";
 
 const SessionInformation = ({data, filePath}) => {
     return (

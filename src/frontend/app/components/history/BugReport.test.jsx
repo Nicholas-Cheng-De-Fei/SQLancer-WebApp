@@ -39,9 +39,33 @@ const mockClipboard = {
 };
 global.navigator.clipboard = mockClipboard;
 
+vi.mock("next/navigation", () => ({
+    useRouter: () => ({
+        push: vi.fn(),
+        replace: vi.fn(),
+        prefetch: vi.fn(),
+        pathname: "/",
+        query: {},
+        asPath: "/",
+    }),
+}));
+
+vi.mock("@/app/contexts/testOptionsContext", () => ({
+    useTestOptions: () => ({
+        commandOptions: {
+            dbms: "mysql",
+            dbmsOptions: { port: "3306", host: "localhost" },
+        },
+        setCommandOptions: vi.fn(),
+    }),
+}));
+
+
 describe("BugReport Component", () => {
     test("renders table with correct headers", () => {
-        render(<BugReport rows={mockBugs} />);
+        render(
+                <BugReport rows={mockBugs} />
+        );
         const table = screen.getByRole('table');
         const rows = within(table).getAllByRole('row');
 
