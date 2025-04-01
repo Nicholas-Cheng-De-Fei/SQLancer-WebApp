@@ -25,6 +25,7 @@ export default function BugReport({rows}) {
     const [openErrorModal, setOpenErrorModal] = useState(false);
     const [openQueryModal, setOpenQueryModal] = useState(false);
     const [selectedBug, setSelectedBug] = useState(null);
+    const [openAnalysisModal, setOpenAnalysisModal] = useState(false);
     const { setCommandOptions } = useTestOptions();
     const router = useRouter();
 
@@ -68,7 +69,7 @@ export default function BugReport({rows}) {
                         <td>{row.severity}</td>
                         <td>{row.title ? (row.title.length > 50 ? row.title.slice(0, 50) + "..." : row.title) : "N/A"}</td>
                         <td>
-                            <Stack direction={"row"} spacing={2}>
+                            <Stack direction={"row"} spacing={1}>
                             <Button
                                 onClick={() => {
                                     setSelectedBug(row);
@@ -95,6 +96,19 @@ export default function BugReport({rows}) {
                             >
                                 View SQL Statements
                             </Button>
+                            <Button
+                                onClick={() => {
+                                    setSelectedBug(row);
+                                    setOpenAnalysisModal(true);
+                                }}
+                                variant={"soft"}
+                                color={"neutral"}
+                                sx={{
+                                    borderRadius: "xl"
+                                }}
+                            >
+                                AI Analysis
+                             </Button>
                             </Stack>
                         </td>
                     </tr>
@@ -217,6 +231,30 @@ export default function BugReport({rows}) {
                     </DialogContent>
                 </ModalDialog>
             </Modal>
+            <Modal
+                open={openAnalysisModal}
+                onClose={() => setOpenAnalysisModal(false)}
+                sx={{
+                    padding: "6vw",
+                    overflow: "auto",
+                }}
+            >
+                <ModalDialog variant={"plain"}
+                >
+                    <ModalClose onClick={() => setOpenAnalysisModal(false)} />
+                    <DialogTitle>AI Analysis</DialogTitle>
+                    <DialogContent sx={{
+                        lineHeight: 1.5 }}
+                    >
+                        {selectedBug?.ai_analysis
+                            ? <Typography sx={{ fontFamily: "code" }}>
+                                {selectedBug.ai_analysis}
+                            </Typography>
+                            : "AI analysis is not available for this bug."}
+                    </DialogContent>
+                </ModalDialog>
+            </Modal>
+
         </Box>
     );
 }
