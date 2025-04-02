@@ -23,6 +23,14 @@ export async function addBugReport(uid, username, data) {
   data.username = username;
   data.is_resolve = false;
   data.comments = [];
+  //data.ai_analysis = "PLACEHOLDER TILL WE HAVE THE API KEY"
+
+  if (data.bugs && Array.isArray(data.bugs)) {
+    data.bugs = data.bugs.map(bug => ({
+      ...bug,
+      ai_analysis: "PLACEHOLDER TILL WE HAVE THE API KEY"
+    }));
+  }
 
   const docRef = collection(db, "bugs", data.dbms, "reports");
   const document = await addDoc(docRef, data);
