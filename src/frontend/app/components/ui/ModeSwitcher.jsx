@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import {useColorScheme} from '@mui/joy/styles';
-import {IconButton} from "@mui/joy";
+import {IconButton, Tooltip} from "@mui/joy";
 import {DarkModeRounded, LightModeRounded} from "@mui/icons-material"
 
 const ModeSwitcher = (props) => {
@@ -27,35 +27,38 @@ const ModeSwitcher = (props) => {
     }
 
     return (
-        <IconButton
-            id="toggle-mode"
-            size="sm"
-            variant="soft"
-            color="neutral"
-            {...props}
-            onClick={(event) => {
-                if (mode === 'light') {
-                    setMode('dark');
-                } else {
-                    setMode('light');
-                }
-                onClick?.(event);
-            }}
-            sx={[
-                {
-                    '& > *:first-of-type': {
-                        display: mode === 'dark' ? 'none' : 'initial',
+        <Tooltip title={"Toggle dark mode"}>
+            <IconButton
+                id="toggle-mode"
+                size="sm"
+                variant="soft"
+                color="neutral"
+                {...props}
+                onClick={(event) => {
+                    if (mode === 'light') {
+                        setMode('dark');
+                    } else {
+                        setMode('light');
+                    }
+                    onClick?.(event);
+                }}
+                sx={[
+                    {
+                        '& > *:first-of-type': {
+                            display: mode === 'dark' ? 'none' : 'initial',
+                        },
+                        '& > *:last-of-type': {
+                            display: mode === 'light' ? 'none' : 'initial',
+                        },
                     },
-                    '& > *:last-of-type': {
-                        display: mode === 'light' ? 'none' : 'initial',
-                    },
-                },
-                ...(Array.isArray(sx) ? sx : [sx]),
-            ]}
-        >
-            <DarkModeRounded/>
-            <LightModeRounded/>
-        </IconButton>
+                    ...(Array.isArray(sx) ? sx : [sx]),
+                ]}
+            >
+                <DarkModeRounded/>
+                <LightModeRounded/>
+            </IconButton>
+        </Tooltip>
+
     );
 }
 

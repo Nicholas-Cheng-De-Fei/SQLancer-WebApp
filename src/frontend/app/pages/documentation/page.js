@@ -97,18 +97,10 @@ const DocumentationPage = () => {
                 direction={"row"}
                 spacing={2}
                 sx={{
-                    justifyContent: "space-between",
+                    justifyContent: "flex-start",
                     alignItems: "center",
                 }}
             >
-                <Switch size="lg"
-                        variant="solid"
-                        checked={isUserGuide}
-                        onChange={event => setIsUserGuide(event.target.checked)}
-                        endDecorator={<PersonIcon/>}
-                        startDecorator={<DeveloperModeIcon/>}
-                />
-
                 <Stack
                     direction={"row"}
                     spacing={0.5}
@@ -119,10 +111,20 @@ const DocumentationPage = () => {
                     <Typography level={"body-lg"}>
                         You are currently viewing the
                     </Typography>
-                    <Typography level={"title-lg"}>
+                    <Typography level={"title-lg"}
+                                color={isUserGuide ? "success" : "danger"}>
                         {isUserGuide ? "User" : "Developer"}  Guide.
                     </Typography>
                 </Stack>
+
+                <Switch size="lg"
+                        variant="solid"
+                        checked={isUserGuide}
+                        onChange={event => setIsUserGuide(event.target.checked)}
+                        endDecorator={<PersonIcon color={"success"}/>}
+                        startDecorator={<DeveloperModeIcon color={"danger"}/>}
+                        color={isUserGuide ? "success" : "danger"}
+                />
 
             </Stack>
 
@@ -140,8 +142,9 @@ const DocumentationPage = () => {
                 <Select
                     sx={{ flexGrow: 1 }}
                     placeholder="Choose one…"
-                    variant="outlined"
+                    variant="solid"
                     value={selected}
+                    color={isUserGuide ? "success" : "danger"}
                     onChange={(event, newValue) => setSelected(newValue)}
                 >
                     {currentDocList.map(item => (
@@ -163,7 +166,7 @@ const DocumentationPage = () => {
                 }}
             >
                 <Typography level={"bigHeading"}
-                            color={"primary"}
+                            color={isUserGuide ? "success" : "danger"}
                 >
                     {currentDoc.title}
                 </Typography>
@@ -174,7 +177,7 @@ const DocumentationPage = () => {
                         alignItems: "center",
                     }}
                 >
-                    {currentDoc.tags.map(tag => <Chip color={"primary"}>{tag}</Chip>)}
+                    {currentDoc.tags.map(tag => <Chip key={tag} color={isUserGuide ? "success" : "danger"}>{tag}</Chip>)}
                 </Stack>
             </Stack>
 

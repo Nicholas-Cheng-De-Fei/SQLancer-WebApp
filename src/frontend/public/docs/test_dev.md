@@ -3,6 +3,8 @@ title: Test_Dev
 tags: ["Developer_Guide"]
 ---
 
+This is tagged "Developer Guide".
+
 # Markdown: Syntax
 
 *   [Overview](#overview)
