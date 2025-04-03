@@ -9,6 +9,7 @@ import {
   collection,
 } from "firebase/firestore";
 import { db } from "./firebase";
+import OpenAI from "openai";
 
 // Functions which involves firestore database
 
@@ -23,12 +24,18 @@ export async function addBugReport(uid, username, data) {
   data.username = username;
   data.is_resolve = false;
   data.comments = [];
-  //data.ai_analysis = "PLACEHOLDER TILL WE HAVE THE API KEY"
 
   if (data.bugs && Array.isArray(data.bugs)) {
-    data.bugs = data.bugs.map(bug => ({
-      ...bug,
-      ai_analysis: "PLACEHOLDER TILL WE HAVE THE API KEY"
+    // Process each bug to add AI analysis
+    data.bugs = await Promise.all(data.bugs.map(async (bug) => {
+      // Create a new bug object with the ai_analysis field
+      const analyzedBug = {
+        ...bug,  // Spread existing bug properties
+        ai_analysis: bug.text
+            ? await analyzeBugText(bug.text)
+            : "No bug description provided for analysis"
+      };
+      return analyzedBug;
     }));
   }
 
@@ -108,4 +115,16 @@ export async function addCorrectComment(DBMS, docID, index) {
   // Fetch the report
   const docRef = doc(db, "bugs", DBMS, "reports", docID);
   await updateDoc(docRef, { correct_comment: index });
+}
+
+
+async function analyzeBugText(bugText) {
+  const response = await fetch("/api/analyzeBug", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ bugText }),
+  });
+
+  const data = await response.json();
+  return data.analysis || "No analysis available";
 }
