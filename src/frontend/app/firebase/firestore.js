@@ -9,7 +9,6 @@ import {
   collection,
 } from "firebase/firestore";
 import { db } from "./firebase";
-import OpenAI from "openai";
 
 // Functions which involves firestore database
 
@@ -119,7 +118,7 @@ export async function addCorrectComment(DBMS, docID, index) {
 
 
 async function analyzeBugText(bugText) {
-  const response = await fetch("/api/analyzeBug", {
+  const response = await fetch("/api/AnalyzeBug", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ bugText }),

@@ -4,7 +4,6 @@ export async function POST(req) {
 
     try {
         const { bugText } = await req.json();
-
         // Error validation for bug text
         if (!bugText) {
 
@@ -24,7 +23,8 @@ export async function POST(req) {
         const response = await openai.chat.completions.create({
 
             messages: [
-                { role: "system", content: "Analyze this DBMS bug, explain the potential causes, and suggest solutions. Do a brief summary at the top then the rest below. Use \\n as line breaks especially after the initial summary" },
+                { role: "system", content: "Analyze this DBMS bug, explain the potential causes, and suggest solutions. " +
+                        "Do a brief summary at the top then the rest below all using markdown formatting"},
                 { role: "user", content: bugText },
             ],
             model: "o3-mini-2025-01-31",
@@ -38,7 +38,7 @@ export async function POST(req) {
         // catch any errors
     } catch (error) {
 
-        // Service side error
+        // Server side error
         return new Response(JSON.stringify({ error: "Error in analysis" }), {
             status: 500,
             headers: { "Content-Type": "application/json" },

@@ -20,6 +20,7 @@ import {
 import ContentPasteIcon from '@mui/icons-material/ContentPaste';
 import {useTestOptions} from "@/app/contexts/testOptionsContext";
 import {useRouter} from "next/navigation";
+import Documentation from "components/documentation/Documentation";
 
 export default function BugReport({rows}) {
     const [openErrorModal, setOpenErrorModal] = useState(false);
@@ -246,11 +247,11 @@ export default function BugReport({rows}) {
                     <DialogContent sx={{
                         lineHeight: 1.5 }}
                     >
-                        {selectedBug?.ai_analysis
-                            ? <Typography sx={{ fontFamily: "code" }}>
-                                {selectedBug.ai_analysis}
-                            </Typography>
-                            : "AI analysis is not available for this bug."}
+                        {selectedBug?.ai_analysis ? (
+                            <Documentation markdown={selectedBug.ai_analysis} />
+                        ) : (
+                            "AI analysis is not available for this bug."
+                        )}
                     </DialogContent>
                 </ModalDialog>
             </Modal>
