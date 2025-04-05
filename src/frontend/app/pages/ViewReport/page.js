@@ -4,7 +4,7 @@ import React, {useState, useEffect, Suspense} from "react";
 import {useSearchParams} from "next/navigation";
 import BugTable from "components/history/BugTable";
 import SessionInformation from "components/history/SessionInformation";
-import {Button, Stack} from "@mui/joy";
+import {Button, Snackbar, Stack, Typography} from "@mui/joy";
 import Link from "next/link";
 import SessionStatistics from "components/history/SessionStatistics";
 import {downloadJSON, downloadPDF} from "@/app/utils/export";
@@ -13,7 +13,8 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
 import {addBugReport, retrieveBugReport} from "@/app/firebase/firestore";
-import AlertStack from "components/history/AlertStack";
+import WarningIcon from "@mui/icons-material/Warning";
+import CircularProgress from '@mui/joy/CircularProgress';
 
 const MISSING_REPORT_MSG = "The report is missing in Firestore! Upload the report to Firestore again.";
 
@@ -47,6 +48,8 @@ export function ViewReport() {
         }
     }
 
+    const [loading, setLoading] = useState(false);
+    const [open, setOpen] = useState(false);
     const [alerts, setAlerts] = useState(new Set());
     const filePath = useSearchParams().get("filePath");
     const [isFound, setIsFound] = useState(false);
@@ -68,7 +71,7 @@ export function ViewReport() {
             const json = await response.json();
             setData(json);
 
-            if (json.hasOwnProperty("report_id")) {
+            if (json.hasOwnProperty("docId")) {
                 const firestoreReport = await retrieveBugReport(json.dbms, json.docId);
 
                 if (firestoreReport !== null) {
@@ -86,6 +89,24 @@ export function ViewReport() {
             console.log(error);
         }
     }
+
+    const handleClose = (event, reason) => {
+        setOpen(false);
+    };
+
+    const handleUpload = async () => {
+        setLoading(true);
+        try {
+            const { document: report, noAPIKey } = await addBugReport(userID, userName, data);
+            await writeDir(filePath, data);
+            setIsFound(true);
+            if (noAPIKey) {
+                setOpen(true);
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
         async function fetchData() {
@@ -132,15 +153,15 @@ export function ViewReport() {
                                     </Button>
                                 </Link>
                         } else if (data.bug_count > 0 && isLoggedIn) {
-                            return <Button onClick={async () => {
-                                await addBugReport(userID, userName, data);
-                                await writeDir(filePath, data);
-                                setIsFound(true);
-                            }}
-                                           variant="outlined"
-                                           startDecorator={<CloudUploadIcon/>}
+                            return <Button
+                                onClick={handleUpload}
+                                variant="outlined"
+                                startDecorator={
+                                    loading ? <CircularProgress size="sm" color="neutral" /> : <CloudUploadIcon />
+                                }
+                                disabled={loading}
                             >
-                                Upload to Firestore
+                                {loading ? 'Uploading…' : 'Upload to Firestore'}
                             </Button>
                         } else {
                             return null;
@@ -167,17 +188,13 @@ export function ViewReport() {
             <SessionInformation data={data} filePath={filePath}/>
             <SessionStatistics data={data}/>
             <BugTable data={data}/>
-            <Stack
-                direction={"row"}
-                sx={{
-                    bottom: '20px',
-                    right: '20px',
-                    position: 'fixed',
-                    zIndex: Number.MAX_SAFE_INTEGER,
-                }}
-            >
-                <AlertStack alerts={[...alerts]} setAlerts={setAlerts}/>
-            </Stack>
+
+            <Snackbar open={open} autoHideDuration={1500} onClose={handleClose}>
+                <WarningIcon fontSize="inherit" />
+                <Typography variant="body2" sx={{ paddingLeft: 1 }}>
+                    AI Analysis was not done due to missing API Key
+                </Typography>
+            </Snackbar>
         </Stack>
     );
 }

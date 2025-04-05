@@ -24,11 +24,35 @@ export async function addBugReport(uid, username, data) {
   data.is_resolve = false;
   data.comments = [];
 
+  let noAPIKey = false;
+
+  if (data.bugs && Array.isArray(data.bugs)) {
+    // Process each bug to add AI analysis
+    data.bugs = await Promise.all(data.bugs.map(async (bug) => {
+
+      // Create a new bug object with the ai_analysis field
+      const resp = bug.text
+          ? await analyzeBugText(bug.text)
+          : "No bug description provided for analysis";
+
+      // If no API KEY
+      if (resp === "No analysis available") {
+        noAPIKey = true;
+      }
+
+      const analyzedBug = {
+        ...bug,
+        ai_analysis: resp
+      };
+      return analyzedBug;
+    }));
+  }
+
   const docRef = collection(db, "bugs", data.dbms, "reports");
   const document = await addDoc(docRef, data);
   data.docId = document.id;
 
-  return document;
+  return {document, noAPIKey};
 }
 
 // Retrieve the document containing the user role
@@ -100,4 +124,16 @@ export async function addCorrectComment(DBMS, docID, index) {
   // Fetch the report
   const docRef = doc(db, "bugs", DBMS, "reports", docID);
   await updateDoc(docRef, { correct_comment: index });
+}
+
+
+async function analyzeBugText(bugText) {
+  const response = await fetch("/api/AnalyzeBug", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ bugText }),
+  });
+
+  const data = await response.json();
+  return data.analysis || "No analysis available";
 }
