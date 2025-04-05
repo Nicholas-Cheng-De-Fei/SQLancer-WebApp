@@ -28,6 +28,7 @@ To login to an account please provide the following information:
 If the email and password matches you will be notified that login has been successful be redirected to the run SQLancer page.
 
 ![successful login](../images/user_guide/login_register/successful_login.png)
+<br>
 
 If the login was unsuccessful you will be propted with a message stating what went wrong.
 

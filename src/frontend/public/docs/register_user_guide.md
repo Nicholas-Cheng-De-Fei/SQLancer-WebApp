@@ -38,11 +38,16 @@ To register an account please provide the following information:
 >
 > Your password must have a minimum length of **6 characters**.
 
+<br>
+
 Once you are done you can click on the **Register** button to create an account with the given information.
+
+<br>
 
 If the account has been created you will be notified that the account has been created successfully and be redirected to the login page.
 
 ![successful registration](../images/user_guide/login_register/successful_register.png)
+<br>
 
 If any of the fields is invalid you will be propted with a message stating which field is invalid and why it is invalid.
 

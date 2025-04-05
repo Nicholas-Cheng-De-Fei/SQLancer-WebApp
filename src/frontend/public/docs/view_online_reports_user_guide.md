@@ -17,6 +17,8 @@ If you want to view all of the bug reports uploaded by all of the users you can 
 
 ![login & register button](../images/user_guide/online_reports/online_reports_table.png)
 
+<br>
+
 This page will show all the uploaded bug reports and some information about it like:
 - Who posted this bug report
 - Date time of the bug being discovered
@@ -55,6 +57,8 @@ Lets say you want to filter by the user who posted the bug report using the **ta
 
 For the search bar it **filters by every column**.
 
+<br>
+
 If we filter by "tester", then any column in the table that does not contain the word tester will be filtered out.
 
 ![filtering online bug reports with search bar](../images/user_guide/online_reports/filter_result_searchbar.png)
@@ -65,12 +69,21 @@ If we filter by "tester", then any column in the table that does not contain the
 
 To view more details of a bug report click on **View Session Report**.
 
-Upon clicking it you will be redirected to a page to view more details of the bug report.
+<br>
 
+Upon clicking it you will be redirected to a page where you can view more details of a bug report.
 
+![report details page](../images/user_guide/online_reports/report_details_page.png)
 
-On this page you will see a couple of information about the SQLancer session that found this bug:
+<br>
+
+On this page you will see information about the SQLancer session that found this bug, such as:
 - Duration of the session
 - The latest output from SQLancer (*total queries. queries/second, % of successful statements, threads shut down and databases created/second*)
 - A graph showing a time series of the session
-- The errors found 
+- The errors found
+
+For each of the errors you can:
+- View the full details of the error
+- The SQL statements that caused this error
+- AI analysis of the error
