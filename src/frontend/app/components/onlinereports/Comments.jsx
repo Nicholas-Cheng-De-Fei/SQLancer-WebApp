@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from "next/navigation";
 import { Chip, Box, Button, Card, CardOverflow, Stack, Textarea, Typography, Snackbar, Checkbox } from '@mui/joy';
-import { Done, Send, RotateLeft } from '@mui/icons-material/';
+import { Done, Send, RotateLeft } from '@mui/icons-material';
 import { addCommentToReport, retrieveBugReport, addCorrectComment } from "@/app/firebase/firestore";
 import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
 import { Link } from '@mui/material';
@@ -14,9 +14,8 @@ export default function Comments({ data }) {
 
     const [open, setOpen] = useState(false);
 
-    const { userID, isLoggedIn } = UserAuthContext();
+    const { userID, userName, isLoggedIn, } = UserAuthContext();
 
-    const username = data.username;
     const docID = useSearchParams().get("docId");
     const dbms = useSearchParams().get("dbms");
 
@@ -42,7 +41,7 @@ export default function Comments({ data }) {
             const updatedComments = [...commentThread.comments, {
                 content: newComment,
                 userID: userID,
-                username: username,
+                username: userName,
                 createdAt: new Date().toISOString(),
             }];
 
@@ -77,7 +76,7 @@ export default function Comments({ data }) {
 
     return (
         <Box sx={{ mt: 4 }}>
-            {commentThread.comments.length === 0 ?
+            {commentThread.comments.length === 0 && !isLoggedIn ?
                 <Typography level="h3" sx={{ textAlign: "center" }}>
                     No Comments Yet  No Comments Yet{" "}
                     <Link href="./login" sx={{ color: "primary.500" }}>
@@ -88,7 +87,7 @@ export default function Comments({ data }) {
                     Comments
                 </Typography>
             }
-            {isLoggedIn ?
+            {isLoggedIn && isApproved === -1 ? // Once a comment is approved, the user cannot add more comments
                 <Box component="form" onSubmit={handleSubmitComment} sx={{ mt: 2, mb: 3 }}>
                     <Textarea
                         placeholder="Add a comment..."
