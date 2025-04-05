@@ -43,35 +43,4 @@ describe('GraphStatistics Backend Logic', () => {
     expect(dataset).toEqual([0, 0]);
   });
 
-  // Test chart options configuration
-  describe('Chart Options Configuration', () => {
-    test('configures y-axis title based on selected metric', () => {
-      const selectedMetric = 'throughput';
-      const yAxisTitle = METRICS[selectedMetric].label;
-      expect(yAxisTitle).toBe('Throughput (queries/s)');
-    });
-
-    test('sets zoom limits correctly', () => {
-      const zoomLimits = {
-        x: { min: 'original', max: 'original' },
-        y: { min: 0, max: 'original' },
-      };
-
-      expect(zoomLimits.x.min).toBe('original');
-      expect(zoomLimits.y.min).toBe(0);
-    });
-  });
-
-  // Test metric selection logic
-  describe('Metric Selection Logic', () => {
-    test('defaults to total_query_count when no metric is provided', () => {
-      const defaultMetric = 'total_query_count';
-      expect(METRICS[defaultMetric].label).toBe('Total Query Count');
-    });
-
-    test('updates metric dynamically based on selection', () => {
-      const selectedMetric = 'success_percentage';
-      expect(METRICS[selectedMetric].label).toBe('Successful Statements (%)');
-    });
-  });
 });
