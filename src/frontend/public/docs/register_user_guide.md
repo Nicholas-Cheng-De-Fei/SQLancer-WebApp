@@ -1,30 +1,29 @@
 ---
-title: register_user_guide
+title: Registration
 tags: ["User_Guide"]
----
-
-## Register
 ---
 
 For new users, you can register for an account through our application on the registration page.
 
-### To Navigate to the Registration Page
+# To Navigate to the Registration Page
+
+---
 
 1. Navigate to the menuebar at the top of the application.
-2. Click on the **Login/Register** button located on the top-right corner.
+2. Click on **Login/Register** located on the top-right corner.
+![login & register button](../images/user_guide/menubar.png)
 
-![login & register button](../images/user_guide/login_register/menubar.png)
-
-3. Upon clicking it you will be redirected to the login screen.
-
+3. Upon clicking it you will be redirected to the login page.
 ![login page](../images/user_guide/login_register/login_page.png)
 
-4. Click on the **Sign up link below the Login button**.
-3. Upon clicking it you will be redirected to the registration screen.
+4. Click on **Sign up below the Login button**.
+3. Upon clicking it you will be redirected to the registration page.
 
 ![registration page](../images/user_guide/login_register/registration_page.png)
 
-### To Register an Account
+# To Register an Account
+
+---
 
 To register an account please provide the following information:
 1. A username
@@ -34,8 +33,10 @@ To register an account please provide the following information:
 5. Specify a role between tester & developer
 
 > None of the fields can be empty.
-
-> Your password must have a minimum length of **6 characters** & your email must be **unique**.
+>
+> Your email must be **unique**.
+>
+> Your password must have a minimum length of **6 characters**.
 
 Once you are done you can click on the **Register** button to create an account with the given information.
 

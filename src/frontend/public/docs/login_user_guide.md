@@ -1,25 +1,25 @@
 ---
-title: login_user_guide
+title: Login
 tags: ["User_Guide"]
----
-
-## Login
 ---
 
 For existing users who have an account you can login through our application on the login page.
 
-### To Navigate to the Registration Page
+# To Navigate to the Login Page
+
+---
 
 1. Navigate to the menuebar at the top of the application.
-2. Click on the **Login/Register** button located on the top-right corner.
+2. Click on **Login/Register** located on the top-right corner.
+![login & register button](../images/user_guide/menubar.png)
 
-![login & register button](../images/user_guide/login_register/menubar.png)
-
-3. Upon clicking it you will be redirected to the login screen.
+3. Upon clicking it you will be redirected to the login page.
 
 ![login page](../images/user_guide/login_register/login_page.png)
 
-### To Login an Account
+# To Login an Account
+
+---
 
 To login to an account please provide the following information:
 1. The email associated with the account
