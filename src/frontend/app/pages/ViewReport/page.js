@@ -13,8 +13,8 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
 import {addBugReport, retrieveBugReport} from "@/app/firebase/firestore";
-import AlertStack from "components/history/AlertStack";
 import WarningIcon from "@mui/icons-material/Warning";
+import CircularProgress from '@mui/joy/CircularProgress';
 
 const MISSING_REPORT_MSG = "The report is missing in Firestore! Upload the report to Firestore again.";
 
@@ -48,6 +48,7 @@ export function ViewReport() {
         }
     }
 
+    const [loading, setLoading] = useState(false);
     const [open, setOpen] = useState(false);
     const [alerts, setAlerts] = useState(new Set());
     const filePath = useSearchParams().get("filePath");
@@ -91,6 +92,20 @@ export function ViewReport() {
 
     const handleClose = (event, reason) => {
         setOpen(false);
+    };
+
+    const handleUpload = async () => {
+        setLoading(true);
+        try {
+            const { document: report, noAPIKey } = await addBugReport(userID, userName, data);
+            await writeDir(filePath, data);
+            setIsFound(true);
+            if (noAPIKey) {
+                setOpen(true);
+            }
+        } finally {
+            setLoading(false);
+        }
     };
 
     useEffect(() => {
@@ -138,19 +153,15 @@ export function ViewReport() {
                                     </Button>
                                 </Link>
                         } else if (data.bug_count > 0 && isLoggedIn) {
-                            return <Button onClick={async () => {
-                                const { document: report, noAPIKey } = await addBugReport(userID, userName, data);
-                                await writeDir(filePath, data);
-                                setIsFound(true);
-
-                                if (noAPIKey) {
-                                    setOpen(true);
+                            return <Button
+                                onClick={handleUpload}
+                                variant="outlined"
+                                startDecorator={
+                                    loading ? <CircularProgress size="sm" color="neutral" /> : <CloudUploadIcon />
                                 }
-                            }}
-                                           variant="outlined"
-                                           startDecorator={<CloudUploadIcon/>}
+                                disabled={loading}
                             >
-                                Upload to Firestore
+                                {loading ? 'Uploading…' : 'Upload to Firestore'}
                             </Button>
                         } else {
                             return null;
