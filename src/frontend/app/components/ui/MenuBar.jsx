@@ -94,14 +94,23 @@ const MenuBar = () => {
                             </TabList>
                         </Tabs>
                     </Stack>
-                    <ModeSwitcher />
-                    <IconButton
-                        color={"neutral"}
-                        variant="soft"
-                        component={Link}
-                        href={"./documentation"}>
-                        <HelpCenterIcon/>
-                    </IconButton>
+
+                    <Stack
+                        direction={"row"}
+                        spacing={1}
+                    >
+                        <ModeSwitcher />
+                        <Tooltip title={"Check documentation"}>
+                            <IconButton
+                                color={"neutral"}
+                                variant="soft"
+                                component={Link}
+                                href={"./documentation"}>
+                                <HelpCenterIcon/>
+                            </IconButton>
+                        </Tooltip>
+                    </Stack>
+
                     <UserStatus />
                 </Stack>
             </Box>
