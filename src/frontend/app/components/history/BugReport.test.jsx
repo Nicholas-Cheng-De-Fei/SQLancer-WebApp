@@ -88,12 +88,13 @@ describe("BugReport Component", () => {
         expect(within(rows[2]).getByText("UI glitch")).toBeInTheDocument();
 
         const buttons = screen.getAllByRole('button');
-        expect(buttons.length).toBe(4);
+        expect(buttons.length).toBe(6);
         expect(buttons[0]).toHaveTextContent("View Error");
         expect(buttons[1]).toHaveTextContent("View SQL Statements");
-        expect(buttons[2]).toHaveTextContent("View Error");
-        expect(buttons[3]).toHaveTextContent("View SQL Statements");
-
+        expect(buttons[2]).toHaveTextContent("AI Analysis");
+        expect(buttons[3]).toHaveTextContent("View Error");
+        expect(buttons[4]).toHaveTextContent("View SQL Statements");
+        expect(buttons[5]).toHaveTextContent("AI Analysis");
     });
 
     it("opens modal and displays bug details when clicking 'View Error'", () => {
