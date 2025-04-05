@@ -71,7 +71,7 @@ export function ViewReport() {
             const json = await response.json();
             setData(json);
 
-            if (json.hasOwnProperty("report_id")) {
+            if (json.hasOwnProperty("docId")) {
                 const firestoreReport = await retrieveBugReport(json.dbms, json.docId);
 
                 if (firestoreReport !== null) {
