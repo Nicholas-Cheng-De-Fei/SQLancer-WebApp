@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from "next/navigation";
 import { Chip, Box, Button, Card, CardOverflow, Stack, Textarea, Typography, Snackbar, Checkbox } from '@mui/joy';
-import { Done, Send, RotateLeft } from '@mui/icons-material/';
+import { Done, Send, RotateLeft } from '@mui/icons-material';
 import { addCommentToReport, retrieveBugReport, addCorrectComment } from "@/app/firebase/firestore";
 import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
 import { Link } from '@mui/material';
