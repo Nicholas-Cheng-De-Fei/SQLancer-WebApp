@@ -9,7 +9,7 @@ For new users, you can register for an account through our application on the re
 
 ---
 
-1. Navigate to the menuebar at the top of the application.
+1. Navigate to the menu bar at the top of the application.
 2. Click on **Login/Register** located on the top-right corner.
 ![login & register button](../images/user_guide/menubar.png)
 
