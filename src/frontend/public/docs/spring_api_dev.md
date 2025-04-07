@@ -92,7 +92,7 @@ public LogOutputStream(Sinks.Many<String> sink, boolean loggingActive)
 
 Once enabled, values written to System.out or System.err will be captured and emitted line-by-line to the reactive sink, enabling real-time CLI log viewing to the frontend application.
 
-📚 Reference
+#### Reference
 Inspired by a reactive logging solution: https://shorturl.at/36glK
 
 ----
