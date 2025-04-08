@@ -16,5 +16,5 @@ If you want to run SQL Lancer, you can do so in our dashboard page
 ![Run test](../images/user_guide/run_test/run_test.png)
 
 # Outputs
-While SQLancer is running, you will see various outputs, namely: the interactiable **Graph**, **Real time Bug extraction** and the **CLI Output**
+While SQLancer is running, you will see various outputs, namely: the interactiable **Graph**, **Real Time Bug Extraction** and the **CLI Output**
 ![Outputs](../images/user_guide/run_test/outputs.png)
