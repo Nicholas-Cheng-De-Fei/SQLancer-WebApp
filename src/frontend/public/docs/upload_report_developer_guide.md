@@ -7,7 +7,7 @@ tags: ["Developer_Guide"]
 
 ---
 
-The function `addBugReport()` handles the formatting of data and uploading onto firestore. This function takes in 3 arguments:
+The function `addBugReport()` in `firestore.js` handles the formatting of data and uploading onto firestore. This function takes in 3 arguments:
 1. User ID
 2. Username
 3. Data of the bug as a dictonary
