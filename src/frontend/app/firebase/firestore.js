@@ -23,6 +23,7 @@ export async function addBugReport(uid, username, data) {
   data.username = username;
   data.is_resolve = false;
   data.comments = [];
+  data.correct_comment = -1;
 
   let noAPIKey = false;
 

@@ -25,7 +25,7 @@ export default function Home() {
 }
 
 export function ViewUploadedReport() {
-  const { userID, isLoggedIn } = UserAuthContext();
+  const { userID,userName, isLoggedIn } = UserAuthContext();
 
   const docID = useSearchParams().get("docId");
   const dbms = useSearchParams().get("dbms");
@@ -114,7 +114,7 @@ export function ViewUploadedReport() {
       />
       <SessionStatistics data={data} />
       <BugTable data={data} />
-      <Comments data={data} />
+      <Comments data={data} userID={userID} userName={userName} isLoggedIn={isLoggedIn} />
       <Snackbar open={open} autoHideDuration={1500} onClose={handleClose}>
         <WarningIcon fontSize="inherit" />
         <Typography variant="body2" sx={{ paddingLeft: 1 }}>

@@ -24,7 +24,7 @@ ChartJS.register(
     Legend
 );
 
-const METRICS = {
+export const METRICS = {
     total_query_count: { label: 'Total Query Count', color: 'rgb(75, 192, 192)' },
     throughput: { label: 'Throughput (queries/s)', color: 'rgb(255, 99, 132)' },
     success_percentage: { label: 'Successful Statements (%)', color: 'rgb(54, 162, 235)' },
@@ -32,7 +32,7 @@ const METRICS = {
     thread_shut_down_count: { label: 'Threads Shut Down', color: 'rgb(153, 102, 255)' }
 };
 
-const TIME_SCALES = {
+export const TIME_SCALES = {
     seconds: {
         label: "Time",
         format: (date) =>
