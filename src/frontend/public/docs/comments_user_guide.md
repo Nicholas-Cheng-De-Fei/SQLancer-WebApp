@@ -3,6 +3,9 @@ title: Comments
 tags: ["User_Guide"]
 ---
 
+If you want to view or add a comment to any online bug report you can do so at the bottom of any online bug report.
+
+---
 # Comments
 
 ## To view comments 
