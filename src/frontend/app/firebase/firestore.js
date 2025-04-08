@@ -119,6 +119,7 @@ export async function addCommentToReport(DBMS, docID, comments) {
     comments: comments,
   });
 }
+
 // Add correct comments a specific bug report
 export async function addCorrectComment(DBMS, docID, index) {
   // Fetch the report
