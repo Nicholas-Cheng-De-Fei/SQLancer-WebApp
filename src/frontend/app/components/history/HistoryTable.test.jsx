@@ -4,9 +4,33 @@ import userEvent from "@testing-library/user-event";
 import HistoryTable from "./HistoryTable";
 
 const mockRows = [
-    { start_date_time: "2025/02/23 10:59:40", end_date_time: "2025/02/23 11:59:50", dbms: "PostgreSQL", bugCount: 5, filePath: "/data/logFiles/postgres/db1.json", version:"v1.1.3", isCorrectFormat:true},
-    { start_date_time: "2025/02/24 10:59:40", end_date_time: "2025/02/24 11:59:50", dbms: "MySQL", bugCount: 3, filePath: "/data/logFiles/mysql/db2.json", version:"v1.1.2", isCorrectFormat:true },
-    { start_date_time: "2025/02/24 10:50:40", end_date_time: "2025/02/25 11:50:50", dbms: "DuckDB", bugCount: 2, filePath: "/data/logFiles/duckdb/db3.json", version:"v1.1.1", isCorrectFormat:false },
+    {
+        start_date_time: "2025/02/23 10:59:40",
+        end_date_time: "2025/02/23 11:59:50",
+        dbms: "PostgreSQL",
+        bugCount: 5,
+        filePath: "/data/logFiles/postgres/db1.json",
+        version: "v1.1.3",
+        isCorrectFormat: true
+    },
+    {
+        start_date_time: "2025/02/24 10:59:40",
+        end_date_time: "2025/02/24 11:59:50",
+        dbms: "MySQL",
+        bugCount: 3,
+        filePath: "/data/logFiles/mysql/db2.json",
+        version: "v1.1.2",
+        isCorrectFormat: true
+    },
+    {
+        start_date_time: "2025/02/24 10:50:40",
+        end_date_time: "2025/02/25 11:50:50",
+        dbms: "DuckDB",
+        bugCount: 2,
+        filePath: "/data/logFiles/duckdb/db3.json",
+        version: "v1.1.1",
+        isCorrectFormat: false
+    },
 ];
 
 describe("HistoryTable Component", () => {
