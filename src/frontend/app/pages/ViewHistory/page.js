@@ -49,6 +49,8 @@ export default function Home() {
     const searchedRows = useMemo(() => {
         return rows.filter(row =>
             row.dbms.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            row.version.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            row.bugCount.toString().includes(searchQuery) ||
             row.start_date_time.includes(searchQuery) ||
             row.filePath.toLowerCase().includes(searchQuery.toLowerCase())
         );
