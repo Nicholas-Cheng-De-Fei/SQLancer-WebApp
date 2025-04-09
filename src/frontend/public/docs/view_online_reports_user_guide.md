@@ -9,7 +9,7 @@ If you want to view all of the bug reports uploaded by all of the users you can 
 
 ---
 
-1. Navigate to the menuebar at the top of the application.
+1. Navigate to the menu bar at the top of the application.
 2. Click on **View Online Reports** 
 ![login & register button](../images/user_guide/menubar.png)
 
