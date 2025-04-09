@@ -9,7 +9,7 @@ tags: ["Developer_Guide"]
 
 The options are currently hardcoded into the application, as there is no global resource in SQLancer to get all the options.
 
-The options are currently stored in two `.json` files stored in `public/data/options`:
+The options are currently stored in two `.json` files stored in `~./src/frontend/public/data/options`:
 - `dbmsOptions.json`
 - `globalOptions.json`
 
