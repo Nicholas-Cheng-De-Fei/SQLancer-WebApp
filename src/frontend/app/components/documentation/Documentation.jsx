@@ -1,6 +1,7 @@
 import React from 'react';
 import { JuiMarkdown, getOverrides } from 'jui-markdown';
-import { List, ListItem, Link } from "@mui/joy"
+import {List, ListItem, Link, Box} from "@mui/joy"
+import Image from "next/image"
 
 const UnorderedList = ({children}) => {
     return (<List marker={"circle"}>
@@ -14,6 +15,20 @@ const OrderedList = ({children}) => {
     </List>)
 }
 
+const CustomImage = ({children, src, title}) => {
+    console.log(src)
+    return (
+            <img
+                alt={title}
+                src={src}
+                style={{
+                    margin: "2vh",
+                    border: '1px dashed gray',
+                    width: "60vw"
+                }}
+            />
+    )
+}
 
 const Documentation = ({markdown}) => {
     return (
@@ -31,6 +46,9 @@ const Documentation = ({markdown}) => {
                 },
                 a: {
                     component: Link
+                },
+                img: {
+                    component: CustomImage,
                 }
             }}
         >
