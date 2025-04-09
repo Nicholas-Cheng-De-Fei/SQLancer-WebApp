@@ -8,7 +8,7 @@ The application currently allows for two kinds of exports: exporting to JSON and
 > We currently do not support exporting online reports.
 
 The application supports exporting session reports, which can be found from `View History`.
-
+---
 # Exporting to JSON
 
 ![img.png](../images/user_guide/exports/export_to_json.png)
