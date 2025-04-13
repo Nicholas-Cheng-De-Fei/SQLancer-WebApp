@@ -3,7 +3,7 @@ title: Run Test
 tags: ["User_Guide"]
 ---
 
-If you want to run SQL Lancer, you can do so in our dashboard page
+If you want to run SQLancer, you can do so in our dashboard page
 
 ---
 
