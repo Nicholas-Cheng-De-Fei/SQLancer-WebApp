@@ -15,6 +15,7 @@ import { UserAuthContext } from "@/app/contexts/userContext/UserContext";
 import {addBugReport, retrieveBugReport} from "@/app/firebase/firestore";
 import WarningIcon from "@mui/icons-material/Warning";
 import CircularProgress from '@mui/joy/CircularProgress';
+import AlertStack from "components/history/AlertStack";
 
 const MISSING_REPORT_MSG = "The report is missing in Firestore! Upload the report to Firestore again.";
 
@@ -84,7 +85,6 @@ export function ViewReport() {
                     setAlerts(missing_report_alert);
                 }
             }
-            console.log(data.docId);
         } catch (error) {
             console.log(error);
         }
@@ -157,7 +157,7 @@ export function ViewReport() {
                                 onClick={handleUpload}
                                 variant="outlined"
                                 startDecorator={
-                                    loading ? <CircularProgress size="sm" color="neutral" /> : <CloudUploadIcon />
+                                    loading ? <CircularProgress size="sm" color="neutral"/> : <CloudUploadIcon/>
                                 }
                                 disabled={loading}
                             >
@@ -189,12 +189,23 @@ export function ViewReport() {
             <SessionStatistics data={data}/>
             <BugTable data={data}/>
 
-            <Snackbar open={open} autoHideDuration={1500} onClose={handleClose}>
+            <Snackbar open={open} autoHideDuration={1500} onClose={handleClose} sx={{zIndex: Number.MAX_SAFE_INTEGER}}>
                 <WarningIcon fontSize="inherit" />
                 <Typography variant="body2" sx={{ paddingLeft: 1 }}>
                     AI Analysis was not done due to missing API Key
                 </Typography>
             </Snackbar>
+            <Stack
+                direction={"row"}
+                sx={{
+                    bottom: '20px',
+                    right: '20px',
+                    position: 'fixed',
+                    zIndex: (Number.MAX_SAFE_INTEGER / 2),
+                }}
+            >
+                <AlertStack alerts={[...alerts]} setAlerts={setAlerts}/>
+            </Stack>
         </Stack>
     );
 }
