@@ -4,7 +4,7 @@ tags: [ "User_Guide" ]
 ---
 
 Users can upload session reports to the global database for other users to view.<br/>
-If the following pre-requisites are not met, users cannot be uploaded to the global database.<br/><br/>
+If the following pre-requisites are not met, the session report cannot be uploaded to the global database.<br/><br/>
 
 **Pre-requisites:**
 
